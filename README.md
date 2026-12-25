@@ -22,6 +22,16 @@ uv run --env-file .env python -m db.seed
 uv run --env-file .env uvicorn app.main:app --reload
 ```
 
+## Get a test token
+
+This creates a new user with the given profile. The token works as a bearer token for the API, and for the MCP server once it lands.
+
+```bash
+curl -X POST http://localhost:8000/api/eval/token -H 'Content-Type: application/json' -d '{"diet": "veg", "allergens": ["peanut"], "city": "Bengaluru", "budget": 500}'
+```
+
+`diet` is `veg`, `jain`, `eggetarian` or `nonveg`. Cities are Bengaluru, Mumbai, Delhi, Hyderabad, Chennai and Pune.
+
 ## Test
 
 Tests use only `TEST_DATABASE_URL`, and wipe it.

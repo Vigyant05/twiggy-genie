@@ -10,7 +10,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from pydantic import BaseModel, Field, StringConstraints
 
 from app.db import pool
-from app.geo import CITIES, City
+from app.profile import COLUMNS, EvalProfile, Profile, ProfileUpdate, create_user, update_user
 
 router = APIRouter(prefix="/api")
 
@@ -47,8 +47,8 @@ async def issue_token(conn, user_id: int) -> str:
 async def user_for_token(token: str) -> dict | None:
     async with pool.connection() as conn:
         cur = await conn.execute(
-            "select u.id, u.email, u.diet, u.allergens, u.city, u.address, u.lat, u.lng, u.budget "
-            "from tokens t join users u on u.id = t.user_id where t.hash = %s and t.expires_at > now()",
+            f"select id, email, {COLUMNS} from tokens join users on id = user_id "
+            "where hash = %s and expires_at > now()",
             (token_hash(token),),
         )
         return await cur.fetchone()
@@ -97,8 +97,8 @@ class Login(BaseModel):
     password: str = Field(min_length=8, max_length=128)
 
 
-class SignUp(Login):
-    city: City
+class SignUp(Login, Profile):
+    pass
 
 
 def start_session(response: Response, token: str) -> dict:
@@ -111,15 +111,9 @@ def start_session(response: Response, token: str) -> dict:
 @router.post("/signup", status_code=201, dependencies=[rate_limit("signup", 20)])
 async def signup(body: SignUp, response: Response):
     password_hash = await asyncio.to_thread(hash_password, body.password)
-    lat, lng = CITIES[body.city]
     try:
         async with pool.connection() as conn:
-            cur = await conn.execute(
-                "insert into users (email, password_hash, city, address, lat, lng) "
-                "values (%s, %s, %s, %s, %s, %s) returning id",
-                (body.email, password_hash, body.city, f"{body.city} city centre", lat, lng),
-            )
-            token = await issue_token(conn, (await cur.fetchone())["id"])
+            token = await issue_token(conn, await create_user(conn, body, body.email, password_hash))
     except psycopg.errors.UniqueViolation:
         raise HTTPException(409, "That email already has an account") from None
     return start_session(response, token)
@@ -146,5 +140,18 @@ async def logout(request: Request, response: Response):
 
 
 @router.get("/profile")
-async def profile(user: CurrentUser):
+async def get_profile(user: CurrentUser):
     return user
+
+
+@router.put("/profile")
+async def put_profile(body: ProfileUpdate, user: CurrentUser):
+    async with pool.connection() as conn:
+        return await update_user(conn, user["id"], body)
+
+
+@router.post("/eval/token", dependencies=[rate_limit("eval", 120)])
+async def eval_token(body: EvalProfile):
+    """Create a fresh user with this profile. The token works for the API and as the MCP bearer token."""
+    async with pool.connection() as conn:
+        return {"token": await issue_token(conn, await create_user(conn, body))}
