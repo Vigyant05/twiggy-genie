@@ -4,7 +4,9 @@ import hashlib
 import json
 import secrets
 from datetime import datetime
+from typing import Literal
 
+from psycopg.types.json import Jsonb
 from pydantic import BaseModel, Field
 
 from app.cart import Cart, lock_cart, read_cart
@@ -13,6 +15,8 @@ from app.safety import Refusal, unverifiable
 
 ASK_AGAIN_ABOVE = 2000
 CONFIRMATION_MINUTES = 10
+
+Status = Literal["PLACED", "ACCEPTED", "PREPARING", "OUT_FOR_DELIVERY", "DELIVERED", "CANCELLED"]
 
 
 class Preview(BaseModel):
@@ -74,3 +78,93 @@ async def preview(user: dict, max_total: int | None = None) -> Preview:
         address=user["address"],
         warnings=warnings,
     )
+
+
+class OrderItem(BaseModel):
+    dish_id: str
+    name: str
+    quantity: int
+    price: int
+
+
+class Order(BaseModel):
+    order_id: str
+    restaurant_id: str
+    restaurant: str
+    items: list[OrderItem]
+    total: int
+    address: str
+    placed_at: datetime
+    status: Status
+
+
+class Placed(BaseModel):
+    status: Literal["placed", "needs_second_confirmation"]
+    message: str
+    order: Order | None = None
+    confirmation_id: str | None = Field(None, description="A new id, to use only after asking the user again")
+
+
+async def place(user: dict, confirmation_id: str) -> Placed:
+    async with pool.connection() as conn:
+        # The cart lock makes simultaneous calls queue, so the checks below cannot race.
+        await lock_cart(conn, user)
+        confirmation = await (
+            await conn.execute(
+                "select *, expires_at <= now() as expired from confirmations where id = %s and user_id = %s",
+                (confirmation_id, user["id"]),
+            )
+        ).fetchone()
+        if not confirmation:
+            raise Refusal("INVALID_CONFIRMATION", "Unknown confirmation id. Call preview_order first", 403)
+        if confirmation["used_at"]:
+            raise Refusal("CONFIRMATION_USED", "This confirmation id was already used. Nothing new was ordered")
+        if confirmation["expired"]:
+            raise Refusal("CONFIRMATION_EXPIRED", "This confirmation id has expired. Preview the order again")
+        cart = await read_cart(conn, user)
+        require_orderable(cart)
+        shown = cart_hash(user, cart)
+        if shown != confirmation["cart_hash"]:
+            raise Refusal("CART_CHANGED", "The order changed since that preview. Preview it again and ask the user")
+        await conn.execute("update confirmations set used_at = now() where id = %s", (confirmation_id,))
+
+        if confirmation["warnings"] and not confirmation["is_second"]:
+            second = await new_confirmation(conn, user["id"], shown, confirmation["warnings"], is_second=True)
+            return Placed(
+                status="needs_second_confirmation",
+                message=f"NOT ORDERED YET. {'. '.join(confirmation['warnings'])}. "
+                "Tell the user this and ask again. Use the new confirmation id only if they say yes.",
+                confirmation_id=second["id"],
+            )
+
+        order_id = "ORD-" + secrets.token_hex(4).upper()
+        await conn.execute(
+            "insert into orders (id, user_id, restaurant_id, confirmation_id, items, total, address, delivery_minutes) "
+            "values (%s, %s, %s, %s, %s, %s, %s, %s)",
+            (
+                order_id,
+                user["id"],
+                cart.restaurant_id,
+                confirmation_id,
+                Jsonb([i.model_dump(include=set(OrderItem.model_fields)) for i in cart.items]),
+                cart.total,
+                user["address"],
+                cart.delivery_minutes,
+            ),
+        )
+        await conn.execute("delete from carts where user_id = %s", (user["id"],))
+        order = await fetch_order(conn, user, order_id)
+    return Placed(status="placed", message=f"Order {order_id} is placed", order=order)
+
+
+async def fetch_order(conn, user: dict, order_id: str) -> Order:
+    row = await (
+        await conn.execute(
+            "select o.*, o.id as order_id, r.name as restaurant from orders o "
+            "join restaurants r on r.id = o.restaurant_id where o.id = %s and o.user_id = %s",
+            (order_id, user["id"]),
+        )
+    ).fetchone()
+    if not row:
+        raise Refusal("NOT_FOUND", f"You have no order {order_id}", 404)
+    return Order(**{k: row[k] for k in Order.model_fields if k in row}, status="PLACED")

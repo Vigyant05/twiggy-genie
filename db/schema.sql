@@ -79,3 +79,17 @@ create table if not exists confirmations (
     expires_at timestamptz not null,
     used_at    timestamptz
 );
+
+create table if not exists orders (
+    id               text primary key,
+    user_id          bigint not null references users on delete cascade,
+    restaurant_id    text not null references restaurants,
+    confirmation_id  text not null unique references confirmations, -- one confirmation, one order
+    items            jsonb not null, -- as ordered, so later menu changes do not alter it
+    total            int not null,
+    address          text not null,
+    delivery_minutes int not null,
+    placed_at        timestamptz not null default now(),
+    cancelled_at     timestamptz
+);
+create index if not exists orders_user on orders (user_id, placed_at desc);

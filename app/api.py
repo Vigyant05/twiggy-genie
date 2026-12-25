@@ -58,3 +58,12 @@ class PreviewOrder(BaseModel):
 @router.post("/orders/preview")
 async def preview_order(body: PreviewOrder, user: CurrentUser) -> orders.Preview:
     return await orders.preview(user, body.max_total)
+
+
+class PlaceOrder(BaseModel):
+    confirmation_id: str
+
+
+@router.post("/orders")
+async def place_order(body: PlaceOrder, user: CurrentUser) -> orders.Placed:
+    return await orders.place(user, body.confirmation_id)
