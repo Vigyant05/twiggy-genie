@@ -1,6 +1,6 @@
 # Twiggy Genie
 
-Live at https://twiggy-genie-lac-alpha.vercel.app. The API can be tried in the browser at [/docs](https://twiggy-genie-lac-alpha.vercel.app/docs), and the MCP server is at `/mcp`.
+Live at https://twiggy-genie-lac-alpha.vercel.app. Choose "Find my food" to order as a guest, no email needed. The web app is in `frontend/`: plain HTML, CSS and JavaScript, with no build step. The API can be tried in the browser at [/docs](https://twiggy-genie-lac-alpha.vercel.app/docs), and the MCP server is at `/mcp`.
 
 Order food from any MCP-capable assistant, or from Twiggy's own chat. One FastAPI app holds the commerce API, the MCP server and the Genie web agent.
 
