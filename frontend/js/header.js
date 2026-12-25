@@ -1,7 +1,7 @@
 import { api, state } from "./api.js";
 import { sprig } from "./art.js";
 import { h, icon, rupees, toast } from "./dom.js";
-import { ALLERGENS, DIETS, startGuest } from "./profile.js";
+import { allergenNames, DIETS, startGuest } from "./profile.js";
 import { themeToggle } from "./theme.js";
 
 const visit = (path) => dispatchEvent(new CustomEvent("go", { detail: path }));
@@ -59,7 +59,7 @@ const signedOut = () => [
 function signedIn(user) {
   const facts = {
     Diet: DIETS[user.diet],
-    "Can't eat": user.allergens.map((a) => ALLERGENS[a] || a.replaceAll("_", " ")).join(", ") || "Nothing listed",
+    "Can't eat": allergenNames(user.allergens) || "Nothing listed",
     City: user.city,
     Budget: user.budget ? rupees(user.budget) : "No limit",
   };

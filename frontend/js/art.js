@@ -86,6 +86,17 @@ function bowlShape(cuisine) {
 
 export const bowl = (cuisine) => art(`<svg class="bowl" viewBox="-51 -51 102 102" aria-hidden="true">${bowlShape(cuisine)}</svg>`);
 
+/** A frosted glass card with bowls behind it, partly seen through the glass and partly sticking out. */
+export function pane(cuisines, ...content) {
+  const front = document.createElement("div");
+  front.className = "glass front";
+  front.append(...content.flat().filter(Boolean));
+  const box = document.createElement("div");
+  box.className = "pane";
+  box.append(...cuisines.map(bowl), front);
+  return box;
+}
+
 /** The steel tin with all eight cuisines. `point` turns it so a bowl (fractions allowed) faces the pointer. */
 export function tin() {
   const bowls = NAMES.map((name, i) => {
@@ -104,7 +115,7 @@ export function tin() {
   return el;
 }
 
-const LAYERS = ["#D93A72", "#3B2340", "#F6E3C6", "#F9BFD2", "#FFF3E4"];
+const LAYERS = ["#D93A72", "#74427F", "#F6E3C6", "#F9BFD2", "#FFF3E4"];
 
 /** A falooda with one layer per order status. `fill` takes 0 to 5. */
 export function falooda() {
@@ -112,7 +123,7 @@ export function falooda() {
   const bands = LAYERS.map((color, i) => {
     const y = 268 - i * height;
     let detail = "";
-    if (i === 1) detail = scatter(46, 17, 1, (x, y2, turn, n) => `<ellipse cx="${100 + x * 52}" cy="${y - 6 - n * 34}" rx="3" ry="2" fill="#8C6D93"/>`);
+    if (i === 1) detail = scatter(46, 17, 1, (x, y2, turn, n) => `<ellipse cx="${100 + x * 52}" cy="${y - 6 - n * 34}" rx="3" ry="2" fill="#3B1D42"/>`);
     if (i === 2) detail = [0, 1, 2, 3].map((n) => `<path d="M34 ${y - 8 - n * 10}c22-12 30 12 54 0s34 10 78-2" fill="none" stroke="#E2BE8C" stroke-width="3"/>`).join("");
     return `<g class="layer"><rect x="20" y="${y - height}" width="160" height="${height + 1}" fill="${color}"/>${detail}</g>`;
   }).join("");

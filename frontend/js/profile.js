@@ -3,6 +3,8 @@ import { h, sheet, toast } from "./dom.js";
 
 export const DIETS = { veg: "Vegetarian", jain: "Jain", eggetarian: "Eggetarian", nonveg: "Everything" };
 export const ALLERGENS = { peanut: "Peanuts", tree_nut: "Tree nuts", dairy: "Dairy", gluten: "Gluten", soy: "Soy", egg: "Egg", shellfish: "Shellfish" };
+/** "tree nuts, dairy", for use inside a sentence. */
+export const allergenNames = (list) => list.map((a) => (ALLERGENS[a] || a.replaceAll("_", " ")).toLowerCase()).join(", ");
 const CITIES = ["Bengaluru", "Mumbai", "Delhi", "Hyderabad", "Chennai", "Pune"];
 
 const visit = (path) => dispatchEvent(new CustomEvent("go", { detail: path }));

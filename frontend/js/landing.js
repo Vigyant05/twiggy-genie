@@ -115,7 +115,7 @@ const promise = () => h("section", { class: "wrap promise" },
 
 function pour(signal) {
   const glass = falooda();
-  const steps = STEPS.map(([title, text]) => h("li", {}, h("b", {}, title), text));
+  const steps = STEPS.map(([title, text]) => h("li", {}, h("b", {}, title), h("span", {}, text)));
   const section = h("section", { class: calm() ? "wrap page" : "pinned pour" }, h("div", { class: "pin" }, h("div", { class: "wrap" },
     h("div", {}, h("h2", {}, "Watch your order fill up"), h("ol", { class: "steps" }, steps)), glass)));
   if (calm()) {

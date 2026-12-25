@@ -3,13 +3,18 @@ import { header } from "./header.js";
 import { h, onScroll, toast } from "./dom.js";
 import { landing } from "./landing.js";
 import { profilePage, signInPage } from "./account.js";
+import { findPage, restaurantPage } from "./find.js";
+import { orderPage, ordersPage } from "./orders.js";
 
 const main = document.getElementById("main");
 const bar = document.getElementById("bar");
 
 // Pattern, page, and whether it needs someone signed in.
 const ROUTES = [
-  [/^\/$/, landing],
+  [/^\/$/, (args) => (state.user ? findPage : landing)(args)],
+  [/^\/restaurant\/([^/]+)$/, restaurantPage, true],
+  [/^\/orders$/, ordersPage, true],
+  [/^\/orders\/([^/]+)$/, orderPage, true],
   [/^\/signin$/, signInPage],
   [/^\/profile$/, profilePage, true],
 ];
@@ -25,6 +30,7 @@ async function show(focus = true) {
   const [, id] = location.pathname.match(pattern);
   document.title = "Twiggy";
   header(bar);
+  document.getElementById("pill").hidden = !/^\/($|restaurant)/.test(location.pathname);
   let content;
   try {
     content = await page({ id: id && decodeURIComponent(id), params: new URLSearchParams(location.search), signal });

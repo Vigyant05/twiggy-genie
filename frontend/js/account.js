@@ -1,4 +1,5 @@
 import { api, loadUser, state } from "./api.js";
+import { pane } from "./art.js";
 import { h, toast } from "./dom.js";
 import { form, profileFields, startGuest } from "./profile.js";
 
@@ -34,9 +35,9 @@ export function signInPage({ params }) {
     h("p", { class: "soft swap" }, isNew ? "Already have one? " : "New here? ",
       h("a", { href: isNew ? "/signin" : "/signin?new=1" }, isNew ? "Sign in" : "Create an account"), ", or ",
       h("button", { class: "text", type: "button", onclick: () => startGuest() }, "try as guest"), "."),
-    isNew
+    pane(["Desserts", "Healthy"], isNew
       ? form([login(true), profile.fields], "Create account", (el) => enter("/signup", { ...email(el), ...profile.read(el) }))
-      : form(login(false), "Sign in", (el) => enter("/login", email(el))));
+      : form(login(false), "Sign in", (el) => enter("/login", email(el)))));
 }
 
 export function profilePage() {
@@ -45,10 +46,10 @@ export function profilePage() {
   return h("div", { class: "narrow page" },
     h("h1", {}, "Your profile"),
     h("p", { class: "soft swap" }, "Every search and every order follows this, on this site and through AI assistants."),
-    form(fields, "Save changes", async (el) => {
+    pane(["Street Food", "North Indian"], form(fields, "Save changes", async (el) => {
       await api("/profile", { method: "PUT", body: read(el) });
       await loadUser();
       toast("Changes saved");
       visit("/");
-    }));
+    })));
 }
