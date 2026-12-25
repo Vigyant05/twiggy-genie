@@ -9,7 +9,7 @@ from pydantic import BaseModel, Field
 
 from app.db import pool
 from app.geo import distance_km
-from app.safety import Allergens, Diet, Refusal, check_dish
+from app.safety import KNOWN_ALLERGENS, Allergens, Diet, Refusal, check_dish, normalise_allergens
 
 SPEED_KMH = 25
 DISHES = """
@@ -77,13 +77,54 @@ class SearchResult(BaseModel):
 FILLER = set(
     "a an and any around arrive best delicious dinner dish eat fast food for from get give good i in item light "
     "lunch me meal nice non of one or order please quick recommend some something tasty that the to under veg "
-    "vegetarian want whatever with breakfast snack spicy jain style".split()
+    "vegetarian want whatever with breakfast snack spicy jain style eggetarian am it make two three four five six ten "
+    "minute they their is would like can you under below within rs rupee allergic allergy no not without free less "
+    "home office tonight today now my our people person deliver delivery arrive".split()
 )
 
 
 def words(text: str) -> list[str]:
     found = re.findall(r"[a-z0-9]+", text.lower())
     return [w[:-1] if len(w) > 3 and w.endswith("s") and not w.endswith("ss") else w for w in found]
+
+
+def read_limits(text: str) -> dict:
+    """The limits in a sentence like 'no peanuts, under 300, in 30 minutes'. They only ever narrow a search."""
+    text = text.lower().replace(",", " ")
+    minutes = re.search(r"(\d+) ?min", text)
+    price = re.search(r"(?:under|below|within|less than|max|up ?to) (?:rs\.? ?|inr ?|₹ ?)?(\d+)\b(?! ?(?:min|km))", text)
+    asked = words(text)
+    allergens, avoid, said = set(), set(), set()
+    for i, word in enumerate(asked):
+        if word == "free" and i and set(found := normalise_allergens([asked[i - 1]])) <= set(KNOWN_ALLERGENS):
+            allergens |= set(found)
+            said.add(asked[i - 1])
+        if word in ("no", "without", "allergic", "allergy"):
+            rest = [w for w in asked[i + 1 :] if w not in ("to", "any", "and", "or")]
+            for n, item in enumerate(rest):
+                found = normalise_allergens([item])
+                if set(found) <= set(KNOWN_ALLERGENS) or (n == 0 and word.startswith("allerg")):
+                    allergens |= set(found)
+                    said.add(item)
+                elif n == 0:
+                    avoid.add(item)
+                else:
+                    break
+    diet = None
+    if "jain" in asked:
+        diet = "jain"
+    elif {"veg", "vegetarian"} & set(asked) and "non" not in asked:
+        diet = "veg"
+    elif "eggetarian" in asked:
+        diet = "eggetarian"
+    return {
+        "max_price": int(price[1]) if price else None,
+        "max_minutes": int(minutes[1]) if minutes else None,
+        "allergens": allergens,
+        "avoid": avoid,
+        "diet": diet,
+        "said": said | avoid,  # words that are limits, not dishes to look for
+    }
 
 
 def travel(user: dict, row: dict) -> tuple[float, int]:
@@ -147,27 +188,32 @@ async def search(user: dict, f: SearchFilters) -> SearchResult:
     cuisines = sorted({r["cuisine"] for r in rows if r["is_open"]})
 
     asked = words(f.query)
+    limits = read_limits(f.query)
+    max_price = min(filter(None, [f.max_price, limits["max_price"]]), default=None)
+    max_minutes = min(filter(None, [f.max_delivery_minutes, limits["max_minutes"]]), default=None)
     min_spice = f.min_spice
-    if min_spice is None and "spicy" in asked and not {"less", "not", "non"} & set(asked):
+    if min_spice is None and "spicy" in asked and not {"less", "no", "not", "non"} & set(asked):
         min_spice = 4
     for row in rows:
         row["minutes"] = row["prep_minutes"] + travel(user, row)[1]
     known = set().union(*(r["words"] | r["name_words"] for r in rows))
-    wanted = [w for w in asked if w not in FILLER]
-    wanted = [w if w in known else (get_close_matches(w, known, 1, 0.8) or [w])[0] for w in wanted]
+    wanted = [w for w in asked if w not in FILLER | limits["said"] and (len(w) > 1 or w.isdigit())]
+    wanted = [w if w in known or w.isdigit() else (get_close_matches(w, known, 1, 0.8) or [w])[0] for w in wanted]
+    food = {w for w in wanted if not w.isdigit()}  # numbers are quantities, prices or part of a restaurant's name
 
     rows = [
         r
         for r in rows
         if (f.cuisine is None or words(f.cuisine) == words(r["cuisine"]))
-        and (f.max_price is None or r["price"] <= f.max_price)
+        and (max_price is None or r["price"] <= max_price)
         and (f.min_rating is None or r["restaurant_rating"] >= f.min_rating)
         and (min_spice is None or r["spice_level"] >= min_spice)
         and (f.max_spice is None or r["spice_level"] <= f.max_spice)
-        and (f.max_delivery_minutes is None or r["minutes"] <= f.max_delivery_minutes)
+        and (max_minutes is None or r["minutes"] <= max_minutes)
+        and not limits["avoid"] & r["words"]
     ]
-    diets = [user["diet"], *([f.diet] if f.diet else [])]
-    allergens = [*user["allergens"], *f.exclude_allergens]
+    diets = [d for d in (user["diet"], f.diet, limits["diet"]) if d]
+    allergens = [*user["allergens"], *f.exclude_allergens, *limits["allergens"]]
 
     def split(matches):
         good, bad = [], []
@@ -180,17 +226,17 @@ async def search(user: dict, f: SearchFilters) -> SearchResult:
     good, bad = split(
         r
         for r in rows
-        if set(wanted) <= r["words"] or (len(wanted) > 1 and set(wanted) <= r["name_words"])
+        if food <= r["words"] or (len(wanted) > 1 and set(wanted) <= r["name_words"])
     )
     exact, note, similar = True, None, []
-    if not good and wanted:
+    if not good and food:
         exact = False
-        good, _ = split(r for r in rows if set(wanted) & r["words"])
-        best = max((len(set(wanted) & r["words"]) for r in good), default=0)
-        good = [r for r in good if len(set(wanted) & r["words"]) == best]
+        good, _ = split(r for r in rows if food & r["words"])
+        best = max((len(food & r["words"]) for r in good), default=0)
+        good = [r for r in good if len(food & r["words"]) == best]
         by_name = {r["restaurant_name"]: len(set(wanted) & r["name_words"]) for r in rows if r["is_open"]}
         similar = sorted((n for n, hits in by_name.items() if hits), key=lambda n: -by_name[n])[:5]
-    if good and user["budget"] and f.max_price is None:
+    if good and user["budget"] and max_price is None:
         within = [r for r in good if r["price"] <= user["budget"]]
         if within:
             good = within
@@ -212,7 +258,7 @@ async def search(user: dict, f: SearchFilters) -> SearchResult:
             for group in list(by_restaurant.values())[: f.limit]
         ],
         exact_match=exact,
-        blocked=list(blocked.values())[:5] if wanted else [],
+        blocked=list(blocked.values())[:5] if food else [],
         similar_names=similar,
         note=note,
     )

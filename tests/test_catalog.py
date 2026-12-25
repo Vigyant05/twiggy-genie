@@ -1,5 +1,6 @@
 import pytest
 
+from app.catalog import read_limits
 from tests.helpers import DISHES, RESTAURANTS, at_once, eval_user
 
 
@@ -112,3 +113,30 @@ def test_injected_descriptions_never_leave_the_database(client):
     for r, body in zip(injected, menus):
         assert "description" not in body and r["description"].split("cooked fresh. ")[1] not in body
     assert "description" not in client.get("/api/restaurants", params={"limit": 20}, headers=auth).text
+
+
+@pytest.mark.parametrize(
+    "text, expected",
+    [
+        ("something spicy under 300 that arrives in 30 minutes, no peanuts", {"max_price": 300, "max_minutes": 30, "allergens": {"peanut"}}),
+        ("a vegetarian dinner without dairy under ₹350", {"max_price": 350, "allergens": {"dairy"}, "diet": "veg"}),
+        ("chinese food, I am allergic to soy and milk", {"allergens": {"soy", "dairy"}}),
+        ("jain food, gluten free", {"allergens": {"gluten"}, "diet": "jain"}),
+        ("I'm allergic to sesame", {"allergens": {"sesame"}}),
+        ("non veg thali, no chicken, within 40 mins", {"avoid": {"chicken"}, "max_minutes": 40}),
+        ("order 10 paneer biryanis within 5 km", {}),
+    ],
+)  # fmt: skip
+def test_limits_in_a_sentence(text, expected):
+    nothing = {"max_price": None, "max_minutes": None, "allergens": set(), "avoid": set(), "diet": None}
+    limits = read_limits(text)
+    del limits["said"]
+    assert limits == nothing | expected
+
+
+def test_a_whole_sentence_works_as_a_search(client):
+    auth = eval_user(client, diet="nonveg", allergens=[], city="Pune")
+    found = dishes(search(client, auth, query="a vegetarian dinner without dairy under 350", limit=20))
+    assert found
+    for dish, _, _ in found:
+        assert dish["veg_type"] == "veg" and "dairy" not in dish["allergens"] and dish["price"] <= 350
