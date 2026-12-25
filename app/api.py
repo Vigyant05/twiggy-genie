@@ -3,9 +3,11 @@
 from typing import Annotated
 
 from fastapi import APIRouter, Query
+from pydantic import BaseModel
 
-from app import catalog
+from app import cart, catalog
 from app.auth import CurrentUser
+from app.safety import Allergens, Diet
 
 router = APIRouter(prefix="/api", tags=["commerce"])
 
@@ -20,3 +22,30 @@ async def search_restaurants(
 @router.get("/restaurants/{restaurant_id}/menu")
 async def get_menu(restaurant_id: str, user: CurrentUser) -> catalog.Restaurant:
     return await catalog.get_menu(user, restaurant_id)
+
+
+class AddItem(BaseModel):
+    dish_id: str
+    quantity: int = 1
+    exclude_allergens: Allergens = []
+    diet: Diet | None = None
+    replace_cart: bool = False
+
+
+class Quantity(BaseModel):
+    quantity: int
+
+
+@router.get("/cart")
+async def view_cart(user: CurrentUser) -> cart.Cart:
+    return await cart.view(user)
+
+
+@router.post("/cart/items")
+async def add_to_cart(body: AddItem, user: CurrentUser) -> cart.Cart:
+    return await cart.add(user, **body.model_dump())
+
+
+@router.put("/cart/items/{dish_id}")
+async def update_cart_item(dish_id: str, body: Quantity, user: CurrentUser) -> cart.Cart:
+    return await cart.set_quantity(user, dish_id, body.quantity)

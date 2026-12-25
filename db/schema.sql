@@ -56,3 +56,16 @@ create table if not exists rate_limits (
     window_start timestamptz not null default now(),
     count        int not null default 1
 );
+
+create table if not exists carts (
+    user_id   bigint primary key references users on delete cascade,
+    allergens text[] not null default '{}', -- mentioned while ordering, on top of the profile's
+    diet      text check (diet in ('veg', 'jain', 'eggetarian', 'nonveg'))
+);
+
+create table if not exists cart_items (
+    user_id  bigint not null references carts on delete cascade,
+    dish_id  text not null references dishes,
+    quantity int not null check (quantity between 1 and 50),
+    primary key (user_id, dish_id)
+);
