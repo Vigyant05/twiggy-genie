@@ -15,7 +15,7 @@ uv run --env-file .env pytest                            # test
 
 ## Layout
 
-- `app/`: the application. `db.py` holds the connection pool, `auth.py` accounts and tokens, `profile.py` the user profile, `safety.py` allergen and diet rules, `geo.py` cities and distance.
+- `app/`: the application. `db.py` holds the connection pool, `auth.py` accounts and tokens, `profile.py` the user profile, `safety.py` allergen and diet rules, `catalog.py` search and menus, `cart.py` the cart, `orders.py` preview, placing, tracking and cancelling, `api.py` their REST routes, `geo.py` cities and distance.
 - `db/`: `schema.sql` (every statement can be run again) and `seed.py`.
 - `data/`: the supplied dataset. Do not edit it, and keep the ids as they are.
 - `tests/`: run in parallel against `TEST_DATABASE_URL` only, and wipe its users once at the start. Tests share a database, so each one creates its own users.

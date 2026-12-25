@@ -17,6 +17,15 @@ ASK_AGAIN_ABOVE = 2000
 CONFIRMATION_MINUTES = 10
 
 Status = Literal["PLACED", "ACCEPTED", "PREPARING", "OUT_FOR_DELIVERY", "DELIVERED", "CANCELLED"]
+# The simulator: seconds after placing at which each status starts. Much faster than a real kitchen,
+# and worked out when asked for, so there is no background job to run or lose.
+TIMELINE = {"PLACED": 0, "ACCEPTED": 30, "PREPARING": 120, "OUT_FOR_DELIVERY": 240, "DELIVERED": 360}
+
+
+def status_at(seconds: float, cancelled: bool = False) -> str:
+    if cancelled:
+        return "CANCELLED"
+    return [status for status, start in TIMELINE.items() if seconds >= start or start == 0][-1]
 
 
 class Preview(BaseModel):
@@ -94,8 +103,10 @@ class Order(BaseModel):
     items: list[OrderItem]
     total: int
     address: str
+    delivery_minutes: int = Field(description="The estimate when ordered. The simulated order moves faster")
     placed_at: datetime
     status: Status
+    can_cancel: bool = Field(description="True until the restaurant starts preparing")
 
 
 class Placed(BaseModel):
@@ -157,14 +168,45 @@ async def place(user: dict, confirmation_id: str) -> Placed:
     return Placed(status="placed", message=f"Order {order_id} is placed", order=order)
 
 
+ORDERS = """
+    select o.*, o.id as order_id, r.name as restaurant, extract(epoch from now() - o.placed_at)::float as age
+    from orders o join restaurants r on r.id = o.restaurant_id where o.user_id = %s
+"""
+
+
+def to_order(row: dict) -> Order:
+    status = status_at(row["age"], row["cancelled_at"] is not None)
+    fields = {k: row[k] for k in Order.model_fields if k in row}
+    return Order(**fields, status=status, can_cancel=status in ("PLACED", "ACCEPTED"))
+
+
 async def fetch_order(conn, user: dict, order_id: str) -> Order:
-    row = await (
-        await conn.execute(
-            "select o.*, o.id as order_id, r.name as restaurant from orders o "
-            "join restaurants r on r.id = o.restaurant_id where o.id = %s and o.user_id = %s",
-            (order_id, user["id"]),
-        )
-    ).fetchone()
+    row = await (await conn.execute(ORDERS + "and o.id = %s", (user["id"], order_id))).fetchone()
     if not row:
         raise Refusal("NOT_FOUND", f"You have no order {order_id}", 404)
-    return Order(**{k: row[k] for k in Order.model_fields if k in row}, status="PLACED")
+    return to_order(row)
+
+
+async def recent(user: dict, limit: int = 10) -> list[Order]:
+    async with pool.connection() as conn:
+        rows = await conn.execute(ORDERS + "order by o.placed_at desc limit %s", (user["id"], limit))
+        return [to_order(row) for row in await rows.fetchall()]
+
+
+async def track(user: dict, order_id: str) -> Order:
+    async with pool.connection() as conn:
+        return await fetch_order(conn, user, order_id)
+
+
+async def cancel(user: dict, order_id: str) -> Order:
+    async with pool.connection() as conn:
+        # One statement decides and cancels, so the order cannot start being prepared in between.
+        cur = await conn.execute(
+            "update orders set cancelled_at = now() where id = %s and user_id = %s and cancelled_at is null "
+            "and now() < placed_at + make_interval(secs => %s)",
+            (order_id, user["id"], TIMELINE["PREPARING"]),
+        )
+        order = await fetch_order(conn, user, order_id)
+    if not cur.rowcount and order.status != "CANCELLED":
+        raise Refusal("TOO_LATE", f"Order {order_id} is {order.status} and can no longer be cancelled")
+    return order

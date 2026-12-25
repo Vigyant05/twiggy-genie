@@ -32,6 +32,10 @@ curl -X POST http://localhost:8000/api/eval/token -H 'Content-Type: application/
 
 `diet` is `veg`, `jain`, `eggetarian` or `nonveg`. Cities are Bengaluru, Mumbai, Delhi, Hyderabad, Chennai and Pune.
 
+## Order status
+
+Orders move by themselves, faster than a real kitchen: accepted after 30 seconds, preparing after 2 minutes, out for delivery after 4 and delivered after 6. They can be cancelled until preparing starts.
+
 ## Test
 
 Tests use only `TEST_DATABASE_URL`, and wipe it.

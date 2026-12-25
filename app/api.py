@@ -67,3 +67,18 @@ class PlaceOrder(BaseModel):
 @router.post("/orders")
 async def place_order(body: PlaceOrder, user: CurrentUser) -> orders.Placed:
     return await orders.place(user, body.confirmation_id)
+
+
+@router.get("/orders")
+async def recent_orders(user: CurrentUser) -> list[orders.Order]:
+    return await orders.recent(user)
+
+
+@router.get("/orders/{order_id}")
+async def track_order(order_id: str, user: CurrentUser) -> orders.Order:
+    return await orders.track(user, order_id)
+
+
+@router.post("/orders/{order_id}/cancel")
+async def cancel_order(order_id: str, user: CurrentUser) -> orders.Order:
+    return await orders.cancel(user, order_id)
