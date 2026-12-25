@@ -270,7 +270,7 @@ export async function geniePage({ signal }) {
         draw(event, true);
         if (!done) log.append(thinking); // always last
       }, signal);
-      if (!done) throw new ApiError(0, "CUT", "The connection was cut. Check your cart and orders before you try again.");
+      if (!done) throw new ApiError(0, "CUT", "The connection was cut. Reload the page to see how far I got.");
     } catch (error) {
       if (signal.aborted) return;
       draw({ type: "error", message: error.message }, true);

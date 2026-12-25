@@ -44,8 +44,10 @@ export async function api(path, { method = "GET", body, signal } = {}) {
   return data;
 }
 
-/** Sends a message to Genie and hands over each event as it arrives. */
-export async function chat(text, onEvent, signal) {
+/** Sends a message to Genie and hands over each event as it arrives. The last one is "done", unless the connection was cut. */
+export async function chat(text, onEvent, leave) {
+  // A turn takes at most 50 seconds, so more than 65 means the connection died without telling us.
+  const signal = AbortSignal.any([leave, AbortSignal.timeout(65000)]);
   let response;
   try {
     response = await fetch("/api/chat", { method: "POST", signal, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text }) });
@@ -57,7 +59,10 @@ export async function chat(text, onEvent, signal) {
   const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
   let rest = "";
   for (;;) {
-    const { value, done } = await reader.read();
+    const { value, done } = await reader.read().catch((error) => {
+      if (leave.aborted) throw error;
+      return { done: true };
+    });
     if (done) return;
     const lines = (rest + value).split("\n");
     rest = lines.pop();
