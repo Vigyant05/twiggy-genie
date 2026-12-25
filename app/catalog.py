@@ -262,3 +262,45 @@ async def search(user: dict, f: SearchFilters) -> SearchResult:
         similar_names=similar,
         note=note,
     )
+
+
+# What Genie can suggest, as (what the user would say, what to search for). Variety comes from taking one of each group.
+# Every dish is in the dataset, but no dish is sold in every city, so ideas() checks each one for this user first.
+IDEAS = [
+    [("Something spicy under ₹{cap}, within 30 minutes",) * 2, ("Something spicy under ₹{cap}",) * 2, ("Jain food under ₹{cap}",) * 2],
+    [
+        (f"{dish}{{two}}", dish)
+        for dish in ("Chicken biryani", "Butter chicken", "Paneer biryani", "Paneer butter masala", "Chole bhature", "Masala dosa", "Veg thali")
+    ],
+    [(f"{dish} under ₹{{cap}}",) * 2 for dish in ("Pav bhaji", "Idli sambar", "Veg hakka noodles", "Pani puri", "Lemon rice", "Jeera rice", "Sprouts chaat", "Bhel puri", "Dabeli")],
+    [
+        ("Kuch meetha khana hai", "Desserts"),
+        ("Ek masala dosa chahiye", "Masala dosa"),
+        ("Veg thali chahiye", "Veg thali"),
+        ("Khichdi khana hai", "Khichdi"),
+        ("Idli sambar chahiye", "Idli sambar"),
+    ],
+]
+
+
+async def ideas(user: dict, limit: int = 4) -> list[str]:
+    """Things to say to Genie that find food this user can order, at a price they usually pay."""
+    fill = {"cap": min(user["budget"] or 300, 300), "two": "" if user["budget"] else " for two"}
+    groups = [[(say.format(**fill), query.format(**fill)) for say, query in group] for group in IDEAS]
+    found: dict[str, str] = {}  # what to say, by the dish it is about
+
+    async def add_first(options: list[tuple[str, str]]) -> None:
+        for say, query in options:
+            dish = query.split(" under")[0]
+            if dish not in found:
+                result = await search(user, SearchFilters(query=query, max_price=user["budget"]))
+                if result.exact_match and result.restaurants:
+                    found[dish] = say
+                    return
+
+    for group in groups:
+        await add_first(group)
+    for group in groups:  # strict diets and allergies can leave a group empty
+        if len(found) < limit:
+            await add_first(group)
+    return list(found.values())[:limit]

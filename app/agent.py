@@ -16,10 +16,11 @@ from mcp.client.streamable_http import streamable_http_client
 from psycopg.types.json import Jsonb
 from pydantic import BaseModel, StringConstraints
 
-from app import cart, llm, orders
+from app import cart, catalog, llm, orders
 from app.auth import CurrentUser, rate_limit, request_token
 from app.db import pool
 from app.mcp_server import http_app
+from app.safety import check_dish
 
 log = logging.getLogger("genie")
 router = APIRouter(prefix="/api/chat", tags=["genie"])
@@ -350,6 +351,19 @@ async def history(user: CurrentUser) -> list[dict]:
         for call in message.get("tool_calls", []):
             events.append({"type": "tool", "id": call["id"], **call["function"]})
     return events
+
+
+@router.get("/ideas")
+async def ideas(user: CurrentUser) -> list[str]:
+    """What to suggest in an empty chat. Only things that will work for this user."""
+    past = [o for o in await orders.recent(user, 20) if o.status != "CANCELLED"]
+    dishes = {d["dish_id"]: d for d in await catalog.city_dishes(user["city"])}
+    can_repeat = past and all(
+        i.dish_id in dishes and not check_dish(dishes[i.dish_id], user["city"], [user["diet"]], user["allergens"])
+        for o in past
+        for i in o.items
+    )
+    return [*(["My usual"] if can_repeat else []), *await catalog.ideas(user)][:4]
 
 
 @router.delete("", status_code=204)

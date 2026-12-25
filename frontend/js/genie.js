@@ -9,12 +9,6 @@ import { allergenNames, DIETS } from "./profile.js";
 
 const YES = "Yes, place this order";
 const SURE = "Yes, I’m sure, place it";
-const ideas = ({ diet, budget }) => [
-  `Something spicy under ${rupees(Math.min(budget || 300, 300))}, within 30 minutes`,
-  diet === "nonveg" ? "Chicken biryani for two" : diet === "jain" ? "A light Jain lunch" : "Paneer biryani for two",
-  "Kuch meetha khana hai",
-  "My usual",
-];
 
 // ---- What each tool call says, before and after
 
@@ -152,19 +146,19 @@ function cartPanel(signal) {
 
 export async function geniePage({ signal }) {
   document.title = "Genie – Twiggy";
-  const past = await api("/chat", { signal });
+  const [past, ideas] = await Promise.all([api("/chat", { signal }), api("/chat/ideas", { signal })]);
   const log = h("div", { class: "log", role: "log", "aria-label": "Chat with Genie" });
   const box = h("textarea", { rows: 1, maxlength: 500, "aria-label": "Message to Genie", placeholder: "What do you feel like?", enterkeyhint: "send" });
   const sendButton = h("button", { class: "btn", type: "submit" }, "Send");
   const fresh = h("button", { class: "text", type: "button", onclick: startOver }, "New chat");
-  const hello = welcome();
+  let hello = welcome(ideas);
   let busy = false;
   let steps, bubble, words, found; // of the reply being written
 
-  function welcome() {
+  function welcome(ideas) {
     return h("div", { class: "hello" }, h("h1", {}, "What shall I get you?"),
       h("p", { class: "soft" }, "Say it the way you would to a friend, in English or Hinglish. I check your allergies and diet, and I never order without your yes."),
-      h("div", { class: "chips" }, ideas(state.user).map((idea) => h("button", { class: "chip", type: "button", onclick: () => send(idea) }, idea))));
+      h("div", { class: "chips" }, ideas.map((idea) => h("button", { class: "chip", type: "button", onclick: () => send(idea) }, idea))));
   }
 
   // Keeps the newest line in view until the user scrolls up to read, and again once they come back down.
@@ -287,6 +281,7 @@ export async function geniePage({ signal }) {
     if (busy) return;
     try {
       await api("/chat", { method: "DELETE" });
+      hello = welcome(await api("/chat/ideas", { signal }));
     } catch (error) {
       return toast(error.message, true);
     }

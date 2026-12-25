@@ -33,7 +33,7 @@ export function findPage({ params, signal }) {
   document.title = "Find food – Twiggy";
   const { user } = state;
   const box = h("input", { type: "search", name: "query", "aria-label": "Search for food", maxlength: 200, value: params.get("query") || "",
-    placeholder: "Paneer biryani, not too spicy, under 300", enterkeyhint: "search", autocomplete: "off" });
+    placeholder: "Something spicy under 300, in 30 minutes", enterkeyhint: "search", autocomplete: "off" });
   const results = h("div", { class: "results", "aria-live": "polite", "aria-busy": "true" });
   let request;
 
