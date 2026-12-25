@@ -21,7 +21,7 @@ CONFIRMATION_MINUTES = 10
 Status = Literal["PLACED", "ACCEPTED", "PREPARING", "OUT_FOR_DELIVERY", "DELIVERED", "CANCELLED"]
 # The simulator: seconds after placing at which each status starts. Much faster than a real kitchen,
 # and worked out when asked for, so there is no background job to run or lose.
-TIMELINE = {"PLACED": 0, "ACCEPTED": 30, "PREPARING": 120, "OUT_FOR_DELIVERY": 240, "DELIVERED": 360}
+TIMELINE = {"PLACED": 0, "ACCEPTED": 15, "PREPARING": 60, "OUT_FOR_DELIVERY": 105, "DELIVERED": 180}
 
 
 def status_at(seconds: float, cancelled: bool = False) -> str:

@@ -23,7 +23,7 @@ def order(client, db):
 
 
 def test_status_over_time():
-    seconds = (-1, 0, 29, 30, 119, 120, 239, 240, 359, 360, 10**6)
+    seconds = (-1, 0, 14, 15, 59, 60, 104, 105, 179, 180, 10**6)
     assert [status_at(s) for s in seconds] == (
         ["PLACED"] * 3 + ["ACCEPTED"] * 2 + ["PREPARING"] * 2 + ["OUT_FOR_DELIVERY"] * 2 + ["DELIVERED"] * 2
     )
@@ -32,7 +32,7 @@ def test_status_over_time():
 
 def test_tracking_follows_the_clock(client, order):
     auth, order_id, age = order
-    age(150)
+    age(75)
     tracked = client.get(f"/api/orders/{order_id}", headers=auth).json()
     assert tracked["status"] == "PREPARING" and tracked["can_cancel"] is False
     assert [o["order_id"] for o in client.get("/api/orders", headers=auth).json()] == [order_id]
@@ -40,7 +40,7 @@ def test_tracking_follows_the_clock(client, order):
 
 def test_cancel_in_time_and_stay_cancelled(client, order):
     auth, order_id, age = order
-    age(60)
+    age(30)
     cancel = lambda: client.post(f"/api/orders/{order_id}/cancel", headers=auth).json()  # noqa: E731
     assert cancel()["status"] == "CANCELLED"
     age(1000)
@@ -49,7 +49,7 @@ def test_cancel_in_time_and_stay_cancelled(client, order):
 
 def test_too_late_to_cancel(client, order):
     auth, order_id, age = order
-    age(121)
+    age(61)
     r = client.post(f"/api/orders/{order_id}/cancel", headers=auth)
     assert r.status_code == 409 and r.json()["code"] == "TOO_LATE"
     assert client.get(f"/api/orders/{order_id}", headers=auth).json()["status"] == "PREPARING"
@@ -66,7 +66,7 @@ def test_other_users_cannot_see_or_cancel(client, order):
 
 def test_new_statuses_are_pushed(client, order):
     auth, order_id, age = order
-    age(359)
+    age(179)
     with client.stream("GET", f"/api/orders/{order_id}/live", headers=auth) as r:
         assert r.headers["content-type"].startswith("text/event-stream")
         seen = [json.loads(line[6:])["status"] for line in r.iter_lines() if line.startswith("data: ")]

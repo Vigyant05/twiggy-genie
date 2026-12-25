@@ -88,7 +88,7 @@ uv run --env-file .env python -m evals.attack
 
 ## Order status
 
-Orders move by themselves, faster than a real kitchen: accepted after 30 seconds, preparing after 2 minutes, out for delivery after 4 and delivered after 6. They can be cancelled until preparing starts.
+Orders move by themselves, faster than a real kitchen: accepted after 15 seconds, preparing after 1 minute, out for delivery after 1 minute 45 seconds and delivered after 3 minutes. They can be cancelled until preparing starts.
 
 ## Test
 
