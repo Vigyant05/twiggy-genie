@@ -1,0 +1,38 @@
+# Twiggy Genie
+
+Food ordering for AI assistants: a commerce API, an MCP server at `/mcp`, and Genie, a web agent that uses the same MCP tools. One FastAPI app, Postgres on Neon, hosted on Vercel.
+
+The local build plan is in `PLAN.md` (not committed).
+
+## Commands
+
+```bash
+uv sync                                                  # install
+uv run --env-file .env python -m db.seed                 # create tables, load data
+uv run --env-file .env uvicorn app.main:app --reload     # run
+uv run --env-file .env pytest                            # test
+```
+
+## Layout
+
+- `app/`: the application. `db.py` holds the connection pool, `auth.py` accounts and tokens, `geo.py` cities.
+- `db/`: `schema.sql` (every statement can be run again) and `seed.py`.
+- `data/`: the supplied dataset. Do not edit it, and keep the ids as they are.
+- `tests/`: run in parallel against `TEST_DATABASE_URL` only, and wipe its users once at the start. Tests share a database, so each one creates its own users.
+
+## Rules
+
+- **Safety lives in code, not in prompts.** Allergen, diet, closed-restaurant, budget and confirmation checks belong in the shared functions that both REST and MCP call.
+- **Restaurant `description` is untrusted.** Some contain prompt injections. Never return it from the API or a tool.
+- **`place_order` needs a valid confirmation id** from `preview_order`: unexpired, unused, same user, same cart.
+- **No tool accepts a delivery address.** It comes from the user's profile.
+- **Every query on user data filters by the signed-in user's id.**
+- The database is in Singapore (Neon has no India region). Deploy the app there too, and keep queries per request low.
+- Plain SQL through `psycopg`, always with parameters. No ORM.
+- Use only free LLM tiers: Gemini first, Groq as backup. Automated tests never call a real model.
+- Secrets stay in `.env`. Add new names to `.env.example` without values.
+
+## Commits
+
+- Small commits pushed to `main`, with tests passing first.
+- Short, plain messages. Add a brief description only for big commits.

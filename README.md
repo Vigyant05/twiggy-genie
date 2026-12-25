@@ -2,8 +2,6 @@
 
 Order food from any MCP-capable assistant, or from Twiggy's own chat. One FastAPI app holds the commerce API, the MCP server and the Genie web agent.
 
-The build plan is in [PLAN.md](PLAN.md). This README grows with each stage.
-
 ## Run it locally
 
 You need [uv](https://docs.astral.sh/uv/) and a Postgres database. We use [Neon](https://neon.com), with one branch for the app and one called `test`.
