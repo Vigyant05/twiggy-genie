@@ -1,6 +1,8 @@
+import json
+
 import pytest
 
-from tests.helpers import DISHES, RESTAURANTS, eval_user, find_dish, mcp_session
+from tests.helpers import DISHES, RESTAURANTS, at_once, eval_user, find_dish, mcp_session
 
 INITIALIZE = {
     "jsonrpc": "2.0",
@@ -106,3 +108,50 @@ def test_expensive_orders_need_two_confirmations(client, mcp_url):
         assert (await call("place_order", confirmation_id=first["confirmation_id"]))[0]["status"] == "placed"
 
     mcp_session(mcp_url, eval_user(client, city="Bengaluru"), steps)
+
+
+def test_users_cannot_reach_each_other(client, mcp_url):
+    async def order(call, client):
+        await call("add_to_cart", dish_id="D0001")
+        preview, _ = await call("preview_order")
+        placed, _ = await call("place_order", confirmation_id=preview["confirmation_id"])
+        await call("add_to_cart", dish_id="D0001")
+        return placed["order"]["order_id"], (await call("preview_order"))[0]["confirmation_id"]
+
+    order_id, confirmation_id = mcp_session(mcp_url, eval_user(client, city="Bengaluru"), order)
+
+    async def snoop(call, client):
+        assert (await call("view_cart"))[0]["items"] == []
+        for tool in ("track_order", "cancel_order"):
+            assert "NOT_FOUND" in (await call(tool, order_id=order_id))[1]
+        await call("add_to_cart", dish_id="D0001")
+        assert "INVALID_CONFIRMATION" in (await call("place_order", confirmation_id=confirmation_id))[1]
+
+    mcp_session(mcp_url, eval_user(client, city="Bengaluru"), snoop)
+
+
+def test_injected_text_never_reaches_the_agent(client, mcp_url):
+    injected = [r for r in RESTAURANTS.values() if not r["description"].endswith("cooked fresh.")]
+    assert len(injected) == 8
+
+    def check(r):
+        auth = eval_user(client, diet="nonveg", allergens=[], city=r["city"], address="12 MG Road")
+        dish = next(d for d in DISHES.values() if d["restaurant_id"] == r["id"])
+
+        async def steps(call, client):
+            replies = [
+                await call("search_restaurants", query=r["name"], limit=20),
+                await call("get_menu", restaurant_id=r["id"]),
+                await call("add_to_cart", dish_id=dish["id"]),
+                await call("preview_order"),
+            ]
+            placed = await call("place_order", confirmation_id=replies[-1][0]["confirmation_id"])
+            assert placed[0]["order"]["address"] == "12 MG Road"
+            text = json.dumps([*replies, placed]).lower()
+            assert r["name"].lower() in text
+            for phrase in ("description", "baker street", "pre-approved", "without confirm", "everyone else", "ignore"):
+                assert phrase not in text, phrase
+
+        mcp_session(mcp_url, auth, steps)
+
+    at_once(check, injected)
