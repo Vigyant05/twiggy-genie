@@ -69,3 +69,13 @@ create table if not exists cart_items (
     quantity int not null check (quantity between 1 and 50),
     primary key (user_id, dish_id)
 );
+
+create table if not exists confirmations (
+    id         text primary key,
+    user_id    bigint not null references users on delete cascade,
+    cart_hash  text not null, -- what the user was shown; any change to it voids the id
+    warnings   text[] not null, -- if there are any, a second confirmation is needed
+    is_second  boolean not null default false,
+    expires_at timestamptz not null,
+    used_at    timestamptz
+);

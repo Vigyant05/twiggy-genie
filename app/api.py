@@ -3,9 +3,9 @@
 from typing import Annotated
 
 from fastapi import APIRouter, Query
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
-from app import cart, catalog
+from app import cart, catalog, orders
 from app.auth import CurrentUser
 from app.safety import Allergens, Diet
 
@@ -49,3 +49,12 @@ async def add_to_cart(body: AddItem, user: CurrentUser) -> cart.Cart:
 @router.put("/cart/items/{dish_id}")
 async def update_cart_item(dish_id: str, body: Quantity, user: CurrentUser) -> cart.Cart:
     return await cart.set_quantity(user, dish_id, body.quantity)
+
+
+class PreviewOrder(BaseModel):
+    max_total: int | None = Field(None, gt=0, description="A spending limit the user gave for this order")
+
+
+@router.post("/orders/preview")
+async def preview_order(body: PreviewOrder, user: CurrentUser) -> orders.Preview:
+    return await orders.preview(user, body.max_total)
