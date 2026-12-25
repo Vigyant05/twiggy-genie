@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Twiggy</title>
+    <meta name="description" content="Order food that fits your allergies, diet and budget." />
+    <link rel="icon" href="/static/favicon.svg" type="image/svg+xml" />
+    <script>
+      // Before anything is drawn, so the page never flashes the wrong theme.
+      let theme = null;
+      try { theme = localStorage.getItem("theme"); } catch {}
+      document.documentElement.dataset.theme =
+        theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Anek+Latin:wdth,wght@75..125,400..800&display=swap"
+    />
+    <link rel="stylesheet" href="/static/css/site.css" />
+    <script type="module" src="/static/js/main.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header id="bar"></header>
+    <main id="main" tabindex="-1"></main>
+    <div id="pill"></div>
+    <div id="toast" role="status" aria-live="polite"></div>
+    <noscript>Twiggy needs JavaScript. The API is documented at <a href="/docs">/docs</a>.</noscript>
+  </body>
+</html>

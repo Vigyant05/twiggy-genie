@@ -119,6 +119,14 @@ async def signup(body: SignUp, response: Response):
     return start_session(response, token)
 
 
+@router.post("/guest", status_code=201, dependencies=[rate_limit("guest", 30)])
+async def guest(body: Profile, response: Response):
+    """Start without an email or password. Lasts as long as the cookie does."""
+    async with pool.connection() as conn:
+        token = await issue_token(conn, await create_user(conn, body))
+    return start_session(response, token)
+
+
 @router.post("/login", dependencies=[rate_limit("login", 20)])
 async def login(body: Login, response: Response):
     async with pool.connection() as conn:

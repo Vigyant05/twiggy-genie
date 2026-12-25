@@ -79,3 +79,18 @@ def test_two_users_are_separate(client):
 def test_logins_are_rate_limited(client):
     codes = at_once(lambda _: client.post("/api/login", json={"email": "x", "password": "x"}).status_code, range(21))
     assert sorted(codes) == [422] * 20 + [429]
+
+
+def test_guest_gets_a_session_with_their_rules(client):
+    r = client.post("/api/guest", json={"city": "Pune", "diet": "veg", "allergens": ["groundnuts"]})
+    assert r.status_code == 201 and "httponly" in r.headers["set-cookie"].lower()
+    user = client.get("/api/profile", headers={"Authorization": "Bearer " + r.json()["token"]}).json()
+    assert (user["email"], user["diet"], user["allergens"]) == (None, "veg", ["peanut"])
+
+
+def test_pages_and_files_are_served(client):
+    for path in ("/", "/signin", "/profile", "/orders", "/orders/x", "/restaurant/R001"):
+        r = client.get(path)
+        assert r.status_code == 200 and "/static/js/main.js" in r.text
+    assert client.get("/static/js/main.js").status_code == 200
+    assert client.get("/static/../app/main.py").status_code == 404
