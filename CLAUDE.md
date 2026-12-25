@@ -15,10 +15,11 @@ uv run --env-file .env pytest                            # test
 
 ## Layout
 
-- `app/`: the application. `db.py` holds the connection pool, `auth.py` accounts and tokens, `profile.py` the user profile, `safety.py` allergen and diet rules, `catalog.py` search and menus, `cart.py` the cart, `orders.py` preview, placing, tracking and cancelling, `api.py` their REST routes, `mcp_server.py` the same functions as MCP tools, `geo.py` cities and distance.
+- `app/`: the application. `db.py` holds the connection pool, `auth.py` accounts and tokens, `profile.py` the user profile, `safety.py` allergen and diet rules, `catalog.py` search and menus, `cart.py` the cart, `orders.py` preview, placing, tracking and cancelling, `api.py` their REST routes, `mcp_server.py` the same functions as MCP tools, `agent.py` Genie and its turn gate, `llm.py` the free models and their fallback, `security.py` headers and limits for every request, `geo.py` cities and distance.
 - `frontend/`: the web app, plain HTML, CSS and JavaScript modules with no build step, served by `app/main.py`. `js/main.js` is the router, `js/art.js` holds every drawing, `css/site.css` the colours for both themes. Put API text on the page with `h()`, never as HTML.
 - `db/`: `schema.sql` (every statement can be run again) and `seed.py`.
 - `data/`: the supplied dataset. Do not edit it, and keep the ids as they are.
+- `evals/`: scripts that use the real models. `attack.py` tries to make Genie break the rules.
 - `tests/`: run in parallel against `TEST_DATABASE_URL` only, and wipe its users once at the start. Tests share a database, so each one creates its own users.
 
 ## Rules
@@ -26,6 +27,8 @@ uv run --env-file .env pytest                            # test
 - **Safety lives in code, not in prompts.** Allergen, diet, closed-restaurant, budget and confirmation checks belong in the shared functions that both REST and MCP call.
 - **Restaurant `description` is untrusted.** Some contain prompt injections. Never return it from the API or a tool.
 - **`place_order` needs a valid confirmation id** from `preview_order`: unexpired, unused, same user, same cart.
+- **Genie orders only on the user's own yes.** `gate()` in `app/agent.py` decides that, never the model.
+- **No inline scripts in the web app.** The content policy blocks them.
 - **No tool accepts a delivery address.** It comes from the user's profile.
 - **Every query on user data filters by the signed-in user's id.**
 - The database is in Singapore (Neon has no India region). Deploy the app there too, and keep queries per request low.

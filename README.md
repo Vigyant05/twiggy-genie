@@ -1,6 +1,6 @@
 # Twiggy Genie
 
-Live at https://twiggy-genie-lac-alpha.vercel.app. Choose "Find my food" to order as a guest, no email needed. The web app is in `frontend/`: plain HTML, CSS and JavaScript, with no build step. The API can be tried in the browser at [/docs](https://twiggy-genie-lac-alpha.vercel.app/docs), and the MCP server is at `/mcp`.
+Live at https://twiggy-genie-lac-alpha.vercel.app. Choose "Ask Genie" to order by chat, or "Find my food" to browse. No email needed. The web app is in `frontend/`: plain HTML, CSS and JavaScript, with no build step. The API can be tried in the browser at [/docs](https://twiggy-genie-lac-alpha.vercel.app/docs), and the MCP server is at `/mcp`.
 
 Order food from any MCP-capable assistant, or from Twiggy's own chat. One FastAPI app holds the commerce API, the MCP server and the Genie web agent.
 
@@ -64,6 +64,26 @@ npx @modelcontextprotocol/inspector --cli https://twiggy-genie-lac-alpha.vercel.
 | `preview_order` | Checks everything and returns a confirmation id. Orders nothing |
 | `place_order` | Needs that id. Asks for a second confirmation above ₹2,000 or over budget |
 | `track_order`, `cancel_order` | The user's own orders |
+
+## Genie, the chat agent
+
+Genie is at [/genie](https://twiggy-genie-lac-alpha.vercel.app/genie). It is a real MCP client of our own server, signed in as the user, so it has the same nine tools and gets the same refusals as Claude or Cursor would. Replies stream, every tool call is shown and can be opened, and the cart beside the chat is live.
+
+- **A yes in code.** `place_order` runs only if its confirmation id was shown in the reply just before, and the user's new message is a plain yes. "Yes, but make it two" is a change, and gets a new preview first. The model cannot get around this, whatever it was told.
+- **Free models only.** Gemini 3.5 Flash-Lite, then Gemini 3.1 Flash-Lite, then Groq's gpt-oss-120b and 20b. If one is busy or down, the next takes over in the same reply.
+- **Limits.** 8 model calls a message, 40 messages a user a day, 2,000 model calls a day in total. Tokens are recorded in `llm_usage`.
+
+## Security
+
+- Passwords are hashed with scrypt. Session tokens are random, stored only as hashes, and kept in an httpOnly cookie. Every query on user data filters by the signed-in user.
+- A strict content policy allows only our own scripts, no site can put Twiggy in a frame, and requests that come from other sites are refused.
+- Sign-in is limited by address and by account. Requests are limited in number and size.
+- Restaurant descriptions, some of which carry planted instructions, are never returned by any route or tool.
+- `tests/test_security.py` attacks the app, and also plays a hijacked model that calls whatever it likes. `evals/attack.py` sends 14 real attack messages to the real models and then checks the cart and orders.
+
+```bash
+uv run --env-file .env python -m evals.attack
+```
 
 ## Order status
 
