@@ -265,20 +265,22 @@ async def search(user: dict, f: SearchFilters) -> SearchResult:
 
 
 # What Genie can suggest, as (what the user would say, what to search for). Variety comes from taking one of each group.
-# Every dish is in the dataset, but no dish is sold in every city, so ideas() checks each one for this user first.
+# Each names a dish, because Genie orders a named dish at once but asks back about "something sweet". Every dish is
+# in the dataset, but no dish is sold in every city, so ideas() checks each one for this user first.
 IDEAS = [
-    [("Something spicy under ₹{cap}, within 30 minutes",) * 2, ("Something spicy under ₹{cap}",) * 2, ("Jain food under ₹{cap}",) * 2],
+    [("Something spicy under ₹{cap}, within 30 minutes",) * 2, ("Something spicy under ₹{cap}",) * 2, ("A light Jain lunch under ₹{cap}",) * 2],
     [
         (f"{dish}{{two}}", dish)
         for dish in ("Chicken biryani", "Butter chicken", "Paneer biryani", "Paneer butter masala", "Chole bhature", "Masala dosa", "Veg thali")
     ],
     [(f"{dish} under ₹{{cap}}",) * 2 for dish in ("Pav bhaji", "Idli sambar", "Veg hakka noodles", "Pani puri", "Lemon rice", "Jeera rice", "Sprouts chaat", "Bhel puri", "Dabeli")],
     [
-        ("Kuch meetha khana hai", "Desserts"),
+        ("Gulab jamun khana hai", "Gulab jamun"),
+        ("Rasmalai khana hai", "Rasmalai"),
         ("Ek masala dosa chahiye", "Masala dosa"),
         ("Veg thali chahiye", "Veg thali"),
-        ("Khichdi khana hai", "Khichdi"),
-        ("Idli sambar chahiye", "Idli sambar"),
+        ("Millet khichdi chahiye", "Millet khichdi"),
+        ("Ek plate idli sambar chahiye", "Idli sambar"),
     ],
 ]
 
