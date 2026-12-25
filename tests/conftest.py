@@ -1,10 +1,13 @@
 import os
+import uuid
 
 import psycopg
 import pytest
 
 URL = os.environ["TEST_DATABASE_URL"]
-assert URL != os.environ.get("DATABASE_URL"), "tests wipe their database: point TEST_DATABASE_URL somewhere else"
+# Parallel workers inherit the switched DATABASE_URL below, so only the main process can check this.
+if URL == os.environ.get("DATABASE_URL") and "PYTEST_XDIST_WORKER" not in os.environ:
+    pytest.exit("Tests wipe their database: point TEST_DATABASE_URL somewhere else", 1)
 os.environ["DATABASE_URL"] = URL  # before any app module is imported
 
 from fastapi.testclient import TestClient  # noqa: E402
@@ -13,10 +16,28 @@ from app.main import app  # noqa: E402
 from db.seed import seed  # noqa: E402
 
 
-@pytest.fixture(scope="session")
-def client():
+def pytest_configure(config):
+    if hasattr(config, "workerinput"):
+        return  # a parallel worker: the main process has already prepared the database
     seed(URL)
     with psycopg.connect(URL) as conn:
-        conn.execute("truncate users cascade")
+        conn.execute("truncate users, rate_limits cascade")
+
+
+@pytest.fixture(scope="session")
+def running_app():
     with TestClient(app) as c:
         yield c
+
+
+@pytest.fixture
+def client(running_app):
+    running_app.cookies.clear()
+    running_app.headers["x-real-ip"] = uuid.uuid4().hex  # a fresh rate limit for every test
+    return running_app
+
+
+@pytest.fixture
+def db():
+    with psycopg.connect(URL, autocommit=True) as conn:
+        yield conn

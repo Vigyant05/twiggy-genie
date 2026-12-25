@@ -50,3 +50,9 @@ create table if not exists tokens (
     expires_at timestamptz not null
 );
 create index if not exists tokens_user on tokens (user_id);
+
+create table if not exists rate_limits (
+    key          text primary key,
+    window_start timestamptz not null default now(),
+    count        int not null default 1
+);

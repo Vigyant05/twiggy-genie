@@ -2,6 +2,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
+from app import auth
 from app.db import pool
 
 
@@ -12,6 +13,7 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title="Twiggy", lifespan=lifespan)
+app.include_router(auth.router)
 
 
 @app.get("/api/health")

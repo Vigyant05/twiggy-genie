@@ -1,0 +1,150 @@
+import asyncio
+import hashlib
+import hmac
+import os
+import secrets
+from typing import Annotated
+
+import psycopg
+from fastapi import APIRouter, Depends, HTTPException, Request, Response
+from pydantic import BaseModel, Field, StringConstraints
+
+from app.db import pool
+from app.geo import CITIES, City
+
+router = APIRouter(prefix="/api")
+
+COOKIE = "session"
+TOKEN_DAYS = 30
+
+
+def hash_password(password: str, salt: bytes | None = None) -> str:
+    salt = salt or secrets.token_bytes(16)
+    return salt.hex() + "$" + hashlib.scrypt(password.encode(), salt=salt, n=2**14, r=8, p=5).hex()
+
+
+def password_matches(password: str, stored: str) -> bool:
+    return hmac.compare_digest(hash_password(password, bytes.fromhex(stored.split("$")[0])), stored)
+
+
+# Checked when the email is unknown, so timing does not reveal which emails exist.
+_NOBODY = hash_password(secrets.token_hex())
+
+
+def token_hash(token: str) -> str:
+    return hashlib.sha256(token.encode()).hexdigest()
+
+
+async def issue_token(conn, user_id: int) -> str:
+    token = "twg_" + secrets.token_urlsafe(32)
+    await conn.execute(
+        "insert into tokens (hash, user_id, expires_at) values (%s, %s, now() + make_interval(days => %s))",
+        (token_hash(token), user_id, TOKEN_DAYS),
+    )
+    return token
+
+
+async def user_for_token(token: str) -> dict | None:
+    async with pool.connection() as conn:
+        cur = await conn.execute(
+            "select u.id, u.email, u.diet, u.allergens, u.city, u.address, u.lat, u.lng, u.budget "
+            "from tokens t join users u on u.id = t.user_id where t.hash = %s and t.expires_at > now()",
+            (token_hash(token),),
+        )
+        return await cur.fetchone()
+
+
+def request_token(request: Request) -> str:
+    scheme, _, token = request.headers.get("authorization", "").partition(" ")
+    return token.strip() if scheme.lower() == "bearer" else request.cookies.get(COOKIE, "")
+
+
+async def current_user(request: Request) -> dict:
+    user = await user_for_token(request_token(request))
+    if not user:
+        raise HTTPException(401, "Sign in first", {"WWW-Authenticate": "Bearer"})
+    return user
+
+
+CurrentUser = Annotated[dict, Depends(current_user)]
+
+
+def rate_limit(name: str, per_minute: int):
+    async def check(request: Request):
+        # Vercel sets x-real-ip itself, so callers cannot fake it there.
+        ip = request.headers.get("x-real-ip") or request.client.host
+        # shortcut: old rows are never deleted; add a cleanup if this table grows large.
+        async with pool.connection() as conn:
+            cur = await conn.execute(
+                "insert into rate_limits as r (key) values (%s) on conflict (key) do update set "
+                "count = case when r.window_start < now() - interval '1 minute' then 1 else r.count + 1 end, "
+                "window_start = case when r.window_start < now() - interval '1 minute' then now() else r.window_start end "
+                "returning count",
+                (f"{name}:{ip}",),
+            )
+            count = (await cur.fetchone())["count"]
+        if count > per_minute:
+            raise HTTPException(429, "Too many requests, try again in a minute")
+
+    return Depends(check)
+
+
+class Login(BaseModel):
+    email: Annotated[
+        str,
+        StringConstraints(strip_whitespace=True, to_lower=True, max_length=254, pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$"),
+    ]
+    password: str = Field(min_length=8, max_length=128)
+
+
+class SignUp(Login):
+    city: City
+
+
+def start_session(response: Response, token: str) -> dict:
+    response.set_cookie(
+        COOKIE, token, max_age=TOKEN_DAYS * 86400, httponly=True, samesite="lax", secure="VERCEL" in os.environ
+    )
+    return {"token": token}
+
+
+@router.post("/signup", status_code=201, dependencies=[rate_limit("signup", 20)])
+async def signup(body: SignUp, response: Response):
+    password_hash = await asyncio.to_thread(hash_password, body.password)
+    lat, lng = CITIES[body.city]
+    try:
+        async with pool.connection() as conn:
+            cur = await conn.execute(
+                "insert into users (email, password_hash, city, address, lat, lng) "
+                "values (%s, %s, %s, %s, %s, %s) returning id",
+                (body.email, password_hash, body.city, f"{body.city} city centre", lat, lng),
+            )
+            token = await issue_token(conn, (await cur.fetchone())["id"])
+    except psycopg.errors.UniqueViolation:
+        raise HTTPException(409, "That email already has an account") from None
+    return start_session(response, token)
+
+
+@router.post("/login", dependencies=[rate_limit("login", 20)])
+async def login(body: Login, response: Response):
+    async with pool.connection() as conn:
+        user = await (
+            await conn.execute("select id, password_hash from users where email = %s", (body.email,))
+        ).fetchone()
+    ok = await asyncio.to_thread(password_matches, body.password, user["password_hash"] if user else _NOBODY)
+    if not (user and ok):
+        raise HTTPException(401, "Wrong email or password")
+    async with pool.connection() as conn:
+        return start_session(response, await issue_token(conn, user["id"]))
+
+
+@router.post("/logout", status_code=204)
+async def logout(request: Request, response: Response):
+    async with pool.connection() as conn:
+        await conn.execute("delete from tokens where hash = %s", (token_hash(request_token(request)),))
+    response.delete_cookie(COOKIE)
+
+
+@router.get("/profile")
+async def profile(user: CurrentUser):
+    return user
