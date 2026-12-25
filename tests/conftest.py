@@ -1,4 +1,8 @@
 import os
+import socket
+import subprocess
+import sys
+import time
 import uuid
 
 import psycopg
@@ -41,3 +45,23 @@ def client(running_app):
 def db():
     with psycopg.connect(URL, autocommit=True) as conn:
         yield conn
+
+
+@pytest.fixture(scope="session")
+def mcp_url():
+    """The app in its own process, so the MCP tests use a real client over real HTTP."""
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        port = s.getsockname()[1]
+    command = [sys.executable, "-m", "uvicorn", "app.main:app", "--port", str(port), "--log-level", "warning"]
+    server = subprocess.Popen(command)
+    try:
+        for _ in range(150):
+            with socket.socket() as s:
+                if s.connect_ex(("127.0.0.1", port)) == 0:
+                    break
+            time.sleep(0.1)
+        yield f"http://127.0.0.1:{port}/mcp"
+    finally:
+        server.terminate()
+        server.wait(10)

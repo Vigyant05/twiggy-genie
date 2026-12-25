@@ -7,3 +7,4 @@ __pycache__/
 .vercel/
 .DS_Store
 PLAN.md
+.claude/
