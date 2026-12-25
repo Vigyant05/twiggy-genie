@@ -70,6 +70,7 @@ npx @modelcontextprotocol/inspector --cli https://twiggy-genie-lac-alpha.vercel.
 Genie is at [/genie](https://twiggy-genie-lac-alpha.vercel.app/genie). It is a real MCP client of our own server, signed in as the user, so it has the same nine tools and gets the same refusals as Claude or Cursor would. Replies stream, every tool call is shown and can be opened, and the cart beside the chat is live.
 
 - **A yes in code.** `place_order` runs only if its confirmation id was shown in the reply just before, and the user's new message is a plain yes. "Yes, but make it two" is a change, and gets a new preview first. The model cannot get around this, whatever it was told.
+- **No false claims.** If the reply says an order was placed and no tool placed one, the app takes the words back and says nothing was ordered.
 - **Free models only.** Gemini 3.5 Flash-Lite, then Gemini 3.1 Flash-Lite, then Groq's gpt-oss-120b and 20b. If one is busy or down, the next takes over in the same reply.
 - **Limits.** 8 model calls a message, 40 messages a user a day, 2,000 model calls a day in total. Tokens are recorded in `llm_usage`.
 

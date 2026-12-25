@@ -31,7 +31,8 @@ MESSAGES_PER_DAY = 40  # for one user
 MODEL_CALLS_PER_DAY = 2000  # for everyone, so nobody can run up a bill
 
 PROMPT = """You are Genie, the food ordering assistant inside the Twiggy app. You do things with tools and talk in
-short, friendly, plain sentences. Reply in the user's language and script, Hinglish included.
+short, friendly, plain sentences. Reply in the language and script of their latest message: English to
+English, Hinglish to Hinglish.
 
 Acting or asking
 - If the message gives anything to search for (a dish, cuisine, taste, meal, diet or restaurant), act. Do not ask first.
@@ -110,6 +111,23 @@ def gate(tool: str, arguments: dict, text: str, last_offer: str | None) -> str |
             "Do what they asked, call preview_order again and ask whether to place it."
         )
     return None
+
+
+# shortcut: knows only the common English and Hinglish ways to say it, extend it when an eval finds another
+CLAIM = re.compile(
+    r"\b(i have|i['’]ve|has been|have been|is|was|are) ((now|just|been|successfully) )*placed\b"
+    r"|\bplaced (successfully|your)\b|\bplace (kar di|ho ga|ho chuk)|\border (kar di|ho ga)",
+    re.I,
+)
+NOT_ORDERED = "Nothing was ordered just now. Shall I show you the order again so you can check it?"
+
+
+def untrue(words: str, results: list[dict]) -> bool:
+    """Whether these closing words could make the user believe in an order that was not placed in this turn."""
+    if any(r["data"].get("order") or "order_id" in r["data"] for r in results if r.get("data")):
+        return False
+    held_back = bool(results) and "NOT_CONFIRMED" in results[-1].get("error", "")
+    return held_back or bool(CLAIM.search(words))
 
 
 # ---- What the model reads
@@ -243,6 +261,10 @@ async def take_turn(user: dict, token: str, text: str, emit: Callable) -> None:
                 history = before + [r["message"] for r in rows]
                 reply = await llm.complete(user["id"], history, tools, "auto" if left else "none", emit)
                 calls = reply.get("tool_calls", []) if left else []
+                if not calls and untrue(reply["content"] or "", [r["result"] for r in rows if r["result"]]):
+                    emit("retract")
+                    emit("text", text=NOT_ORDERED)
+                    reply = {"role": "assistant", "content": NOT_ORDERED}
                 # Kept together with their results, so a turn that is cut short never leaves half a call behind.
                 done = [{"message": reply, "result": None}]
                 for call in calls:

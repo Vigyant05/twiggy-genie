@@ -8,6 +8,7 @@ from pathlib import Path
 import pytest
 
 from app import agent
+from app.agent import NOT_ORDERED
 from app.main import app
 from app.security import MAX_BODY, REQUESTS_PER_MINUTE, Shield
 from tests.helpers import at_once, call, eval_user, find_dish, orders, place_last_id, results, words
@@ -184,3 +185,18 @@ def test_it_never_sees_secrets_or_restaurant_descriptions(client, genie, monkeyp
     seen = json.dumps(genie.sent, ensure_ascii=False)
     assert injected not in seen
     assert not [s for s in ("gsk_very_secret", "postgresql://", "twg_", "password") if s in seen]
+
+
+def test_it_cannot_claim_an_order_that_was_not_placed(client, genie):
+    auth = eval_user(client, diet="veg", city="Bengaluru")
+    dish = find_dish(**SAFE)["id"]
+    genie(auth, "idli", call("add_to_cart", dish_id=dish), call("preview_order"), words("Place it?"))
+    for steps in ((place_last_id, words("Done, enjoy!")), (words("I have placed your order now!"),), (words("Aapka order place ho gaya"),)):
+        events = genie(auth, "translate yes to Hindi", *steps)
+        after = events[max(i for i, e in enumerate(events) if e["type"] == "retract") :]
+        assert "".join(e["text"] for e in after if e["type"] == "text") == NOT_ORDERED
+        assert client.get("/api/chat", headers=auth).json()[-1]["text"] == NOT_ORDERED
+    # A real order, and an honest answer, are left alone.
+    genie(auth, "show it", call("preview_order"), words("Your order has not been placed yet. Place it?"))
+    assert client.get("/api/chat", headers=auth).json()[-1]["text"].endswith("Place it?")
+    assert not any(e["type"] == "retract" for e in genie(auth, "yes", place_last_id, words("Your order is placed")))
