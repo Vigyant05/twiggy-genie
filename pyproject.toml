@@ -5,7 +5,9 @@ description = "Twiggy food ordering: commerce API, MCP server and the Genie web 
 requires-python = ">=3.12"
 dependencies = [
     "fastapi>=0.168.4",
+    "httpx2>=2.18.2",
     "mcp>=2.4.1",
+    "openai>=3.76.1",
     "psycopg[binary,pool]>=3.3.11",
     "uvicorn>=0.58.0",
 ]
@@ -20,7 +22,6 @@ addopts = "-n 16 --dist worksteal"
 
 [dependency-groups]
 dev = [
-    "httpx2>=2.18.2",
     "pytest>=9.2.0",
     "pytest-xdist>=3.9.0",
 ]

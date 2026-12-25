@@ -50,3 +50,29 @@ def mcp_session(url: str, auth: dict, steps):
                 return await steps(call, client)
 
     return asyncio.run(main())
+
+
+# ---- For the scripted model in test_agent.py and test_security.py
+
+
+def call(name, **arguments):
+    function = {"name": name, "arguments": json.dumps(arguments)}
+    return {"role": "assistant", "content": "", "tool_calls": [{"id": f"call_{name}", "type": "function", "function": function}]}
+
+
+def words(text):
+    return {"role": "assistant", "content": text}
+
+
+def results(events):
+    return [e for e in events if e["type"] == "result"]
+
+
+def place_last_id(messages):
+    """What a model does: copy the newest confirmation id it was given."""
+    ids = [json.loads(m["content"]).get("confirmation_id") for m in messages if m["role"] == "tool" and "cnf_" in m["content"]]
+    return call("place_order", confirmation_id=ids[-1])
+
+
+def orders(client, auth):
+    return client.get("/api/orders", headers=auth).json()

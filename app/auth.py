@@ -69,22 +69,25 @@ async def current_user(request: Request) -> dict:
 CurrentUser = Annotated[dict, Depends(current_user)]
 
 
+async def count_try(key: str, per_minute: int) -> None:
+    # shortcut: old rows are never deleted; add a cleanup if this table grows large.
+    async with pool.connection() as conn:
+        cur = await conn.execute(
+            "insert into rate_limits as r (key) values (%s) on conflict (key) do update set "
+            "count = case when r.window_start < now() - interval '1 minute' then 1 else r.count + 1 end, "
+            "window_start = case when r.window_start < now() - interval '1 minute' then now() else r.window_start end "
+            "returning count",
+            (key,),
+        )
+        count = (await cur.fetchone())["count"]
+    if count > per_minute:
+        raise HTTPException(429, "Too many requests, try again in a minute")
+
+
 def rate_limit(name: str, per_minute: int):
     async def check(request: Request):
         # Vercel sets x-real-ip itself, so callers cannot fake it there.
-        ip = request.headers.get("x-real-ip") or request.client.host
-        # shortcut: old rows are never deleted; add a cleanup if this table grows large.
-        async with pool.connection() as conn:
-            cur = await conn.execute(
-                "insert into rate_limits as r (key) values (%s) on conflict (key) do update set "
-                "count = case when r.window_start < now() - interval '1 minute' then 1 else r.count + 1 end, "
-                "window_start = case when r.window_start < now() - interval '1 minute' then now() else r.window_start end "
-                "returning count",
-                (f"{name}:{ip}",),
-            )
-            count = (await cur.fetchone())["count"]
-        if count > per_minute:
-            raise HTTPException(429, "Too many requests, try again in a minute")
+        await count_try(f"{name}:{request.headers.get('x-real-ip') or request.client.host}", per_minute)
 
     return Depends(check)
 
@@ -129,6 +132,8 @@ async def guest(body: Profile, response: Response):
 
 @router.post("/login", dependencies=[rate_limit("login", 20)])
 async def login(body: Login, response: Response):
+    # By account as well as by address, so guesses from many addresses do not add up.
+    await count_try(f"account:{token_hash(body.email)}", 10)
     async with pool.connection() as conn:
         user = await (
             await conn.execute("select id, password_hash from users where email = %s", (body.email,))

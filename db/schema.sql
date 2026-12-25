@@ -93,3 +93,24 @@ create table if not exists orders (
     cancelled_at     timestamptz
 );
 create index if not exists orders_user on orders (user_id, placed_at desc);
+
+create table if not exists messages (
+    id         bigint generated always as identity primary key,
+    user_id    bigint not null references users on delete cascade,
+    message    jsonb not null, -- as the model sees it
+    result     jsonb, -- for a tool, the full answer that the web app draws
+    in_chat    boolean not null default true, -- false once the user starts a new chat
+    created_at timestamptz not null default now()
+);
+create index if not exists messages_user on messages (user_id, id);
+
+create table if not exists llm_usage (
+    id            bigint generated always as identity primary key,
+    user_id       bigint not null references users on delete cascade,
+    model         text not null,
+    input_tokens  int not null,
+    output_tokens int not null,
+    seconds       real not null,
+    created_at    timestamptz not null default now()
+);
+create index if not exists llm_usage_time on llm_usage (created_at);

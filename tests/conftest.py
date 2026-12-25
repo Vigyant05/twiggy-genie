@@ -1,3 +1,4 @@
+import json
 import os
 import socket
 import subprocess
@@ -13,9 +14,12 @@ URL = os.environ["TEST_DATABASE_URL"]
 if URL == os.environ.get("DATABASE_URL") and "PYTEST_XDIST_WORKER" not in os.environ:
     pytest.exit("Tests wipe their database: point TEST_DATABASE_URL somewhere else", 1)
 os.environ["DATABASE_URL"] = URL  # before any app module is imported
+for name in ("GEMINI_API_KEY", "GROQ_API_KEY"):
+    os.environ.pop(name, None)  # no test can reach a real model
 
 from fastapi.testclient import TestClient  # noqa: E402
 
+from app import llm  # noqa: E402
 from app.main import app  # noqa: E402
 from db.seed import seed  # noqa: E402
 
@@ -65,3 +69,32 @@ def mcp_url():
     finally:
         server.terminate()
         server.wait(10)
+
+
+@pytest.fixture
+def genie(client, monkeypatch):
+    """genie(auth, text, *steps): say something to a model that replies with these steps, in order.
+
+    A step can be a function of the messages the model was sent."""
+    monkeypatch.setenv("GEMINI_API_KEY", "fake")
+    monkeypatch.setattr(llm, "_resting", {})
+
+    def say(auth, text, *steps):
+        script = list(steps)
+
+        async def stream(model, messages, tools, choice, on_text):
+            say.sent = messages
+            step = script.pop(0)
+            message = step(messages) if callable(step) else step
+            if message["content"]:
+                on_text(message["content"])
+            return message, (100, 10)
+
+        monkeypatch.setattr(llm, "stream", stream)
+        r = client.post("/api/chat", json={"text": text}, headers=auth)
+        assert r.status_code == 200, r.text
+        events = [json.loads(line) for line in r.text.splitlines()]
+        assert events[-1]["type"] == "done" and not script, events
+        return events
+
+    return say

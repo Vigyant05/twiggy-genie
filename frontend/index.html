@@ -6,13 +6,7 @@
     <title>Twiggy</title>
     <meta name="description" content="Order food that fits your allergies, diet and budget." />
     <link rel="icon" href="/static/favicon.svg" type="image/svg+xml" />
-    <script>
-      // Before anything is drawn, so the page never flashes the wrong theme.
-      let theme = null;
-      try { theme = localStorage.getItem("theme"); } catch {}
-      document.documentElement.dataset.theme =
-        theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
-    </script>
+    <script src="/static/js/first.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
