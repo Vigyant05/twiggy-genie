@@ -299,7 +299,7 @@ export async function geniePage({ signal }) {
   addEventListener("cartchange", () => {
     const button = log.querySelector(".answer");
     if (busy || !button) return;
-    button.replaceChildren(h("p", { class: "soft" }, "You changed the cart, so check it once more."), h("button", { class: "btn quiet", type: "button", onclick: () => send("Show me the order again") }, "Check again"));
+    button.replaceChildren(h("p", { class: "soft" }, "You changed the cart, so check it once more."), h("button", { class: "btn quiet", type: "button", onclick: () => send("Preview my order again") }, "Check again"));
   }, { signal });
 
   const form = h("form", { class: "say glass", onsubmit: (e) => {
