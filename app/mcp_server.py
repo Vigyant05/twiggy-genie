@@ -1,6 +1,7 @@
 """The MCP server. Each tool is a thin wrapper over the function that REST uses, so the same rules apply."""
 
 import functools
+import os
 from typing import Annotated
 
 from mcp.server.auth.middleware.auth_context import get_access_token
@@ -36,7 +37,7 @@ mcp = MCPServer(
     instructions=INSTRUCTIONS,
     token_verifier=Tokens(),
     # Tokens are issued by this app and not through OAuth, so the issuer is only a required label.
-    auth=AuthSettings(issuer_url="https://twiggy-genie.vercel.app", resource_server_url=None),
+    auth=AuthSettings(issuer_url=f"https://{os.environ.get('VERCEL_PROJECT_PRODUCTION_URL', 'localhost')}", resource_server_url=None),
 )
 
 
