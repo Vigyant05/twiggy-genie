@@ -126,13 +126,13 @@ export function falooda() {
     if (i === 1) detail = scatter(46, 17, 1, (x, y2, turn, n) => `<ellipse cx="${100 + x * 52}" cy="${y - 6 - n * 34}" rx="3" ry="2" fill="#3B1D42"/>`);
     if (i === 2) detail = [0, 1, 2, 3].map((n) => `<path d="M34 ${y - 8 - n * 10}c22-12 30 12 54 0s34 10 78-2" fill="none" stroke="#E2BE8C" stroke-width="3"/>`).join("");
     return `<g class="layer"><rect x="20" y="${y - height}" width="160" height="${height + 1}" fill="${color}"/>${detail}</g>`;
-  }).join("");
+  }).reverse().join(""); // Last layer first, so each one rises from behind those already poured.
   const el = art(`<svg class="falooda" viewBox="0 0 200 350" aria-hidden="true"><defs><clipPath id="glass"><path d="M38 34h124l-15 226c-1 8-6 12-14 12H67c-8 0-13-4-14-12z"/></clipPath></defs>
     <g class="top"><circle cx="82" cy="36" r="27" fill="#FFC9DA"/><circle cx="120" cy="32" r="25" fill="#FFF3E4"/>${scatter(10, 9, 20, (x, y, turn) => `<rect x="${100 + +x}" y="${22 + +y * 0.6}" width="7" height="2.6" rx="1.3" fill="#7FA65B" transform="rotate(${turn} ${100 + +x} ${22 + +y * 0.6})"/>`)}<path d="M136 26 160-6" stroke="var(--p)" stroke-width="6" stroke-linecap="round"/></g>
     <g clip-path="url(#glass)"><rect width="200" height="350" fill="var(--glass-fill)"/>${bands}</g>
     <path d="M36 32h128l-15.5 229c-1 9-7 13-15.5 13H67c-8.5 0-14.5-4-15.5-13z" fill="none" stroke="var(--rim)" stroke-width="4" stroke-linejoin="round"/><path d="M54 52l11 170" stroke="#fff" stroke-opacity=".55" stroke-width="6" stroke-linecap="round"/>
     <path d="M92 274h16v34H92z" fill="var(--steel)" stroke="var(--rim)" stroke-width="3"/><rect x="58" y="306" width="84" height="12" rx="6" fill="var(--steel)" stroke="var(--rim)" stroke-width="3"/></svg>`);
-  const layers = [...el.querySelectorAll(".layer")];
+  const layers = [...el.querySelectorAll(".layer")].reverse();
   el.fill = (amount) => {
     layers.forEach((layer, i) => layer.style.setProperty("--full", Math.min(1, Math.max(0, amount - i))));
     el.classList.toggle("full", amount >= 5);
