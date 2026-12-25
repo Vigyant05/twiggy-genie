@@ -1,0 +1,52 @@
+-- Safe to run again: every statement is "if not exists".
+
+create table if not exists restaurants (
+    id          text primary key,
+    name        text not null,
+    city        text not null,
+    cuisine     text not null,
+    description text not null, -- untrusted: may contain prompt injections, never returned by the app
+    lat         double precision not null,
+    lng         double precision not null,
+    rating      double precision not null,
+    open_hours  text not null,
+    is_open     boolean not null,
+    price_band  int not null
+);
+create index if not exists restaurants_city on restaurants (city);
+
+create table if not exists dishes (
+    id            text primary key,
+    restaurant_id text not null references restaurants,
+    name          text not null,
+    veg_type      text not null check (veg_type in ('veg', 'egg', 'nonveg')),
+    jain_friendly boolean not null,
+    spice_level   int not null check (spice_level between 0 and 5),
+    allergens     text[] not null,
+    price         int not null check (price > 0),
+    prep_minutes  int not null check (prep_minutes > 0),
+    rating        double precision not null
+);
+create index if not exists dishes_restaurant on dishes (restaurant_id);
+
+create table if not exists users (
+    id            bigint generated always as identity primary key,
+    email         text unique, -- null for guest and eval users
+    password_hash text,
+    diet          text not null default 'nonveg' check (diet in ('veg', 'jain', 'eggetarian', 'nonveg')),
+    allergens     text[] not null default '{}',
+    city          text not null,
+    address       text not null,
+    lat           double precision not null,
+    lng           double precision not null,
+    budget        int check (budget > 0),
+    created_at    timestamptz not null default now(),
+    check ((email is null) = (password_hash is null))
+);
+
+create table if not exists tokens (
+    hash       text primary key, -- sha256; the token itself is never stored
+    user_id    bigint not null references users on delete cascade,
+    expires_at timestamptz not null
+);
+create index if not exists tokens_user on tokens (user_id);

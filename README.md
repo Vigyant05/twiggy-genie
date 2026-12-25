@@ -14,6 +14,12 @@ Copy the example file and fill in the values:
 cp .env.example .env
 ```
 
+Create the tables and load the dataset:
+
+```bash
+uv run --env-file .env python -m db.seed
+```
+
 ```bash
 uv run --env-file .env uvicorn app.main:app --reload
 ```
