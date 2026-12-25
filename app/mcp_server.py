@@ -12,7 +12,7 @@ from mcp.server.transport_security import TransportSecuritySettings
 from mcp.types import ToolAnnotations
 from pydantic import Field
 
-from app import catalog
+from app import cart, catalog, orders
 from app.auth import user_for_token
 from app.safety import Allergens, Diet, Refusal
 
@@ -94,6 +94,80 @@ async def get_menu(
 ) -> catalog.Restaurant:
     """Every dish at one restaurant. Dishes this user cannot order are marked, with the reason."""
     return await catalog.get_menu(me(), restaurant_id)
+
+
+DishId = Annotated[str, Field(description="From search_restaurants or get_menu, like 'D0001'. Names are not unique")]
+OrderId = Annotated[str, Field(description="Like 'ORD-1A2B3C4D'")]
+
+
+@tool("Add to cart")
+async def add_to_cart(
+    dish_id: DishId,
+    quantity: Annotated[int, Field(ge=1, le=cart.MAX_QUANTITY, description="Added to any already in the cart")] = 1,
+    exclude_allergens: ExtraAllergens = [],
+    diet: StricterDiet = None,
+    replace_cart: Annotated[
+        bool, Field(description="Empty a cart from another restaurant first. Only after the user agrees")
+    ] = False,
+) -> cart.Cart:
+    """Add a dish. Refused if it is unsafe for this user or its restaurant is closed or in another city.
+
+    Allergies and diets given here are remembered for this cart and can only make it stricter."""
+    return await cart.add(me(), dish_id, quantity, exclude_allergens, diet, replace_cart)
+
+
+@tool("Change a quantity")
+async def update_cart_item(
+    dish_id: DishId,
+    quantity: Annotated[int, Field(ge=0, le=cart.MAX_QUANTITY, description="The new total. 0 removes the dish")],
+) -> cart.Cart:
+    """Set how many of a dish are in the cart. For "make it two", send 2. To swap a dish, set it to 0 and add another."""
+    return await cart.set_quantity(me(), dish_id, quantity)
+
+
+@tool("View cart", read_only=True)
+async def view_cart() -> cart.Cart:
+    """What is in the cart, its total and its delivery time."""
+    return await cart.view(me())
+
+
+@tool("Preview order")
+async def preview_order(
+    max_total: Annotated[int | None, Field(gt=0, description="The spending limit the user gave, in rupees")] = None,
+) -> orders.Preview:
+    """Check the cart and get the confirmation id that place_order needs. This does not order anything.
+
+    Show the user the dishes, total, address, delivery time and every warning, then wait for their answer."""
+    return await orders.preview(me(), max_total)
+
+
+@tool("Place order", destructive=True)
+async def place_order(
+    confirmation_id: Annotated[str, Field(description="From preview_order, after the user said yes to that preview")],
+) -> orders.Placed:
+    """Place the order. Only call this after the user has seen the preview and said yes.
+
+    The id works once, for 10 minutes, and only while the cart is unchanged. If the status is
+    needs_second_confirmation, nothing was ordered: tell the user why, and use the new id only if they say yes again."""
+    return await orders.place(me(), confirmation_id)
+
+
+@tool("Track order", read_only=True)
+async def track_order(
+    order_id: Annotated[str | None, Field(description="Leave out for the latest order")] = None,
+) -> orders.Order:
+    """The status of one of this user's orders."""
+    if order_id:
+        return await orders.track(me(), order_id)
+    if latest := await orders.recent(me(), 1):
+        return latest[0]
+    raise Refusal("NOT_FOUND", "This user has no orders yet", 404)
+
+
+@tool("Cancel order", destructive=True)
+async def cancel_order(order_id: OrderId) -> orders.Order:
+    """Cancel an order the user asked to cancel. Refused once the restaurant has started preparing it."""
+    return await orders.cancel(me(), order_id)
 
 
 # Every request must carry a bearer token, which a web page cannot forge, so the Host and Origin checks

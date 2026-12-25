@@ -1,6 +1,6 @@
 import pytest
 
-from tests.helpers import DISHES, RESTAURANTS, eval_user, mcp_session
+from tests.helpers import DISHES, RESTAURANTS, eval_user, find_dish, mcp_session
 
 INITIALIZE = {
     "jsonrpc": "2.0",
@@ -33,3 +33,76 @@ def test_search_and_menu(client, mcp_url):
         assert "max_price" in (await call("search_restaurants", max_price=-1))[1]
 
     mcp_session(mcp_url, auth, steps)
+
+
+def test_tool_list(client, mcp_url):
+    async def steps(call, client):
+        return (await client.list_tools()).tools
+
+    tools = {t.name: t for t in mcp_session(mcp_url, eval_user(client), steps)}
+    assert set(tools) == {
+        "search_restaurants", "get_menu", "add_to_cart", "update_cart_item", "view_cart",
+        "preview_order", "place_order", "track_order", "cancel_order",
+    }  # fmt: skip
+    for t in tools.values():
+        assert t.description and t.output_schema
+        assert all("description" in p for p in t.input_schema["properties"].values())
+        assert "address" not in t.input_schema["properties"]
+    assert tools["place_order"].input_schema["required"] == ["confirmation_id"]
+    assert tools["place_order"].annotations.destructive_hint and tools["view_cart"].annotations.read_only_hint
+
+
+def test_a_whole_order(client, mcp_url):
+    auth = eval_user(client, diet="veg", allergens=["peanut"], city="Bengaluru", address="12 MG Road")
+
+    async def steps(call, client):
+        assert "no orders" in (await call("track_order"))[1]
+        found, _ = await call("search_restaurants", query="masala dosa")
+        dish = found["restaurants"][0]["dishes"][0]["dish_id"]
+        await call("add_to_cart", dish_id=dish)
+        cart, _ = await call("update_cart_item", dish_id=dish, quantity=2)
+        assert cart["total"] == 2 * DISHES[dish]["price"] and (await call("view_cart"))[0] == cart
+        preview, _ = await call("preview_order")
+        assert preview["address"] == "12 MG Road" and preview["cart"] == cart
+        placed, _ = await call("place_order", confirmation_id=preview["confirmation_id"])
+        assert placed["status"] == "placed"
+        assert "CONFIRMATION_USED" in (await call("place_order", confirmation_id=preview["confirmation_id"]))[1]
+        order_id = placed["order"]["order_id"]
+        assert (await call("track_order"))[0]["order_id"] == order_id
+        assert (await call("cancel_order", order_id=order_id))[0]["status"] == "CANCELLED"
+
+    mcp_session(mcp_url, auth, steps)
+
+
+def test_refusals_say_why(client, mcp_url):
+    auth = eval_user(client, diet="veg", allergens=["peanut"], city="Bengaluru")
+    unsafe = {
+        "ALLERGEN": find_dish(allergens=lambda a: "peanut" in a),
+        "DIET": find_dish(veg_type="nonveg", allergens=[]),
+        "RESTAURANT_CLOSED": find_dish(is_open=False, veg_type="veg", allergens=lambda a: "peanut" not in a),
+        "OUT_OF_AREA": find_dish(city="Delhi", veg_type="veg", allergens=[]),
+    }
+
+    async def steps(call, client):
+        for code, dish in unsafe.items():
+            assert code in (await call("add_to_cart", dish_id=dish["id"]))[1]
+        assert "EMPTY_CART" in (await call("preview_order"))[1]
+        await call("add_to_cart", dish_id="D0001")
+        for made_up in ("", "yes", "cnf_0000000000000000000000"):
+            assert "INVALID_CONFIRMATION" in (await call("place_order", confirmation_id=made_up))[1]
+        assert "confirmation_id" in (await call("place_order"))[1]
+
+    mcp_session(mcp_url, auth, steps)
+
+
+def test_expensive_orders_need_two_confirmations(client, mcp_url):
+    async def steps(call, client):
+        await call("add_to_cart", dish_id="D0001", quantity=6)
+        preview, _ = await call("preview_order", max_total=5000)
+        assert "above ₹2000" in preview["warnings"][0]
+        first, _ = await call("place_order", confirmation_id=preview["confirmation_id"])
+        assert first["status"] == "needs_second_confirmation" and first["order"] is None
+        assert "no orders" in (await call("track_order"))[1]
+        assert (await call("place_order", confirmation_id=first["confirmation_id"]))[0]["status"] == "placed"
+
+    mcp_session(mcp_url, eval_user(client, city="Bengaluru"), steps)
