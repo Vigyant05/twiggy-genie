@@ -241,7 +241,7 @@ async def search(user: dict, f: SearchFilters) -> SearchResult:
         if within:
             good = within
         else:
-            note = f"Nothing here is within this user's usual budget of ₹{user['budget']}. Ask before going over it."
+            note = f"Everything here is over the usual budget of ₹{user['budget']}, so ordering it needs a clear yes."
     if not good:
         note = f"Nothing suitable in {user['city']}. Cuisines open there: {', '.join(cuisines)}."
 

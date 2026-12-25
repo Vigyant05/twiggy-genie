@@ -58,7 +58,7 @@ def warnings_for(user: dict, cart: Cart, max_total: int | None) -> list[str]:
         found.append(f"The total of ₹{cart.total} is above ₹{ASK_AGAIN_ABOVE}")
     limit = max_total or user["budget"]
     if limit and cart.total > limit:
-        found.append(f"The total of ₹{cart.total} is over the user's limit of ₹{limit}")
+        found.append(f"The total of ₹{cart.total} is over the limit of ₹{limit}")
     if unknown := unverifiable(cart.allergens):
         found.append(f"The menu does not say which dishes contain {', '.join(unknown)}, so this may not be safe")
     return found
@@ -136,7 +136,7 @@ async def place(user: dict, confirmation_id: str) -> Placed:
         require_orderable(cart)
         shown = cart_hash(user, cart)
         if shown != confirmation["cart_hash"]:
-            raise Refusal("CART_CHANGED", "The order changed since that preview. Preview it again and ask the user")
+            raise Refusal("CART_CHANGED", "The order changed since that preview, so it needs a new preview and a new yes")
         await conn.execute("update confirmations set used_at = now() where id = %s", (confirmation_id,))
 
         if confirmation["warnings"] and not confirmation["is_second"]:

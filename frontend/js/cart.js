@@ -1,0 +1,165 @@
+// The cart button, the glass cart panel, and the confirm steps before an order.
+import { api, setCart, state } from "./api.js";
+import { mark } from "./art.js";
+import { calm, h, icon, plural, rupees, sheet, toast } from "./dom.js";
+import { allergenNames, DIETS } from "./profile.js";
+
+const pill = document.getElementById("pill");
+const visit = (path) => dispatchEvent(new CustomEvent("go", { detail: path }));
+let panel;
+
+export function drawPill() {
+  const { cart } = state;
+  const count = cart?.items.reduce((sum, i) => sum + i.quantity, 0) || 0;
+  pill.replaceChildren();
+  if (!count) return;
+  pill.append(h("button", { class: "glass", type: "button", onclick: openCart, "aria-label": `Open your cart, ${plural(count, "item")}, ${rupees(cart.total)}` },
+    icon("tiffin"), h("span", {}, plural(count, "item")), h("b", {}, rupees(cart.total)), h("span", { class: "look" }, "View cart")));
+}
+addEventListener("cartchange", drawPill);
+addEventListener("userchange", drawPill);
+
+export async function addDish(dish, restaurant, button, replace = false) {
+  button.setAttribute("aria-busy", "true");
+  try {
+    setCart(await api("/cart/items", { method: "POST", body: { dish_id: dish.dish_id, quantity: 1, replace_cart: replace } }));
+    const count = state.cart.items.find((i) => i.dish_id === dish.dish_id).quantity;
+    button.textContent = count > 1 ? `Added ${count}` : "Added";
+    button.classList.add("in");
+    setTimeout(() => {
+      button.textContent = "Add";
+      button.classList.remove("in");
+    }, 1600);
+    if (!calm()) pill.firstChild.animate([{ transform: "scale(1)" }, { transform: "scale(1.07)" }, { transform: "scale(1)" }], 280);
+    toast(`${dish.name} is in your cart`);
+  } catch (error) {
+    if (error.code === "DIFFERENT_RESTAURANT") askReplace(dish, restaurant, button);
+    else toast(error.message, true);
+  } finally {
+    button.removeAttribute("aria-busy");
+  }
+}
+
+function askReplace(dish, restaurant, button) {
+  const dialog = sheet("Start a new cart?", h("div", { class: "stack" },
+    h("h2", {}, "Start a new cart?"),
+    h("p", {}, `Your cart has food from ${state.cart.restaurant}. One order can only come from one restaurant, so adding ${dish.name} from ${restaurant.name} empties it first.`),
+    h("div", { class: "row" },
+      h("button", { class: "btn", type: "button", onclick: () => { dialog.close(); addDish(dish, restaurant, button, true); } }, "Start a new cart"),
+      h("button", { class: "btn quiet", type: "button", onclick: () => dialog.close() }, "Keep my cart"))));
+}
+
+export async function openCart() {
+  const body = h("div", { class: "cart" });
+  panel = sheet("Your cart", body, "side");
+  showItems(body);
+  try {
+    setCart(await api("/cart")); // It may have changed through an assistant or another tab.
+    if (body.dataset.step === "items") showItems(body);
+  } catch (error) {
+    toast(error.message, true);
+  }
+}
+
+function step(body, name, ...content) {
+  body.dataset.step = name;
+  body.replaceChildren(...content.flat().filter(Boolean));
+  const title = body.querySelector("h2");
+  title.tabIndex = -1;
+  title.focus({ preventScroll: true });
+  panel.scrollTop = 0;
+}
+
+function showItems(body, keepFocus) {
+  const { cart } = state;
+  if (!cart?.items.length) {
+    return step(body, "items", h("h2", {}, "Your cart is empty"), h("p", { class: "soft" }, "Add a dish and it shows up here."),
+      h("button", { class: "btn", type: "button", onclick: () => panel.close() }, "Find food"));
+  }
+  const change = async (item, quantity, label) => {
+    body.setAttribute("aria-busy", "true");
+    try {
+      setCart(await api(`/cart/items/${encodeURIComponent(item.dish_id)}`, { method: "PUT", body: { quantity } }));
+      showItems(body, label);
+    } catch (error) {
+      toast(error.message, true);
+    } finally {
+      body.removeAttribute("aria-busy");
+    }
+  };
+  const act = (item, quantity, label, name) => h("button", { class: "round", type: "button", "aria-label": label, onclick: () => change(item, quantity, label) }, icon(name));
+  const stricter = cart.allergens.filter((a) => !state.user.allergens.includes(a));
+  const blocked = cart.items.some((i) => i.blocked_reason);
+  step(body, "items",
+    h("h2", {}, "Your cart"),
+    h("p", { class: "soft from" }, "From ", h("a", { href: "/restaurant/" + cart.restaurant_id, onclick: () => panel.close() }, cart.restaurant)),
+    h("ul", { class: "lines" }, cart.items.map((item) => h("li", {}, mark(item.veg_type),
+      h("div", {}, h("b", {}, item.name), item.blocked_reason ? h("small", { class: "why" }, item.blocked_reason) : h("small", {}, `${rupees(item.price)} each`)),
+      h("div", { class: "count" }, act(item, item.quantity - 1, item.quantity > 1 ? `One less ${item.name}` : `Remove ${item.name}`, item.quantity > 1 ? "minus" : "close"),
+        h("span", { "aria-label": `Quantity ${item.quantity}` }, item.quantity), act(item, item.quantity + 1, `One more ${item.name}`, "plus")),
+      h("span", { class: "price" }, rupees(item.line_total))))),
+    stricter.length > 0 && h("p", { class: "note" }, `This cart also avoids ${allergenNames(stricter)}, as asked for while ordering.`),
+    h("div", { class: "sum" }, h("span", {}, "Total", h("small", {}, `No extra fees. About ${cart.delivery_minutes} min.`)), h("strong", {}, rupees(cart.total))),
+    blocked && h("p", { class: "error" }, "Remove the dishes you can’t have to carry on."),
+    !blocked && h("button", { class: "btn wide", type: "button", onclick: (e) => review(body, e.currentTarget) }, "Review order"));
+  if (keepFocus) [...body.querySelectorAll("button")].find((b) => b.getAttribute("aria-label") === keepFocus)?.focus();
+}
+
+async function review(body, button) {
+  button.setAttribute("aria-busy", "true");
+  let preview;
+  try {
+    preview = await api("/orders/preview", { method: "POST", body: {} });
+  } catch (error) {
+    button.removeAttribute("aria-busy");
+    return toast(error.message, true);
+  }
+  setCart(preview.cart);
+  const { cart } = preview;
+  step(body, "review",
+    h("h2", {}, "Check your order"),
+    h("ul", { class: "receipt" }, cart.items.map((i) => h("li", {}, h("span", {}, `${i.quantity} × ${i.name}`), h("span", {}, rupees(i.line_total))))),
+    h("dl", { class: "terms" },
+      h("dt", {}, "From"), h("dd", {}, cart.restaurant),
+      h("dt", {}, "To"), h("dd", {}, preview.address, " ", h("a", { href: "/profile", onclick: () => panel.close() }, "Change")),
+      h("dt", {}, "Checked for"), h("dd", {}, [cart.diets.map((d) => DIETS[d]).join(" and "), cart.allergens.length && "no " + allergenNames(cart.allergens)].filter(Boolean).join(", ")),
+      h("dt", {}, "Arrives in"), h("dd", {}, `about ${cart.delivery_minutes} min`)),
+    preview.warnings.map((w) => h("p", { class: "warn" }, w)),
+    h("div", { class: "sum" }, h("span", {}, "Total"), h("strong", {}, rupees(cart.total))),
+    h("button", { class: "btn wide", type: "button", onclick: (e) => place(body, preview.confirmation_id, preview.warnings, e.currentTarget) }, "Yes, place this order"),
+    h("button", { class: "btn quiet wide", type: "button", onclick: () => showItems(body) }, "Back to cart"));
+}
+
+// Refusals from the API that are worded for assistants, said for people.
+const PLAIN = {
+  CART_CHANGED: "Your cart changed since you checked it. Look it over once more.",
+  CONFIRMATION_EXPIRED: "That took longer than 10 minutes, so check your order once more.",
+  CONFIRMATION_USED: "This order was already placed. You can find it under Orders.",
+};
+
+async function place(body, confirmation_id, warnings, button) {
+  if (button.getAttribute("aria-busy") === "true") return;
+  button.setAttribute("aria-busy", "true");
+  try {
+    const result = await api("/orders", { method: "POST", body: { confirmation_id } });
+    if (result.status === "needs_second_confirmation") {
+      return step(body, "second",
+        h("h2", {}, "Are you sure?"),
+        warnings.map((w) => h("p", { class: "warn" }, w)),
+        h("div", { class: "sum" }, h("span", {}, "Total"), h("strong", {}, rupees(state.cart.total))),
+        h("button", { class: "btn wide", type: "button", onclick: (e) => place(body, result.confirmation_id, warnings, e.currentTarget) }, "Yes, I’m sure"),
+        h("button", { class: "btn quiet wide", type: "button", onclick: () => showItems(body) }, "Back to cart"));
+    }
+    setCart({ ...state.cart, items: [], total: 0, restaurant: null, restaurant_id: null });
+    panel.close();
+    visit("/orders/" + result.order.order_id);
+  } catch (error) {
+    toast(PLAIN[error.code] || error.message, true);
+    button.removeAttribute("aria-busy");
+    // The confirmation can run out or the cart can change, so start again from the cart.
+    if (error.status && error.status !== 429) {
+      setCart(await api("/cart").catch(() => state.cart));
+      showItems(body);
+    }
+  }
+}

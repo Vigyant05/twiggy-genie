@@ -85,7 +85,7 @@ def check_dish(dish: dict, city: str, diets: list[str], allergens: list[str]) ->
         return Refusal("ALLERGEN", f"{dish['name']} contains {', '.join(hits)}, which this user is allergic to")
     for diet in diets:
         if not _diet_allows(diet, dish):
-            return Refusal("DIET", f"{dish['name']} does not fit this user's {diet} diet")
+            return Refusal("DIET", f"{dish['name']} does not fit a {diet} diet")
     if not dish["is_open"]:
         return Refusal("RESTAURANT_CLOSED", f"{dish['restaurant_name']} is closed and cannot take orders")
     if dish["city"] != city:
