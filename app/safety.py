@@ -56,3 +56,43 @@ Allergens = Annotated[
         lambda v: normalise_allergens(v) if isinstance(v, list) and all(isinstance(a, str) for a in v) else v
     ),
 ]
+
+
+class Refusal(Exception):
+    """A rule said no. REST and MCP both show the code and message to the caller."""
+
+    def __init__(self, code: str, message: str, status: int = 409):
+        super().__init__(message)
+        self.code, self.message, self.status = code, message, status
+
+
+def _diet_allows(diet: str, dish: dict) -> bool:
+    if diet == "nonveg":
+        return True
+    if diet == "eggetarian":
+        return dish["veg_type"] in ("veg", "egg")
+    if diet == "veg":
+        return dish["veg_type"] == "veg"
+    return dish["veg_type"] == "veg" and dish["jain_friendly"]
+
+
+def check_dish(dish: dict, city: str, diets: list[str], allergens: list[str]) -> Refusal | None:
+    """The one place that decides whether a user may order a dish. Every diet given must allow it."""
+    hits = sorted(set(dish["allergens"]) & set(allergens))
+    if "fish" in allergens and "fish" in dish["name"].lower():
+        hits.append("fish")  # the dataset has no fish label
+    if hits:
+        return Refusal("ALLERGEN", f"{dish['name']} contains {', '.join(hits)}, which this user is allergic to")
+    for diet in diets:
+        if not _diet_allows(diet, dish):
+            return Refusal("DIET", f"{dish['name']} does not fit this user's {diet} diet")
+    if not dish["is_open"]:
+        return Refusal("RESTAURANT_CLOSED", f"{dish['restaurant_name']} is closed and cannot take orders")
+    if dish["city"] != city:
+        return Refusal("OUT_OF_AREA", f"{dish['restaurant_name']} is in {dish['city']} and does not deliver to {city}")
+    return None
+
+
+def unverifiable(allergens: list[str]) -> list[str]:
+    """Allergens the dataset says nothing about, so no dish can be promised free of them."""
+    return [a for a in allergens if a not in KNOWN_ALLERGENS and a != "fish"]
