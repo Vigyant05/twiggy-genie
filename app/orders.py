@@ -100,6 +100,7 @@ class Order(BaseModel):
     order_id: str
     restaurant_id: str
     restaurant: str
+    cuisine: str
     items: list[OrderItem]
     total: int
     address: str
@@ -169,7 +170,7 @@ async def place(user: dict, confirmation_id: str) -> Placed:
 
 
 ORDERS = """
-    select o.*, o.id as order_id, r.name as restaurant, extract(epoch from now() - o.placed_at)::float as age
+    select o.*, o.id as order_id, r.name as restaurant, r.cuisine, extract(epoch from now() - o.placed_at)::float as age
     from orders o join restaurants r on r.id = o.restaurant_id where o.user_id = %s
 """
 

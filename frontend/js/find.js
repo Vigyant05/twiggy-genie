@@ -15,14 +15,14 @@ const SPICE = ["Not spicy", "Mild", "Gently spiced", "Medium spicy", "Spicy", "V
 
 const stars = (rating) => h("span", { class: "rating" }, icon("star"), h("span", { class: "sr" }, "Rated "), rating.toFixed(1));
 
-function dishRow(dish, restaurant) {
-  const facts = `${SPICE[dish.spice_level]}, ${dish.delivery_minutes} min`;
+function dishRow(dish, restaurant, showReason = true) {
+  const facts = SPICE[dish.spice_level] + (dish.orderable ? `, ${dish.delivery_minutes} min` : "");
   return h("li", { class: "dish" + (dish.orderable ? "" : " no") },
     mark(dish.veg_type),
     h("div", {}, h("b", {}, dish.name),
       h("small", {}, facts),
       h("small", {}, dish.allergens.length ? "Contains " + allergenNames(dish.allergens) : "No listed allergens"),
-      !dish.orderable && h("small", { class: "why" }, dish.blocked_reason)),
+      !dish.orderable && showReason && h("small", { class: "why" }, dish.blocked_reason)),
     h("span", { class: "price" }, rupees(dish.price)),
     dish.orderable
       ? h("button", { class: "add", type: "button", "aria-label": `Add ${dish.name}`, onclick: (e) => addDish(dish, restaurant, e.currentTarget) }, "Add")
@@ -125,16 +125,19 @@ export async function restaurantPage({ id, signal }) {
   const place = await api(`/restaurants/${encodeURIComponent(id)}/menu`, { signal });
   document.title = `${place.name} – Twiggy`;
   const picture = bowl(place.cuisine);
+  // A closed or far away restaurant blocks every dish for one reason, so say it once.
+  const reasons = new Set(place.dishes.map((d) => d.blocked_reason));
+  const shut = reasons.size === 1 && [...reasons][0];
   const list = h("ul", { class: "menu-list" });
   const count = h("p", { class: "soft", role: "status" });
   const box = h("input", { type: "search", "aria-label": "Search this menu", placeholder: "Search this menu", oninput: draw });
-  const safe = h("input", { type: "checkbox", checked: true, onchange: draw });
+  const safe = h("input", { type: "checkbox", checked: !shut, onchange: draw });
 
   function draw() {
     const text = box.value.trim().toLowerCase();
     const shown = place.dishes.filter((d) => (d.orderable || !safe.checked) && d.name.toLowerCase().includes(text));
     shown.sort((a, b) => b.orderable - a.orderable);
-    list.replaceChildren(...shown.map((d) => dishRow(d, place)));
+    list.replaceChildren(...shown.map((d) => dishRow(d, place, !shut)));
     count.textContent = shown.length ? `${shown.length} of ${plural(place.dishes.length, "dish", "dishes")}` : "No dish fits. Clear the search or show everything.";
   }
   draw();
@@ -145,7 +148,7 @@ export async function restaurantPage({ id, signal }) {
       h("a", { class: "back", href: "/" }, icon("back"), "All restaurants"),
       h("h1", {}, place.name),
       h("p", { class: "facts" }, stars(place.rating), h("span", {}, place.cuisine), h("span", {}, `${place.distance_km.toFixed(1)} km away`), h("span", {}, "₹".repeat(place.price_band)), h("span", {}, `Open ${place.open_hours}`)),
-      !place.is_open && h("p", { class: "shut" }, "Closed right now. You can look, but not order.")), picture),
-    h("div", { class: "tools glass" }, box, h("label", { class: "chip" }, safe, "Only what I can order")),
-    pane([place.cuisine, NAMES[(NAMES.indexOf(place.cuisine) + 3) % NAMES.length]], count, list));
+      shut && h("p", { class: "shut" }, `${shut}. You can look, but not order.`)), picture),
+    h("div", { class: "tools glass" }, box, !shut && h("label", { class: "chip" }, safe, "Only what I can order")),
+    pane([], count, list));
 }

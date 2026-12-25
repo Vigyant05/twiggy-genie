@@ -152,6 +152,7 @@ async function place(body, confirmation_id, warnings, button) {
     }
     setCart({ ...state.cart, items: [], total: 0, restaurant: null, restaurant_id: null });
     panel.close();
+    toast("Order placed");
     visit("/orders/" + result.order.order_id);
   } catch (error) {
     toast(PLAIN[error.code] || error.message, true);

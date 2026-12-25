@@ -17,7 +17,7 @@ export async function ordersPage({ signal }) {
   const orders = await api("/orders", { signal });
   return h("div", { class: "narrow page" }, h("h1", {}, "Your orders"),
     orders.length
-      ? pane(["Biryani", "Desserts"], h("ul", { class: "past" }, orders.map((o) => h("li", {}, h("a", { href: "/orders/" + o.order_id },
+      ? pane(orders.slice(0, 2).map((o) => o.cuisine), h("ul", { class: "past" }, orders.map((o) => h("li", {}, h("a", { href: "/orders/" + o.order_id },
           h("b", {}, o.restaurant), h("span", { class: "tag" + (/DELIVERED|CANCELLED/.test(o.status) ? "" : " live") }, LABEL[o.status]),
           h("small", {}, o.items.map((i) => `${i.quantity} × ${i.name}`).join(", ")),
           h("small", {}, `${when(o.placed_at)}, ${rupees(o.total)}`))))))
@@ -80,7 +80,7 @@ export async function orderPage({ id, signal }) {
   return h("div", { class: "wrap page track" },
     h("div", {}, title, h("p", { class: "soft" }, `From ${order.restaurant}, ${when(order.placed_at)}`), list, h("div", { class: "row" }, cancel, help)),
     glass,
-    h("section", { class: "slip", "aria-label": "Order details" }, pane(["Chinese"],
+    h("section", { class: "slip", "aria-label": "Order details" }, pane([order.cuisine],
       h("h2", {}, plural(order.items.reduce((n, i) => n + i.quantity, 0), "item")),
       h("ul", { class: "receipt" }, order.items.map((i) => h("li", {}, h("span", {}, `${i.quantity} × ${i.name}`), h("span", {}, rupees(i.quantity * i.price))))),
       h("div", { class: "sum" }, h("span", {}, "Total"), h("strong", {}, rupees(order.total))),

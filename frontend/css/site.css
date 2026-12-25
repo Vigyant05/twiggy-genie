@@ -264,7 +264,7 @@ input::placeholder { color: var(--soft); opacity: 1; }
 
 /* Restaurant */
 .place .top { display: flex; justify-content: space-between; align-items: center; gap: 2rem; }
-.place .top > .bowl { width: clamp(7rem, 24vw, 17rem); flex: none; }
+.place .top > .bowl { width: clamp(8rem, 27vw, 20rem); flex: none; margin-bottom: -5.5rem; }
 .place h1 { margin: 0.4rem 0 0.8rem; }
 .back { display: inline-flex; align-items: center; gap: 0.2rem; min-height: 2.75rem; font-weight: 600; text-decoration: none; margin-left: -0.3rem; }
 .shut { margin-top: 1rem; color: var(--bad); font-weight: 600; }
@@ -311,7 +311,7 @@ input::placeholder { color: var(--soft); opacity: 1; }
 .track .falooda { height: min(66dvh, 34rem); margin: 1.5rem auto 0; }
 .track .row { margin-top: 0.8rem; }
 .slip .front { display: grid; gap: 1rem; } .slip { padding-top: 2.6rem; }
-.narrow .pane { margin-top: 4.5rem; } .place .pane { margin-top: 2.6rem; }
+.narrow .pane { margin-top: 4.5rem; } .place .pane { margin-top: 1.2rem; }
 .past li:last-child a { border-bottom: 0; }
 .slip h2 { font-size: 1.7rem; }
 
