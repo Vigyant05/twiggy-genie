@@ -5,6 +5,7 @@ import { landing } from "./landing.js";
 import { profilePage, signInPage } from "./account.js";
 import { findPage, restaurantPage } from "./find.js";
 import { orderPage, ordersPage } from "./orders.js";
+import { geniePage } from "./genie.js";
 
 const main = document.getElementById("main");
 const bar = document.getElementById("bar");
@@ -13,6 +14,7 @@ const bar = document.getElementById("bar");
 const ROUTES = [
   [/^\/$/, (args) => (state.user ? findPage : landing)(args)],
   [/^\/restaurant\/([^/]+)$/, restaurantPage, true],
+  [/^\/genie$/, geniePage, true],
   [/^\/orders$/, ordersPage, true],
   [/^\/orders\/([^/]+)$/, orderPage, true],
   [/^\/signin$/, signInPage],

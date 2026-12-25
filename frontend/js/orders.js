@@ -2,7 +2,7 @@ import { api } from "./api.js";
 import { falooda, pane } from "./art.js";
 import { h, plural, rupees, toast } from "./dom.js";
 
-const STEPS = [
+export const STEPS = [
   ["PLACED", "Order placed", "Waiting for the restaurant to accept."],
   ["ACCEPTED", "Accepted", "The restaurant has your order."],
   ["PREPARING", "Being made", "Your food is on the stove."],
@@ -12,13 +12,27 @@ const STEPS = [
 const LABEL = { ...Object.fromEntries(STEPS.map(([key, label]) => [key, label])), CANCELLED: "Cancelled" };
 const when = (iso) => new Date(iso).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
 
+const over = (status) => /DELIVERED|CANCELLED/.test(status);
+
+/** Calls onChange each time the server says the order moved on, until it is over or the page is left. */
+export function followOrder(order, onChange, signal) {
+  if (over(order.status) || signal.aborted) return;
+  const source = new EventSource(`/api/orders/${encodeURIComponent(order.order_id)}/live`);
+  source.onmessage = (e) => {
+    const latest = JSON.parse(e.data);
+    if (over(latest.status)) source.close();
+    onChange(latest);
+  };
+  signal.addEventListener("abort", () => source.close());
+}
+
 export async function ordersPage({ signal }) {
   document.title = "Your orders – Twiggy";
   const orders = await api("/orders", { signal });
   return h("div", { class: "narrow page" }, h("h1", {}, "Your orders"),
     orders.length
       ? pane(orders.slice(0, 2).map((o) => o.cuisine), h("ul", { class: "past" }, orders.map((o) => h("li", {}, h("a", { href: "/orders/" + o.order_id },
-          h("b", {}, o.restaurant), h("span", { class: "tag" + (/DELIVERED|CANCELLED/.test(o.status) ? "" : " live") }, LABEL[o.status]),
+          h("b", {}, o.restaurant), h("span", { class: "tag" + (over(o.status) ? "" : " live") }, LABEL[o.status]),
           h("small", {}, o.items.map((i) => `${i.quantity} × ${i.name}`).join(", ")),
           h("small", {}, `${when(o.placed_at)}, ${rupees(o.total)}`))))))
       : [h("p", { class: "soft swap" }, "Nothing ordered yet. Your orders will be listed here."), h("a", { class: "btn", href: "/" }, "Find food")]);
@@ -41,7 +55,7 @@ export async function orderPage({ id, signal }) {
       toast(error.message, true);
     }
     cancel.removeAttribute("aria-busy");
-    refresh();
+    draw();
   } }, "Cancel order");
   const help = h("p", { class: "soft" });
 
@@ -61,20 +75,12 @@ export async function orderPage({ id, signal }) {
       : order.status === "DELIVERED" ? "" : "Cooking has started, so this order can no longer be cancelled.";
   }
 
-  let timer;
-  async function refresh() {
-    clearTimeout(timer);
-    try {
-      order = await api("/orders/" + encodeURIComponent(id), { signal });
-    } catch (error) {
-      if (signal.aborted) return;
-    }
+  followOrder(order, (latest) => {
+    order = latest;
     draw();
-    if (!signal.aborted && !/DELIVERED|CANCELLED/.test(order.status)) timer = setTimeout(refresh, 4000);
-  }
-  signal.addEventListener("abort", () => clearTimeout(timer));
+  }, signal);
   // Starts empty and fills to the current step, so the pour is visible.
-  setTimeout(refresh, 350);
+  setTimeout(draw, 350);
   title.textContent = LABEL[order.status];
 
   return h("div", { class: "wrap page track" },

@@ -3,6 +3,7 @@
 from typing import Annotated
 
 from fastapi import APIRouter, Query
+from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
 from app import cart, catalog, orders
@@ -77,6 +78,14 @@ async def recent_orders(user: CurrentUser) -> list[orders.Order]:
 @router.get("/orders/{order_id}")
 async def track_order(order_id: str, user: CurrentUser) -> orders.Order:
     return await orders.track(user, order_id)
+
+
+@router.get("/orders/{order_id}/live")
+async def follow_order(order_id: str, user: CurrentUser) -> StreamingResponse:
+    """The order as server-sent events, one for each new status. Browsers reconnect by themselves when it ends."""
+    order = await orders.track(user, order_id)  # before streaming, so a wrong id is still a 404
+    lines = (f"data: {o.model_dump_json()}\n\n" async for o in orders.follow(user, order))
+    return StreamingResponse(lines, media_type="text/event-stream", headers={"Cache-Control": "no-store"})
 
 
 @router.post("/orders/{order_id}/cancel")

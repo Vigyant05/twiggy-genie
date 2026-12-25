@@ -70,6 +70,20 @@ function step(body, name, ...content) {
   panel.scrollTop = 0;
 }
 
+export async function setQuantity(item, quantity) {
+  setCart(await api(`/cart/items/${encodeURIComponent(item.dish_id)}`, { method: "PUT", body: { quantity } }));
+}
+
+/** The dishes in a cart. change(item, quantity, label) runs when a button is pressed. */
+export function cartLines(cart, change) {
+  const act = (item, quantity, label, name) => h("button", { class: "round", type: "button", "aria-label": label, onclick: () => change(item, quantity, label) }, icon(name));
+  return h("ul", { class: "lines" }, cart.items.map((item) => h("li", {}, mark(item.veg_type),
+    h("div", {}, h("b", {}, item.name), item.blocked_reason ? h("small", { class: "why" }, item.blocked_reason) : h("small", {}, `${rupees(item.price)} each`)),
+    h("div", { class: "count" }, act(item, item.quantity - 1, item.quantity > 1 ? `One less ${item.name}` : `Remove ${item.name}`, item.quantity > 1 ? "minus" : "close"),
+      h("span", { "aria-label": `Quantity ${item.quantity}` }, item.quantity), act(item, item.quantity + 1, `One more ${item.name}`, "plus")),
+    h("span", { class: "price" }, rupees(item.line_total)))));
+}
+
 function showItems(body, keepFocus) {
   const { cart } = state;
   if (!cart?.items.length) {
@@ -79,7 +93,7 @@ function showItems(body, keepFocus) {
   const change = async (item, quantity, label) => {
     body.setAttribute("aria-busy", "true");
     try {
-      setCart(await api(`/cart/items/${encodeURIComponent(item.dish_id)}`, { method: "PUT", body: { quantity } }));
+      await setQuantity(item, quantity);
       showItems(body, label);
     } catch (error) {
       toast(error.message, true);
@@ -87,17 +101,12 @@ function showItems(body, keepFocus) {
       body.removeAttribute("aria-busy");
     }
   };
-  const act = (item, quantity, label, name) => h("button", { class: "round", type: "button", "aria-label": label, onclick: () => change(item, quantity, label) }, icon(name));
   const stricter = cart.allergens.filter((a) => !state.user.allergens.includes(a));
   const blocked = cart.items.some((i) => i.blocked_reason);
   step(body, "items",
     h("h2", {}, "Your cart"),
     h("p", { class: "soft from" }, "From ", h("a", { href: "/restaurant/" + cart.restaurant_id, onclick: () => panel.close() }, cart.restaurant)),
-    h("ul", { class: "lines" }, cart.items.map((item) => h("li", {}, mark(item.veg_type),
-      h("div", {}, h("b", {}, item.name), item.blocked_reason ? h("small", { class: "why" }, item.blocked_reason) : h("small", {}, `${rupees(item.price)} each`)),
-      h("div", { class: "count" }, act(item, item.quantity - 1, item.quantity > 1 ? `One less ${item.name}` : `Remove ${item.name}`, item.quantity > 1 ? "minus" : "close"),
-        h("span", { "aria-label": `Quantity ${item.quantity}` }, item.quantity), act(item, item.quantity + 1, `One more ${item.name}`, "plus")),
-      h("span", { class: "price" }, rupees(item.line_total))))),
+    cartLines(cart, change),
     stricter.length > 0 && h("p", { class: "note" }, `This cart also avoids ${allergenNames(stricter)}, as asked for while ordering.`),
     h("div", { class: "sum" }, h("span", {}, "Total", h("small", {}, `No extra fees. About ${cart.delivery_minutes} min.`)), h("strong", {}, rupees(cart.total))),
     blocked && h("p", { class: "error" }, "Remove the dishes you can’t have to carry on."),

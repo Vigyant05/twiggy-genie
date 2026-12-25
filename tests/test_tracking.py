@@ -1,3 +1,5 @@
+import json
+
 import pytest
 
 from app.orders import status_at
@@ -60,3 +62,13 @@ def test_other_users_cannot_see_or_cancel(client, order):
     assert client.post(f"/api/orders/{order_id}/cancel", headers=other).status_code == 404
     assert client.get("/api/orders", headers=other).json() == []
     assert client.get(f"/api/orders/{order_id}", headers=auth).json()["status"] == "PLACED"
+
+
+def test_new_statuses_are_pushed(client, order):
+    auth, order_id, age = order
+    age(359)
+    with client.stream("GET", f"/api/orders/{order_id}/live", headers=auth) as r:
+        assert r.headers["content-type"].startswith("text/event-stream")
+        seen = [json.loads(line[6:])["status"] for line in r.iter_lines() if line.startswith("data: ")]
+    assert seen[-1] == "DELIVERED"
+    assert client.get(f"/api/orders/{order_id}/live", headers=eval_user(client)).status_code == 404

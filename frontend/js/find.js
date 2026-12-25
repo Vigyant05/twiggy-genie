@@ -15,7 +15,7 @@ const SPICE = ["Not spicy", "Mild", "Gently spiced", "Medium spicy", "Spicy", "V
 
 const stars = (rating) => h("span", { class: "rating" }, icon("star"), h("span", { class: "sr" }, "Rated "), rating.toFixed(1));
 
-function dishRow(dish, restaurant, showReason = true) {
+export function dishRow(dish, restaurant, showReason = true) {
   const facts = SPICE[dish.spice_level] + (dish.orderable ? `, ${dish.delivery_minutes} min` : "");
   return h("li", { class: "dish" + (dish.orderable ? "" : " no") },
     mark(dish.veg_type),

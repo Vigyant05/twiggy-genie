@@ -44,6 +44,27 @@ export async function api(path, { method = "GET", body, signal } = {}) {
   return data;
 }
 
+/** Sends a message to Genie and hands over each event as it arrives. */
+export async function chat(text, onEvent, signal) {
+  let response;
+  try {
+    response = await fetch("/api/chat", { method: "POST", signal, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text }) });
+  } catch (error) {
+    if (error.name === "AbortError") throw error;
+    throw new ApiError(0, "OFFLINE", "Twiggy could not be reached. Check your connection and try again.");
+  }
+  if (!response.ok) throw new ApiError(response.status, null, explain(await response.json().catch(() => null), response.status));
+  const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
+  let rest = "";
+  for (;;) {
+    const { value, done } = await reader.read();
+    if (done) return;
+    const lines = (rest + value).split("\n");
+    rest = lines.pop();
+    lines.forEach((line) => onEvent(JSON.parse(line)));
+  }
+}
+
 /** Loads the user and cart, or leaves both empty when nobody is signed in. */
 export async function loadUser() {
   try {

@@ -15,6 +15,7 @@ export function header(bar) {
     h("div", { class: "wrap bar" },
       h("a", { class: "logo", href: "/", "aria-label": "Twiggy, home" }, sprig(), h("span", {}, "twiggy")),
       user && link("/", "Find food"),
+      user && h("a", { class: "navlink always", href: "/genie", "aria-current": location.pathname === "/genie" && "page" }, "Genie"),
       user && link("/orders", "Orders"),
       themeToggle(),
       profileButton(user),

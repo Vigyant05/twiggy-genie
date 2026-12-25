@@ -1,9 +1,11 @@
 """Preview, place, track and cancel orders."""
 
+import asyncio
 import hashlib
 import json
 import secrets
-from datetime import datetime
+from collections.abc import AsyncIterator
+from datetime import UTC, datetime
 from typing import Literal
 
 from psycopg.types.json import Jsonb
@@ -197,6 +199,21 @@ async def recent(user: dict, limit: int = 10) -> list[Order]:
 async def track(user: dict, order_id: str) -> Order:
     async with pool.connection() as conn:
         return await fetch_order(conn, user, order_id)
+
+
+async def follow(user: dict, order: Order, seconds: float = 50) -> AsyncIterator[Order]:
+    """The order now, and again at each new status. Sleeps in between, since the timeline says when to look."""
+    ends = asyncio.get_running_loop().time() + seconds
+    while True:
+        yield order
+        age = (datetime.now(UTC) - order.placed_at).total_seconds()
+        next_step = min((start for start in TIMELINE.values() if start > age), default=None)
+        left = ends - asyncio.get_running_loop().time()
+        if order.status in ("DELIVERED", "CANCELLED") or next_step is None or left <= 0:
+            return
+        # A cancel can come from another tab or assistant, so it also looks every 15 seconds.
+        await asyncio.sleep(min(next_step - age + 0.3, 15, left))
+        order = await track(user, order.order_id)
 
 
 async def cancel(user: dict, order_id: str) -> Order:

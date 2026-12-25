@@ -58,6 +58,7 @@ function hero(avoid, start, signal) {
       h("p", { class: "lead" }, "Say your allergies and diet once. Anything that breaks them cannot be ordered."),
       h("div", { class: "row" },
         h("button", { class: "btn", type: "button", onclick: () => start() }, "Find my food"),
+        h("button", { class: "btn quiet", type: "button", onclick: () => start("/genie") }, "Ask Genie"),
         h("a", { class: "btn quiet", href: "/signin" }, "Sign in"))),
     h("div", { class: "stage" }, plate,
       h("div", { class: "taste glass" },

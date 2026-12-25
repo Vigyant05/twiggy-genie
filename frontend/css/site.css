@@ -326,6 +326,61 @@ input::placeholder { color: var(--soft); opacity: 1; }
 #toast { position: fixed; left: 50%; bottom: 6.5rem; transform: translate(-50%, 1rem); opacity: 0; pointer-events: none; z-index: 60; width: max-content; max-width: min(34rem, calc(100vw - 2rem)); padding: 0.8rem 1.3rem; border-radius: 1.2rem; background: var(--ink); color: var(--bg); font-weight: 550; transition: opacity 0.2s, transform 0.25s; }
 #toast.show { opacity: 1; transform: translate(-50%, 0); }
 
+/* Genie */
+.genie-page { display: grid; grid-template-columns: minmax(0, 1fr) 22.5rem; gap: 3.5rem; align-items: start; min-height: calc(100dvh - 5rem); }
+.talk { display: flex; flex-direction: column; min-height: calc(100dvh - 4.8rem); }
+.name { display: flex; align-items: center; gap: 0.35rem; font-size: 1.15rem; min-height: 2.75rem; }
+.name .sprig { width: 2rem; height: 2rem; color: var(--p); } .name .text { margin-left: auto; font-size: 1rem; }
+.log { flex: 1; display: flex; flex-direction: column; gap: 0.9rem; padding: 1rem 0 2.5rem; }
+.log > * { max-width: 38rem; }
+.hello { margin-block: auto; display: grid; gap: 1.2rem; }
+.hello h1 { font-size: clamp(2.4rem, 1.6rem + 2.8vw, 3.9rem); }
+.hello p { font-size: 1.15rem; max-width: 46ch; }
+.hello .chip { text-align: left; }
+.mine { align-self: flex-end; background: var(--p); color: var(--on-p); padding: 0.65rem 1.15rem; border-radius: 1.4rem 1.4rem 0.35rem 1.4rem; font-weight: 550; overflow-wrap: anywhere; margin-top: 1.1rem; }
+.genie { font-size: 1.15rem; display: grid; gap: 0.5rem; overflow-wrap: anywhere; }
+.tool { color: var(--soft); font-size: 1rem; } .tool + .tool { margin-top: -0.55rem; }
+.tool summary { display: flex; align-items: baseline; gap: 0.65rem; cursor: pointer; list-style: none; padding: 0.15rem 0; }
+.tool summary::-webkit-details-marker { display: none; }
+.tool summary:hover span { text-decoration: underline; text-underline-offset: 0.2em; }
+.seed { width: 0.55rem; height: 0.55rem; border-radius: 50%; background: var(--leaf); box-shadow: 0 0 0 1.5px var(--on-leaf); flex: none; }
+[data-theme="dark"] .seed { box-shadow: none; }
+.tool.refused .seed { background: var(--bad); box-shadow: none; } .tool.refused summary { color: var(--bad); }
+.tool[aria-busy] .seed { background: var(--p); box-shadow: none; animation: pop 0.7s infinite; }
+.raw { margin: 0.4rem 0 0.6rem 1.2rem; display: grid; gap: 0.3rem; font-size: 0.95rem; }
+.raw pre { margin: 0; max-height: 14rem; overflow: auto; padding: 0.7rem 0.9rem; border-radius: 0.8rem; background: color-mix(in srgb, var(--card) 70%, transparent); color: var(--ink); font-size: 0.85rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+/* Mustard seeds popping in hot oil */
+.thinking { display: flex; align-items: flex-end; gap: 0.35rem; height: 1.6rem; color: var(--soft); }
+.pop { width: 0.55rem; height: 0.55rem; border-radius: 50%; background: var(--p); animation: pop 0.7s infinite; }
+.pop:nth-child(2) { animation-delay: 0.23s; animation-duration: 0.62s; } .pop:nth-child(3) { animation-delay: 0.41s; animation-duration: 0.8s; }
+.thinking.wait::after { content: "The free models are busy. Trying again in a few seconds."; margin-left: 0.5rem; line-height: 1; }
+@keyframes pop { 0%, 55%, 100% { transform: none; } 20% { transform: translateY(-0.75rem) scale(0.9); } 45% { transform: scale(1.15, 0.8); } }
+.card { width: 100%; padding: 0; margin-block: 0.4rem; }
+.card h3 { font-size: 1.4rem; }
+.live-order .front { display: grid; gap: 0.9rem; }
+.live-order b { font-size: 1.2rem; font-weight: 650; }
+.dots { display: flex; gap: 0.4rem; } .dots i { flex: 1; height: 0.5rem; border-radius: 1rem; background: var(--steel); transition: background-color 0.6s; } .dots i.on { background: var(--p); }
+.found { width: 100%; display: grid; gap: 1.6rem; margin-top: 0.6rem; }
+.found header { display: flex; align-items: center; gap: 0.8rem; } .found .bowl { width: 3.6rem; flex: none; }
+.found h3 a { color: inherit; text-decoration: none; } .found h3 a:hover { color: var(--p); }
+.say { position: sticky; bottom: max(1rem, env(safe-area-inset-bottom)); z-index: 10; display: flex; align-items: flex-end; gap: 0.5rem; padding: 0.45rem; border-radius: 1.9rem; margin-bottom: 1rem; }
+.say textarea { flex: 1; min-width: 0; font: inherit; font-size: 1.15rem; color: inherit; background: none; border: 0; resize: none; field-sizing: content; min-height: 3rem; max-height: 9rem; padding: 0.7rem 1rem; border-radius: 1.4rem; outline-offset: -3px; }
+.say textarea::placeholder { color: var(--soft); opacity: 1; }
+.say .btn:disabled { opacity: 0.55; pointer-events: none; }
+.basket { position: sticky; top: 8.2rem; margin-top: 3.4rem; }
+.basket .pane > .bowl { z-index: 0; } .basket .front { display: grid; gap: 0.8rem; max-height: calc(100dvh - 11rem); overflow: auto; }
+.basket h2 { font-size: 1.9rem; }
+.basket .lines li { grid-template-columns: auto minmax(0, 1fr) auto; }
+.basket .lines .price { grid-column: 3; grid-row: 1; } .basket .lines .count { grid-column: 2 / -1; grid-row: 2; margin-left: -0.9rem; }
+.strip { display: none; }
+@media (max-width: 62rem) {
+  .genie-page { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .basket { order: -1; top: 4.6rem; margin: 0; z-index: 9; } .basket .pane { display: none; }
+  .strip { display: flex; align-items: center; gap: 0.8rem; width: 100%; min-height: 3.2rem; padding: 0.3rem 0.35rem 0.3rem 1.1rem; border-radius: 1.8rem; }
+  .strip .icon { color: var(--p); } .strip .look { margin-left: auto; background: var(--p); color: var(--on-p); font-weight: 600; border-radius: 1.5rem; padding: 0.5rem 1.1rem; }
+  .talk { min-height: calc(100dvh - 5.4rem); }
+}
+
 @media (max-width: 56rem) {
   .hero { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; padding-block: 1rem 3rem; min-height: 0; }
   .stage .tin { width: 125%; margin: 0 -12.5%; }
@@ -349,7 +404,7 @@ input::placeholder { color: var(--soft); opacity: 1; }
   .pane > .front { padding: 1.2rem 1.1rem; } .pane > .bowl { width: 8.5rem; right: -0.7rem; top: -3rem; } .trays header { padding-right: 5.5rem; }
   .trays { gap: 3.6rem; }
   .sheet { padding: 1.4rem; }
-  .navlink { display: none; }
+  .navlink:not(.always) { display: none; }
   .jump { flex-wrap: nowrap; } .jump button { width: 2.45rem; height: 2.75rem; } .jump .bowl { width: 1.8rem; height: 1.8rem; }
   .logo { font-size: 1.65rem; } .logo .sprig { width: 2.1rem; height: 2.1rem; }
   .sheet:not(.side) { margin-bottom: 0.75rem; }
