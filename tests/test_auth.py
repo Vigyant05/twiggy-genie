@@ -2,6 +2,8 @@ import uuid
 
 import pytest
 
+from tests.helpers import at_once
+
 
 def account():
     return {"email": f"{uuid.uuid4().hex}@example.com", "password": "correct horse"}
@@ -75,5 +77,5 @@ def test_two_users_are_separate(client):
 
 
 def test_logins_are_rate_limited(client):
-    codes = [client.post("/api/login", json={"email": "x", "password": "x"}).status_code for _ in range(21)]
-    assert codes[0] == 422 and codes[-1] == 429
+    codes = at_once(lambda _: client.post("/api/login", json={"email": "x", "password": "x"}).status_code, range(21))
+    assert sorted(codes) == [422] * 20 + [429]

@@ -1,15 +1,9 @@
 import json
-from pathlib import Path
 
 import pytest
 
 from app.safety import normalise_allergens
-
-
-def eval_user(client, **profile):
-    r = client.post("/api/eval/token", json=profile)
-    assert r.status_code == 200 and set(r.json()) == {"token"}, r.text
-    return {"Authorization": f"Bearer {r.json()['token']}"}
+from tests.helpers import DATA, at_once, eval_user
 
 
 def test_eval_contract(client):
@@ -20,9 +14,9 @@ def test_eval_contract(client):
 
 
 def test_every_sample_profile_is_accepted(client):
-    intents = json.loads((Path(__file__).parent.parent / "data/intents.json").read_text())
-    for profile in {json.dumps(i["profile"]) for i in intents if i["id"] <= 13}:
-        eval_user(client, **json.loads(profile))
+    intents = json.loads((DATA / "intents.json").read_text())
+    profiles = {json.dumps(i["profile"]) for i in intents}
+    at_once(lambda p: eval_user(client, **json.loads(p)), profiles)
 
 
 def test_each_eval_token_is_a_new_user(client):

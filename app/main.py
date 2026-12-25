@@ -1,9 +1,11 @@
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
+from fastapi.responses import JSONResponse
 
-from app import auth
+from app import api, auth
 from app.db import pool
+from app.safety import Refusal
 
 
 @asynccontextmanager
@@ -14,6 +16,12 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="Twiggy", lifespan=lifespan)
 app.include_router(auth.router)
+app.include_router(api.router)
+
+
+@app.exception_handler(Refusal)
+async def refused(request, error: Refusal):
+    return JSONResponse({"code": error.code, "message": error.message}, error.status)
 
 
 @app.get("/api/health")
