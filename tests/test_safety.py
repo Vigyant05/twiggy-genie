@@ -1,6 +1,6 @@
 import pytest
 
-from app.safety import check_dish, unverifiable
+from app.safety import check_dish, normalise_allergens, unverifiable
 
 DISH = {
     "name": "Veg Thali",
@@ -52,3 +52,7 @@ def test_closed_and_out_of_area():
 
 def test_unverifiable_allergens():
     assert unverifiable(["dairy", "fish", "sesame"]) == ["sesame"]
+
+
+def test_allergies_said_in_hindi_are_understood():
+    assert normalise_allergens(["moongfali", "काजू", "doodh", "गेहूं", "anda"]) == ["dairy", "egg", "gluten", "peanut", "tree_nut"]

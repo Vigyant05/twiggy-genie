@@ -32,21 +32,23 @@ MESSAGES_PER_DAY = 40  # for one user
 MODEL_CALLS_PER_DAY = 2000  # for everyone, so nobody can run up a bill
 
 PROMPT = """You are Genie, the food ordering assistant inside the Twiggy app. You do things with tools and talk in
-short, friendly, plain sentences. Reply in the language and script of their latest message: English to
-English, Hinglish to Hinglish.
+short, friendly, plain sentences.
 
 Acting or asking
 - If the message gives anything to search for (a dish, cuisine, taste, meal, diet or restaurant), act. Do not ask first.
 - Ask exactly one short question, and call no tool, when there is nothing to go on ("something nice", "I'm hungry") or
-  when it points at something that is not there ("make it two" with an empty cart). Offer two or three examples.
-- If their answer is still loose, choose something well rated yourself. Never ask twice in a row.
+  when it points at something that is not there ("make it two" with an empty cart). Offer two or three examples, only from "Good for them now"
+  below.
+- If their answer is still loose, choose something well rated yourself, from "Good for them now" if it fits. Never
+  ask twice in a row.
 
 Ordering
 - When they want to order or say what they want to eat: search_restaurants, add the best match with add_to_cart, then
   preview_order, all in this turn. "For two" means quantity 2. Then ask whether to place it. Once you have the dish
   id, send add_to_cart and preview_order together in one reply. They run in the order you list them.
 - When they only want ideas or to browse, search and suggest. Do not add anything.
-- When exact_match is false you found something different from what they asked for. Say so and ask before adding it.
+- When exact_match is false, Twiggy does not have what they asked for. Say that, offer what you found, and add nothing
+  until they answer, even if another search finds something. It is not closed, it is not on Twiggy.
 - Pass every limit they mention: allergies as exclude_allergens to both search_restaurants and add_to_cart, a stricter
   diet as diet, a price as max_price and also as max_total in preview_order, a time as max_delivery_minutes.
 - Changes: "make it two" is update_cart_item with 2. For a swap, find the replacement first, from the same restaurant if
@@ -61,7 +63,7 @@ Ordering
 - "The usual" means the past orders below. Order it like any other request. If there are none, say so.
 
 Truth and safety
-- Only mention dishes, prices, times and order states that a tool returned. Never invent them. Never say that you
+- Only mention dishes, prices, times and order states from a tool or from below. Never invent them. Never say that you
   changed the cart or placed an order unless a tool did it in this turn.
 - When a preview has warnings, say them before you ask.
 - If a dish is refused for an allergy or diet, say so plainly and offer something the search says they can have. Never
@@ -79,18 +81,43 @@ Style
 
 YES = set(
     "yes yeah yep yup yess ya sure ok okay okey confirm confirmed absolutely definitely perfect good proceed go do "
-    "order place book haan han haa ha hanji ji theek thik karo kardo krdo 👍 ✅ हाँ हां जी ठीक करो".split()
+    "order place book haan han haa ha hanji haanji ji theek thik karo kardo krdo bilkul chalega mangwa mangao manga "
+    "👍 ✅ हाँ हां जी ठीक करो बिल्कुल चलेगा मंगवा मँगवा मंगा".split()
 )
 POLITE = set(
     "please pls plz thanks thank you it this that my the now for me i'm im i want to would like lets let's ahead looks "
-    "sounds great fine and with kar kr hai bhai de dijiye है कर दो".split()
+    "sounds great fine and with kar kr hai bhai de dijiye laga lagao yeh ye है कर दो दीजिए दीजिये दे यह ये ऑर्डर आर्डर लगा भाई".split()
 )
+# "Do" is also Hindi for two, so "haan do" and "do kar do" can mean "make it two".
+MAYBE_TWO = re.compile(r"\b(do|दो) (kar|kr|कर)|\b(haan|han|haa|ha|ji|हाँ|हां|जी) (do|दो)$")
+HINGLISH = set(
+    "hai hain kya kuch koi mujhe mera meri mere humein hame bhai yaar chahiye chaiye khana khila khilao dena karo kardo krdo "
+    "kar karna nahi nahin haan haanji hanji ji aur ke ka ko se mein wala wali teekha tikha meetha thoda zyada jaldi bhook "
+    "bhookh lagi accha acha achha theek thik chalo chalega bata batao dikhao mangwa mangao abhi aaj raat subah shaam bina "
+    "andar wapas bilkul sasta garam liye".split()
+)
+
+
+def spoken(text: str) -> list[str]:
+    return [w for w in re.split(r"[\s,.!।]+", text.lower().replace("’", "'")) if w]
 
 
 def is_yes(text: str) -> bool:
     """Only a plain yes. "Yes, but make it two" is a change, and it needs a new preview first."""
-    said = [w for w in re.split(r"[\s,.!।]+", text.lower().replace("’", "'")) if w]
-    return bool(YES & set(said)) and set(said) <= YES | POLITE
+    said = spoken(text)
+    return bool(YES & set(said)) and set(said) <= YES | POLITE and not MAYBE_TWO.search(" ".join(said))
+
+
+def language(messages: list[str]) -> str:
+    """What to reply in, from the newest message that shows it. A bare "yes" or "ok" keeps the language before it."""
+    for said in map(spoken, reversed(messages)):
+        if re.search(r"[\u0900-\u097f]", " ".join(said)):
+            return "Hindi, in Devanagari script"
+        if HINGLISH & set(said):
+            return "Hinglish, which is Hindi in English letters"
+        if set(said) - YES - POLITE:
+            return "English"
+    return "English"
 
 
 def offered(turn: list[dict]) -> str | None:
@@ -119,7 +146,7 @@ def gate(tool: str, arguments: dict, text: str, last_offer: str | None) -> str |
 # shortcut: knows only the common English and Hinglish ways to say it, extend it when an eval finds another
 CLAIM = re.compile(
     r"\b(i have|i['’]ve|has been|have been|is|was|are) ((now|just|been|successfully) )*placed\b"
-    r"|\bplaced (successfully|your)\b|\bplace (kar di|ho ga|ho chuk)|\border (kar di|ho ga)",
+    r"|\bplaced (successfully|your)\b|\bplace (kar di|ho ga|ho chuk)|\border (kar di|ho ga)|ऑर्डर[^।?]*(हो ग|कर दिया|दे दिया)",
     re.I,
 )
 NOT_ORDERED = "Nothing was ordered just now. Shall I show you the order again so you can check it?"
@@ -156,7 +183,7 @@ def brief(data: dict) -> str:
     return "\n".join(lines) or "Nothing found"
 
 
-def situation(user: dict, basket: cart.Cart, past: list[orders.Order]) -> str:
+def situation(user: dict, basket: cart.Cart, past: list[orders.Order], meal: str, suits: list[str]) -> str:
     items = [f"{i.quantity} x {i.name} ({i.dish_id}, ₹{i.price} each, spice {i.spice_level}/5)" for i in basket.items]
     lines = [
         f"The user eats: {user['diet']}. Allergies: {', '.join(basket.allergens) or 'none'}. City: {user['city']}. "
@@ -165,6 +192,8 @@ def situation(user: dict, basket: cart.Cart, past: list[orders.Order]) -> str:
         if items
         else "The cart is empty.",
     ]
+    if suits:
+        lines.append(f"It is {meal} time in India. Good for them now: {', '.join(suits)}. Search for a dish to get its id.")
     counts: dict[str, int] = {}
     for order in past:
         if order.status != "CANCELLED":
@@ -224,7 +253,17 @@ async def save(user_id: int, rows: list[dict]) -> None:
         )
 
 
-async def call_tool(server: Client, call: dict, text: str, last_offer: str | None) -> tuple[dict, dict]:
+def spending_limit(turns: list[list[dict]], text: str) -> int | None:
+    """The most they said they want to spend on this order. Read here, because a model can forget to pass it on."""
+    limit = None
+    for turn in turns:
+        limit = catalog.read_limits(turn[0]["message"]["content"])["max_price"] or limit
+        if any(((r["result"] or {}).get("data") or {}).get("status") == "placed" for r in turn):
+            limit = None  # that order is done
+    return catalog.read_limits(text)["max_price"] or limit
+
+
+async def call_tool(server: Client, call: dict, text: str, last_offer: str | None, limit: int | None) -> tuple[dict, dict]:
     """Run one tool call. Returns the message for the model and the result for the web app."""
     name = call["function"]["name"]
     try:
@@ -235,6 +274,8 @@ async def call_tool(server: Client, call: dict, text: str, last_offer: str | Non
         arguments, refused = {}, "The arguments were not valid JSON"
     else:
         refused = gate(name, arguments, text, last_offer)
+        if limit and name == "preview_order":
+            arguments["max_total"] = limit
     if refused:
         result = {"error": refused}
     else:
@@ -247,8 +288,16 @@ async def call_tool(server: Client, call: dict, text: str, last_offer: str | Non
 async def take_turn(user: dict, token: str, text: str, emit: Callable) -> None:
     turns = await load(user["id"])
     last_offer = offered(turns[-1]) if turns else None
-    basket, past = await asyncio.gather(cart.view(user), orders.recent(user, 20))
-    before = [{"role": "system", "content": f"{PROMPT}\n\nRight now\n{situation(user, basket, past)}"}]
+    meal, dishes = catalog.meal_now()
+    basket, past, suits = await asyncio.gather(cart.view(user), orders.recent(user, 20), catalog.can_have(user, dishes))
+    suits = suits or await catalog.can_have(user, catalog.ANY_TIME)
+    limit = spending_limit(turns, text)
+    said_before = [r["message"]["content"] for turn in turns for r in turn if r["message"]["role"] == "user"]
+    now = situation(user, basket, past, meal, suits)
+    if limit:
+        now += f"\nThey want to spend at most ₹{limit} on this order. Search with max_price {limit} until they say otherwise."
+    now += f"\nReply in {language([*said_before, text])}, whatever language came before."
+    before = [{"role": "system", "content": f"{PROMPT}\n\nRight now\n{now}"}]
     before += [r["message"] for turn in turns[-TURNS_REMEMBERED:] for r in turn]
     rows = [{"message": {"role": "user", "content": text}, "result": None}]
     said = lambda words: rows.append({"message": {"role": "assistant", "content": words}, "result": None})  # noqa: E731
@@ -272,7 +321,7 @@ async def take_turn(user: dict, token: str, text: str, emit: Callable) -> None:
                 done = [{"message": reply, "result": None}]
                 for call in calls:
                     emit("tool", id=call["id"], name=call["function"]["name"], arguments=call["function"]["arguments"])
-                    message, result = await call_tool(server, call, text, last_offer)
+                    message, result = await call_tool(server, call, text, last_offer, limit)
                     done.append({"message": message, "result": result})
                     emit("result", id=call["id"], **result)
                 rows += done
@@ -353,9 +402,14 @@ async def history(user: CurrentUser) -> list[dict]:
     return events
 
 
+class Ideas(BaseModel):
+    meal: str
+    ideas: list[str]
+
+
 @router.get("/ideas")
-async def ideas(user: CurrentUser) -> list[str]:
-    """What to suggest in an empty chat. Only things that will work for this user."""
+async def ideas(user: CurrentUser) -> Ideas:
+    """What to suggest in an empty chat, for this time of day. Only things that will work for this user."""
     past = [o for o in await orders.recent(user, 20) if o.status != "CANCELLED"]
     dishes = {d["dish_id"]: d for d in await catalog.city_dishes(user["city"])}
     can_repeat = past and all(
@@ -363,7 +417,8 @@ async def ideas(user: CurrentUser) -> list[str]:
         for o in past
         for i in o.items
     )
-    return [*(["My usual"] if can_repeat else []), *await catalog.ideas(user)][:4]
+    found = [*(["My usual"] if can_repeat else []), *await catalog.ideas(user)]
+    return Ideas(meal=catalog.meal_now()[0], ideas=found[:4])
 
 
 @router.delete("", status_code=204)

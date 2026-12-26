@@ -140,3 +140,19 @@ def test_a_whole_sentence_works_as_a_search(client):
     assert found
     for dish, _, _ in found:
         assert dish["veg_type"] == "veg" and "dairy" not in dish["allergens"] and dish["price"] <= 350
+
+
+@pytest.mark.parametrize(
+    "text, limit",
+    [
+        ("under 300", 300), ("below ₹1,500", 1500), ("my budget is 400", 400), ("250 ke andar", 250), ("300 rupaye se kam", 300),
+        ("200 रुपये के अंदर", 200), ("within 30 minutes", None), ("max 2 plates", None), ("biryani for 2", None),
+    ],
+)  # fmt: skip
+def test_spending_limits_are_read_from_words(text, limit):
+    assert read_limits(text)["max_price"] == limit
+
+
+def test_says_what_the_cheapest_is_when_nothing_fits_the_price(client):
+    auth = eval_user(client, diet="veg", allergens=["tree_nut"], city="Hyderabad")
+    assert "Idli Sambar at ₹184" in search(client, auth, query="something under 150")["note"]

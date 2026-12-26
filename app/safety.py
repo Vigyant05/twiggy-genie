@@ -8,13 +8,13 @@ from pydantic import BeforeValidator, Field
 KNOWN_ALLERGENS = ("peanut", "tree_nut", "dairy", "gluten", "soy", "egg", "shellfish")
 
 _ALLERGEN_WORDS = {
-    "peanut": ["groundnut"],
-    "tree_nut": ["cashew", "almond", "walnut", "pistachio", "hazelnut", "pecan"],
-    "dairy": ["milk", "lactose", "cheese", "paneer", "butter", "ghee", "curd", "yogurt", "cream"],
-    "gluten": ["wheat", "maida", "barley", "rye"],
-    "soy": ["soya", "soybean", "soya_bean", "soy_bean", "tofu"],
-    "egg": [],
-    "shellfish": ["prawn", "shrimp", "crab", "lobster", "crustacean"],
+    "peanut": ["groundnut", "moongfali", "mungfali", "मूंगफली"],
+    "tree_nut": ["cashew", "almond", "walnut", "pistachio", "hazelnut", "pecan", "kaju", "badam", "akhrot", "pista", "काजू", "बादाम", "अखरोट", "पिस्ता"],
+    "dairy": ["milk", "lactose", "cheese", "paneer", "butter", "ghee", "curd", "yogurt", "cream", "doodh", "dahi", "makhan", "malai", "दूध", "दही", "पनीर", "घी", "मक्खन"],
+    "gluten": ["wheat", "maida", "barley", "rye", "atta", "gehu", "gehun", "suji", "मैदा", "आटा", "गेहूं", "गेहूँ", "सूजी"],
+    "soy": ["soya", "soybean", "soya_bean", "soy_bean", "tofu", "सोया"],
+    "egg": ["anda", "ande", "अंडा", "अंडे"],
+    "shellfish": ["prawn", "shrimp", "crab", "lobster", "crustacean", "jhinga", "kekda", "झींगा", "केकड़ा"],
 }
 _ALLERGENS = {word: [label] for label, words in _ALLERGEN_WORDS.items() for word in [label, *words]} | {
     "nut": ["peanut", "tree_nut"],
@@ -38,6 +38,9 @@ _DIETS = {
     "vegetarian": "veg",
     "nonvegetarian": "nonveg",
     "eggitarian": "eggetarian",
+    "shakahari": "veg",
+    "शाकाहारी": "veg",
+    "जैन": "jain",
 }
 
 

@@ -9,6 +9,10 @@ import { allergenNames, DIETS } from "./profile.js";
 
 const YES = "Yes, place this order";
 const SURE = "Yes, I’m sure, place it";
+const HELLO = {
+  breakfast: "What’s for breakfast?", lunch: "What’s for lunch?", snack: "Time for a snack?",
+  dinner: "What’s for dinner?", "late night": "Up late and hungry?",
+};
 
 // ---- What each tool call says, before and after
 
@@ -155,9 +159,9 @@ export async function geniePage({ signal }) {
   let busy = false;
   let steps, bubble, words, found; // of the reply being written
 
-  function welcome(ideas) {
-    return h("div", { class: "hello" }, h("h1", {}, "What shall I get you?"),
-      h("p", { class: "soft" }, "Say it the way you would to a friend, in English or Hinglish. I check your allergies and diet, and I never order without your yes."),
+  function welcome({ meal, ideas }) {
+    return h("div", { class: "hello" }, h("h1", {}, HELLO[meal]),
+      h("p", { class: "soft" }, "Say it the way you would to a friend, in English, Hinglish or Hindi. I check your allergies and diet, and I never order without your yes."),
       h("div", { class: "chips" }, ideas.map((idea) => h("button", { class: "chip", type: "button", onclick: () => send(idea) }, idea))));
   }
 

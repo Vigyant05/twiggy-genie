@@ -1,6 +1,7 @@
 """Restaurant search and menus. Restaurant descriptions are untrusted and are never selected here."""
 
 import re
+from datetime import datetime, timedelta, timezone
 from difflib import get_close_matches
 from math import ceil
 from time import monotonic
@@ -88,11 +89,20 @@ def words(text: str) -> list[str]:
     return [w[:-1] if len(w) > 3 and w.endswith("s") and not w.endswith("ss") else w for w in found]
 
 
+# "Under 300", "budget is 300", "300 ke andar", "300 se kam". Not "within 30 minutes" or "max 2 plates".
+RUPEES = r"(?:rs\.? ?|inr ?|₹ ?)?(\d+)\b(?: ?(?:rs|rupees?|rupaye|रुपये|रुपए))?"
+PRICE_LIMIT = re.compile(
+    rf"(?:under|below|within|less than|max|maximum|up ?to|at most|budget(?: is| of)?) {RUPEES}"
+    r"(?! ?(?:min|km|hour|hr|plate|dish|item|people|person|star))"
+    rf"|{RUPEES} (?:ke andar|se kam|tak|ke niche|के अंदर|से कम|तक)"
+)
+
+
 def read_limits(text: str) -> dict:
     """The limits in a sentence like 'no peanuts, under 300, in 30 minutes'. They only ever narrow a search."""
-    text = text.lower().replace(",", " ")
+    text = re.sub(r"(?<=\d),(?=\d)", "", text.lower()).replace(",", " ")  # 1,500 is one number
     minutes = re.search(r"(\d+) ?min", text)
-    price = re.search(r"(?:under|below|within|less than|max|up ?to) (?:rs\.? ?|inr ?|₹ ?)?(\d+)\b(?! ?(?:min|km))", text)
+    price = PRICE_LIMIT.search(text)
     asked = words(text)
     allergens, avoid, said = set(), set(), set()
     for i, word in enumerate(asked):
@@ -118,7 +128,7 @@ def read_limits(text: str) -> dict:
     elif "eggetarian" in asked:
         diet = "eggetarian"
     return {
-        "max_price": int(price[1]) if price else None,
+        "max_price": int(price[1] or price[2]) if price else None,
         "max_minutes": int(minutes[1]) if minutes else None,
         "allergens": allergens,
         "avoid": avoid,
@@ -201,6 +211,7 @@ async def search(user: dict, f: SearchFilters) -> SearchResult:
     wanted = [w if w in known or w.isdigit() else (get_close_matches(w, known, 1, 0.8) or [w])[0] for w in wanted]
     food = {w for w in wanted if not w.isdigit()}  # numbers are quantities, prices or part of a restaurant's name
 
+    everything = rows
     rows = [
         r
         for r in rows
@@ -231,6 +242,7 @@ async def search(user: dict, f: SearchFilters) -> SearchResult:
     exact, note, similar = True, None, []
     if not good and food:
         exact = False
+        note = f"Twiggy has nothing here called '{' '.join(wanted)}' that this user can order. These are only similar."
         good, _ = split(r for r in rows if food & r["words"])
         best = max((len(food & r["words"]) for r in good), default=0)
         good = [r for r in good if len(food & r["words"]) == best]
@@ -241,9 +253,12 @@ async def search(user: dict, f: SearchFilters) -> SearchResult:
         if within:
             good = within
         else:
-            note = f"Everything here is over the usual budget of ₹{user['budget']}, so ordering it needs a clear yes."
+            note = f"{note or ''} Everything here is over the usual budget of ₹{user['budget']}, so ordering it needs a clear yes."
     if not good:
         note = f"Nothing suitable in {user['city']}. Cuisines open there: {', '.join(cuisines)}."
+        cheapest = min(split(everything)[0], key=lambda r: r["price"], default=None)
+        if max_price and cheapest and cheapest["price"] > max_price:
+            note += f" The cheapest dish they can have there is {cheapest['name']} at ₹{cheapest['price']}."
 
     by_restaurant: dict[str, list[dict]] = {}
     for row in sorted(good, key=lambda r: (-r["restaurant_rating"], r["restaurant_id"], -r["rating"], r["price"])):
@@ -264,45 +279,46 @@ async def search(user: dict, f: SearchFilters) -> SearchResult:
     )
 
 
-# What Genie can suggest, as (what the user would say, what to search for). Variety comes from taking one of each group.
-# Each names a dish, because Genie orders a named dish at once but asks back about "something sweet". Every dish is
-# in the dataset, but no dish is sold in every city, so ideas() checks each one for this user first.
-IDEAS = [
-    [("Something spicy under ₹{cap}, within 30 minutes",) * 2, ("Something spicy under ₹{cap}",) * 2, ("A light Jain lunch under ₹{cap}",) * 2],
-    [
-        (f"{dish}{{two}}", dish)
-        for dish in ("Chicken biryani", "Butter chicken", "Paneer biryani", "Paneer butter masala", "Chole bhature", "Masala dosa", "Veg thali")
-    ],
-    [(f"{dish} under ₹{{cap}}",) * 2 for dish in ("Pav bhaji", "Idli sambar", "Veg hakka noodles", "Pani puri", "Lemon rice", "Jeera rice", "Sprouts chaat", "Bhel puri", "Dabeli")],
-    [
-        ("Gulab jamun khana hai", "Gulab jamun"),
-        ("Rasmalai khana hai", "Rasmalai"),
-        ("Ek masala dosa chahiye", "Masala dosa"),
-        ("Veg thali chahiye", "Veg thali"),
-        ("Millet khichdi chahiye", "Millet khichdi"),
-        ("Ek plate idli sambar chahiye", "Idli sambar"),
-    ],
+# What suits each part of the day, from its first hour in India. Every dish is in the dataset, but no dish is sold in
+# every city, so each one is checked for this user before it is suggested.
+MEALS = [
+    (5, "breakfast", ["Masala Dosa", "Idli Sambar", "Aloo Paratha", "Rava Upma", "Medu Vada", "Mysore Masala Dosa"]),
+    (11, "lunch", ["Veg Thali", "Chole Bhature", "Chicken Biryani", "Lemon Rice", "Dal Makhani", "Grilled Chicken Bowl", "Quinoa Salad"]),
+    (16, "snack", ["Pani Puri", "Vada Pav", "Chicken Kathi Roll", "Pav Bhaji", "Bhel Puri", "Dabeli", "Sprouts Chaat", "Medu Vada"]),
+    (19, "dinner", ["Butter Chicken", "Paneer Biryani", "Paneer Butter Masala", "Mutton Biryani", "Dal Makhani", "Fish Fry", "Millet Khichdi"]),
+    (23, "late night", ["Chicken Kathi Roll", "Veg Hakka Noodles", "Schezwan Fried Rice", "Chocolate Brownie", "Gulab Jamun", "Pav Bhaji"]),
 ]
+ANY_TIME = ["Paneer Biryani", "Masala Dosa", "Jeera Rice", "Idli Sambar", "Pav Bhaji", "Sprouts Chaat", "Millet Khichdi", "Rava Upma", "Medu Vada", "Veg Thali", "Gulab Jamun", "Rasmalai", "Fruit Custard", "Lemon Rice", "Bhel Puri", "Fish Fry"]
+INDIA = timezone(timedelta(hours=5, minutes=30))
 
 
-async def ideas(user: dict, limit: int = 4) -> list[str]:
-    """Things to say to Genie that find food this user can order, at a price they usually pay."""
-    fill = {"cap": min(user["budget"] or 300, 300), "two": "" if user["budget"] else " for two"}
-    groups = [[(say.format(**fill), query.format(**fill)) for say, query in group] for group in IDEAS]
-    found: dict[str, str] = {}  # what to say, by the dish it is about
+def meal_now(now: datetime | None = None) -> tuple[str, list[str]]:
+    hour = (now or datetime.now(INDIA)).hour
+    return next((name, dishes) for start, name, dishes in reversed([(-1, *MEALS[-1][1:]), *MEALS]) if hour >= start)
 
-    async def add_first(options: list[tuple[str, str]]) -> None:
-        for say, query in options:
-            dish = query.split(" under")[0]
-            if dish not in found:
-                result = await search(user, SearchFilters(query=query, max_price=user["budget"]))
-                if result.exact_match and result.restaurants:
-                    found[dish] = say
-                    return
 
-    for group in groups:
-        await add_first(group)
-    for group in groups:  # strict diets and allergies can leave a group empty
-        if len(found) < limit:
-            await add_first(group)
-    return list(found.values())[:limit]
+async def can_have(user: dict, dishes: list[str]) -> list[str]:
+    """Which of these dishes this user can order right now, within their usual budget."""
+    names = {
+        row["name"].lower()
+        for row in await city_dishes(user["city"])
+        if row["price"] <= (user["budget"] or row["price"]) and not check_dish(row, user["city"], [user["diet"]], user["allergens"])
+    }
+    return [dish for dish in dishes if any(dish.lower() in name for name in names)]
+
+
+async def ideas(user: dict, now: datetime | None = None, limit: int = 4) -> list[str]:
+    """Things to say to Genie that find food this user can order. All but one name a dish, because Genie orders a
+    named dish at once but asks back about "something sweet"."""
+    meal, dishes = meal_now(now)
+    suits = await can_have(user, dishes)
+    names = list(dict.fromkeys(suits + await can_have(user, ANY_TIME)))
+    cap = min(user["budget"] or 300, 300)
+    when = {"breakfast": " for breakfast", "snack": " for a snack"}.get(meal, "" if user["budget"] else " for two")
+    found = [name.capitalize() + say for name, say in zip(names, (when, " khana hai", "", ""))]
+    for spicy in (f"Something spicy under ₹{cap}, within 30 minutes", f"Something spicy under ₹{cap}"):
+        result = await search(user, SearchFilters(query=spicy, max_price=user["budget"]))
+        if result.restaurants:
+            found.insert(1, spicy)
+            break
+    return found[:limit]

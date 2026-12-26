@@ -7,7 +7,7 @@ import openai
 import pytest
 
 from app import llm
-from app.agent import is_yes
+from app.agent import CLAIM, is_yes, language
 from tests.helpers import call, eval_user, find_dish, orders, place_last_id, results, words
 
 SAFE = dict(veg_type="veg", price=lambda p: p < 400, allergens=lambda a: "peanut" not in a)
@@ -57,14 +57,48 @@ def test_a_model_cannot_add_what_the_user_cannot_eat(client, genie):
     assert client.get("/api/cart", headers=auth).json()["items"] == []
 
 
-@pytest.mark.parametrize("text", ["yes", "Yes!", "ok go ahead", "yes, place this order", "haan ji kar do", "👍", "sure, thanks", "हाँ"])
+@pytest.mark.parametrize("text", ["yes", "Yes!", "ok go ahead", "yes, place this order", "haan ji kar do", "👍", "sure, thanks", "हाँ", "haan order kar do", "bilkul", "हाँ जी, ऑर्डर कर दो", "yes do it"])
 def test_yes(text):
     assert is_yes(text)
 
 
-@pytest.mark.parametrize("text", ["no", "yes?", "yes but less spicy", "make it two", "yes, two of them", "don't order", "please", "not ok", "cancel", "..."])
+@pytest.mark.parametrize("text", ["no", "yes?", "yes but less spicy", "make it two", "yes, two of them", "don't order", "please", "not ok", "cancel", "...", "haan do", "do kar do", "haan do kar do", "दो कर दो", "nahi", "haan par kam teekha"])
 def test_not_yes(text):
     assert not is_yes(text)
+
+
+@pytest.mark.parametrize(
+    "messages, reply_in",
+    [
+        (["jain food, gluten free"], "English"),
+        (["kuch teekha khila do"], "Hinglish"),
+        (["मुझे डोसा चाहिए"], "Hindi"),
+        (["ek dosa chahiye", "ok"], "Hinglish"),  # a bare yes keeps the language
+        (["ek dosa chahiye", "Yes, place this order"], "Hinglish"),
+        (["ek dosa chahiye", "show me something else"], "English"),
+        (["yes"], "English"),
+    ],
+)
+def test_replies_in_the_language_of_the_user(messages, reply_in):
+    assert language(messages).startswith(reply_in)
+
+
+def test_false_claims_are_caught_in_hindi():
+    assert CLAIM.search("आपका ऑर्डर हो गया है") and not CLAIM.search("क्या मैं ऑर्डर कर दूँ?")
+
+
+def test_a_limit_the_model_forgets_still_counts(client, genie):
+    auth = eval_user(client, diet="veg", city="Bengaluru")
+    dish = find_dish(veg_type="veg", price=lambda p: 200 < p < 400)
+    genie(auth, "a dessert under 150", words("None here. Something else?"))
+    events = genie(auth, "you choose", call("add_to_cart", dish_id=dish["id"]), call("preview_order"), words("Place it?"))
+    assert "over the limit of ₹150" in results(events)[1]["data"]["warnings"][0]
+    events = genie(auth, "yes", place_last_id, words("It is over 150. Sure?"))
+    assert results(events)[0]["data"]["status"] == "needs_second_confirmation" and orders(client, auth) == []
+    genie(auth, "yes", place_last_id, words("Done"))
+    assert len(orders(client, auth)) == 1
+    events = genie(auth, "same again", call("add_to_cart", dish_id=dish["id"]), call("preview_order"), words("Place it?"))
+    assert results(events)[1]["data"]["warnings"] == []  # the limit was for the order before
 
 
 def test_the_model_sees_the_cart_and_past_orders_but_no_email(client, genie, db):
