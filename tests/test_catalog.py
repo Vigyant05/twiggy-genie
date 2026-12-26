@@ -155,4 +155,4 @@ def test_spending_limits_are_read_from_words(text, limit):
 
 def test_says_what_the_cheapest_is_when_nothing_fits_the_price(client):
     auth = eval_user(client, diet="veg", allergens=["tree_nut"], city="Hyderabad")
-    assert "Idli Sambar at ₹184" in search(client, auth, query="something under 150")["note"]
+    assert "Mysore Masala Dosa at ₹184" in search(client, auth, query="something under 150")["note"]

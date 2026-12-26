@@ -185,7 +185,7 @@ async def city_dishes(city: str) -> list[dict]:
     loaded, rows = _cache.get(city, (0, []))
     if not rows or monotonic() - loaded > 60:
         async with pool.connection() as conn:
-            rows = await (await conn.execute(DISHES + "where r.city = %s", (city,))).fetchall()
+            rows = await (await conn.execute(DISHES + "where r.city = %s order by d.id", (city,))).fetchall()
         for row in rows:
             row["words"] = set(words(f"{row['name']} {row['cuisine']}"))
             row["name_words"] = set(words(row["restaurant_name"]))
