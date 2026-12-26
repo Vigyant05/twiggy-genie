@@ -89,7 +89,7 @@ def test_guest_gets_a_session_with_their_rules(client):
 
 
 def test_pages_and_files_are_served(client):
-    for path in ("/", "/signin", "/profile", "/orders", "/orders/x", "/restaurant/R001"):
+    for path in ("/", "/signin", "/profile", "/orders", "/orders/x", "/restaurant/R001", "/group/x"):
         r = client.get(path)
         assert r.status_code == 200 and "/static/js/main.js" in r.text
     assert client.get("/static/js/main.js").status_code == 200

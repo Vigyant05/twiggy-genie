@@ -66,7 +66,7 @@
     <text x="35" y="52"><tspan class="h">Postgres on Neon</tspan><tspan class="s" dx="16">Plain SQL, every user query filtered by the signed-in user</tspan></text>
     <g transform="translate(35 78)"><rect class="card" style="stroke:#c5dcb6" width="290" height="84" rx="16"/><text x="20" y="36" font-weight="650">The dataset</text><text class="s" x="20" y="65">restaurants, dishes</text></g>
     <g transform="translate(350 78)"><rect class="card" style="stroke:#c5dcb6" width="340" height="84" rx="16"/><text x="20" y="36" font-weight="650">People</text><text class="s" x="20" y="65">users, tokens, rate_limits</text></g>
-    <g transform="translate(715 78)"><rect class="card" style="stroke:#c5dcb6" width="340" height="84" rx="16"/><text x="20" y="36" font-weight="650">Ordering</text><text class="s" x="20" y="65">carts, confirmations, orders</text></g>
+    <g transform="translate(715 78)"><rect class="card" style="stroke:#c5dcb6" width="340" height="84" rx="16"/><text x="20" y="36" font-weight="650">Ordering</text><text class="s" x="20" y="65">carts, group orders, orders</text></g>
     <g transform="translate(1080 78)"><rect class="card" style="stroke:#c5dcb6" width="405" height="84" rx="16"/><text x="20" y="36" font-weight="650">Genie and voice</text><text class="s" x="20" y="65">messages, llm_usage, voice_usage</text></g>
   </g>
 

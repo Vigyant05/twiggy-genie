@@ -3,6 +3,7 @@ import { api, state } from "./api.js";
 import { bowl, mark, NAMES, pane } from "./art.js";
 import { addDish } from "./cart.js";
 import { calm, clamp, h, icon, onScroll, plural, rupees } from "./dom.js";
+import { withFriends } from "./group.js";
 import { allergenNames, DIETS } from "./profile.js";
 
 const FILTERS = [
@@ -15,7 +16,7 @@ const SPICE = ["Not spicy", "Mild", "Gently spiced", "Medium spicy", "Spicy", "V
 
 const stars = (rating) => h("span", { class: "rating" }, icon("star"), h("span", { class: "sr" }, "Rated "), rating.toFixed(1));
 
-export function dishRow(dish, restaurant, showReason = true) {
+export function dishRow(dish, restaurant, showReason = true, add = addDish) {
   const facts = SPICE[dish.spice_level] + (dish.orderable ? `, ${dish.delivery_minutes} min` : "");
   return h("li", { class: "dish" + (dish.orderable ? "" : " no") },
     mark(dish.veg_type),
@@ -25,7 +26,7 @@ export function dishRow(dish, restaurant, showReason = true) {
       !dish.orderable && showReason && h("small", { class: "why" }, dish.blocked_reason)),
     h("span", { class: "price" }, rupees(dish.price)),
     dish.orderable
-      ? h("button", { class: "add", type: "button", "aria-label": `Add ${dish.name}`, onclick: (e) => addDish(dish, restaurant, e.currentTarget) }, "Add")
+      ? h("button", { class: "add", type: "button", "aria-label": `Add ${dish.name}`, onclick: (e) => add(dish, restaurant, e.currentTarget) }, "Add")
       : h("span", { class: "cant" }, "Can’t add"));
 }
 
@@ -148,7 +149,7 @@ export async function restaurantPage({ id, signal }) {
       h("a", { class: "back", href: "/" }, icon("back"), "All restaurants"),
       h("h1", {}, place.name),
       h("p", { class: "facts" }, stars(place.rating), h("span", {}, place.cuisine), h("span", {}, `${place.distance_km.toFixed(1)} km away`), h("span", {}, "₹".repeat(place.price_band)), h("span", {}, `Open ${place.open_hours}`)),
-      shut && h("p", { class: "shut" }, `${shut}. You can look, but not order.`)), picture),
+      shut ? h("p", { class: "shut" }, `${shut}. You can look, but not order.`) : withFriends(place)), picture),
     h("div", { class: "tools glass" }, box, !shut && h("label", { class: "chip" }, safe, "Only what I can order")),
     pane([], count, list));
 }

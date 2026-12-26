@@ -1,7 +1,7 @@
 // Genie: the chat, its tool steps, and the cart that changes beside it.
 import { api, ApiError, chat, setCart, state } from "./api.js";
 import { bowl, NAMES, pane, sprig } from "./art.js";
-import { cartLines, openCart, setQuantity } from "./cart.js";
+import { bill, cartLines, checkedFor, openCart, said, setQuantity } from "./cart.js";
 import { h, icon, plural, rupees, toast } from "./dom.js";
 import { dishRow } from "./find.js";
 import { followOrder, STEPS } from "./orders.js";
@@ -80,13 +80,12 @@ function toolStep({ name, arguments: raw }) {
 // ---- Cards
 
 function previewCard({ cart, address, warnings }, yes) {
-  const checked = [cart.diets.map((d) => DIETS[d]).join(" and "), cart.allergens.length && "no " + allergenNames(cart.allergens)];
   return h("section", { class: "slip card", "aria-label": "Your order, not placed yet" }, pane([],
     h("h3", {}, `From ${cart.restaurant}`),
-    h("ul", { class: "receipt" }, cart.items.map((i) => h("li", {}, h("span", {}, `${i.quantity} × ${i.name}`), h("span", {}, rupees(i.line_total))))),
-    h("dl", { class: "terms" }, h("dt", {}, "To"), h("dd", {}, address), h("dt", {}, "Checked for"), h("dd", {}, checked.filter(Boolean).join(", ")),
+    bill(cart.items),
+    h("dl", { class: "terms" }, h("dt", {}, "To"), h("dd", {}, address), h("dt", {}, "Checked for"), h("dd", {}, checkedFor(cart)),
       h("dt", {}, "Arrives in"), h("dd", {}, `about ${cart.delivery_minutes} min`)),
-    warnings.map((w) => h("p", { class: "warn" }, w)),
+    warnings.map((w) => h("p", { class: "warn" }, said(w))),
     h("div", { class: "sum" }, h("span", {}, "Total"), h("strong", {}, rupees(cart.total))),
     yes && h("div", { class: "row answer" }, h("button", { class: "btn", type: "button", onclick: () => yes(YES) }, YES))));
 }
@@ -138,7 +137,8 @@ function cartPanel(signal) {
     box.replaceChildren(pane(NAMES.slice(0, 2),
       h("h2", {}, "Your cart"),
       !count && h("p", { class: "soft" }, "Empty for now. It fills up here as Genie adds dishes."),
-      count > 0 && [h("p", { class: "soft" }, "From ", h("a", { href: "/restaurant/" + cart.restaurant_id }, cart.restaurant)), cartLines(cart, change),
+      count > 0 && [h("p", { class: "soft" }, "From ", h("a", { href: "/restaurant/" + cart.restaurant_id }, cart.restaurant)),
+        cart.group_id && h("a", { href: "/group/" + cart.group_id }, "See your group order"), cartLines(cart, change),
         h("div", { class: "sum" }, h("span", {}, "Total", h("small", {}, `About ${cart.delivery_minutes} min`)), h("strong", {}, rupees(cart.total)))]),
     ...(count ? [h("button", { class: "strip glass", type: "button", onclick: openCart }, icon("tiffin"), h("span", {}, plural(count, "item")), h("b", {}, rupees(cart.total)), h("span", { class: "look" }, "View cart"))] : []));
   };
@@ -248,7 +248,7 @@ export async function geniePage({ signal }) {
     }
     if (data.order || tool === "track_order" || tool === "cancel_order") {
       settle();
-      if (live && data.status === "placed") setCart({ ...state.cart, items: [], total: 0, restaurant: null, restaurant_id: null });
+      if (live && data.status === "placed") setCart({ ...state.cart, items: [], total: 0, restaurant: null, restaurant_id: null, group_id: null });
       add(orderCard(data.order || data, signal));
     }
   }

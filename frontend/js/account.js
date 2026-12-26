@@ -27,7 +27,8 @@ export function signInPage({ params }) {
   const enter = async (path, body) => {
     await api(path, { method: "POST", body });
     await loadUser();
-    visit("/");
+    const then = params.get("then") || "";
+    visit(/^\/group\/[\w-]+$/.test(then) ? then : "/"); // back to a friend's link, and nowhere else
   };
   const email = (el) => ({ email: el.elements.email.value, password: el.elements.password.value });
   return h("div", { class: "narrow page" },

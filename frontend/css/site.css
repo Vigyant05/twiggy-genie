@@ -316,6 +316,26 @@ input::placeholder { color: var(--soft); opacity: 1; }
 .past li:last-child a { border-bottom: 0; }
 .slip h2 { font-size: 1.7rem; }
 
+/* Group orders */
+.friends { margin-top: 1.3rem; }
+.group { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 25rem); gap: 2rem 4rem; align-items: start; }
+.group h1 { font-size: clamp(2.2rem, 1.6rem + 2.4vw, 3.4rem); margin-bottom: 0.8rem; }
+.group > .slip { position: sticky; top: 7rem; padding-top: 3rem; }
+.lead > .row { margin-bottom: 1rem; } .lead > .warn { margin-top: 1rem; } .picks { margin-top: 1.4rem; }
+.link { display: flex; gap: 0.4rem; padding: 0.4rem; border-radius: 2rem; margin: 0.6rem 0; max-width: 38rem; }
+.link input { border: 0 !important; background: none !important; min-width: 0; flex: 1; border-radius: 1.6rem !important; outline-offset: -3px; }
+.person { padding-top: 0.4rem; } .split { display: grid; gap: 1rem; }
+.person > header { display: flex; align-items: center; gap: 0.6rem; min-height: 2.75rem; }
+.person > header h3 { margin-right: auto; overflow-wrap: anywhere; } .person > header b { font-weight: 650; }
+.jump { display: none; }
+.lines .for { color: var(--soft); }
+.group .lines li, .cart .lines li:has(.for) { grid-template-columns: auto minmax(0, 1fr) auto; }
+.group .lines .price, .lines li:has(.for) .price { grid-column: 3; grid-row: 1; }
+.group .lines .count { grid-column: 2 / -1; grid-row: 2; margin-left: -0.9rem; } .lines li:has(.for) .count.for { grid-column: 2 / -1; grid-row: 2; margin-left: 0; }
+@media (max-width: 62rem) {
+  .group { grid-template-columns: minmax(0, 1fr); } .group > .slip { position: static; scroll-margin-top: 7rem; } .jump { display: inline-block; }
+}
+
 /* Panels */
 .sheet { border-radius: 1.8rem; padding: 1.8rem; color: var(--ink); width: min(34rem, calc(100vw - 1.5rem)); max-height: min(92dvh, 56rem); overflow: auto; background: color-mix(in srgb, var(--card) 84%, transparent); animation: rise 0.32s cubic-bezier(0.2, 1, 0.3, 1); overscroll-behavior: contain; }
 .sheet::backdrop { background: var(--veil); }

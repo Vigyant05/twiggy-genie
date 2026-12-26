@@ -1,5 +1,6 @@
 import { api } from "./api.js";
 import { falooda, pane } from "./art.js";
+import { bill, learnNames } from "./cart.js";
 import { h, plural, rupees, toast } from "./dom.js";
 
 export const STEPS = [
@@ -40,6 +41,7 @@ export async function ordersPage({ signal }) {
 
 export async function orderPage({ id, signal }) {
   let order = await api("/orders/" + encodeURIComponent(id), { signal });
+  if (order.group_id) await learnNames(order.group_id).catch(() => {}); // without them, friends are numbered
   document.title = `Order from ${order.restaurant} – Twiggy`;
   const title = h("h1", { "aria-live": "polite" });
   const steps = STEPS.map(([, label, text]) => h("li", {}, h("b", {}, label), text));
@@ -88,7 +90,7 @@ export async function orderPage({ id, signal }) {
     glass,
     h("section", { class: "slip", "aria-label": "Order details" }, pane([order.cuisine],
       h("h2", {}, plural(order.items.reduce((n, i) => n + i.quantity, 0), "item")),
-      h("ul", { class: "receipt" }, order.items.map((i) => h("li", {}, h("span", {}, `${i.quantity} × ${i.name}`), h("span", {}, rupees(i.quantity * i.price))))),
+      bill(order.items),
       h("div", { class: "sum" }, h("span", {}, "Total"), h("strong", {}, rupees(order.total))),
       h("p", { class: "soft" }, "To ", order.address),
       h("p", { class: "soft" }, `This is a demo, so it runs fast. A real order would take about ${order.delivery_minutes} min.`))));

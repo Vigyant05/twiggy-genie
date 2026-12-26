@@ -93,6 +93,17 @@ Sarvam runs on ₹100 of free credit, so every call is limited before it is paid
 
 Twiggy does not keep the sound. `tests/test_voice.py` tries to get past each of these limits.
 
+## Group orders
+
+Open a restaurant, choose "Order with friends" and share the link. Each friend gives a first name, and their diet and allergies if they are new here, then adds their own dishes. The host sees the list fill up, closes it and places one order, with the bill split by person.
+
+- **Each person's own rules.** A friend's dishes are checked for that friend, when added and again before ordering. A limit the host asks for in the chat, such as "no peanuts", holds for everyone.
+- **Only the host orders**, through the same preview and yes as any other order. If a friend changes something after the preview, that yes no longer counts.
+- **Private.** Friends never see the host's address, budget or diet. The host is told that a friend's dish cannot be ordered, not why. Someone who has the link but has not joined sees only the host's first name and the restaurant.
+- **Limits.** 10 friends, 10 different dishes each, 2 hours. The host can remove a friend, who then cannot join again.
+
+Genie and other assistants see friends' dishes in the cart as "friend 1", never by name, and cannot change them. `tests/test_group.py` covers these rules.
+
 ## Security
 
 - Passwords are hashed with scrypt. Session tokens are random, stored only as hashes, and kept in an httpOnly cookie. Every query on user data filters by the signed-in user.

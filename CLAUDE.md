@@ -15,7 +15,7 @@ uv run --env-file .env pytest                            # test
 
 ## Layout
 
-- `app/`: the application. `db.py` holds the connection pool, `auth.py` accounts and tokens, `profile.py` the user profile, `safety.py` allergen and diet rules, `catalog.py` search and menus, `cart.py` the cart, `orders.py` preview, placing, tracking and cancelling, `api.py` their REST routes, `mcp_server.py` the same functions as MCP tools, `agent.py` Genie and its turn gate, `llm.py` the free models and their fallback, `voice.py` speech in and out with its spending limits, `security.py` headers and limits for every request, `geo.py` cities and distance.
+- `app/`: the application. `db.py` holds the connection pool, `auth.py` accounts and tokens, `profile.py` the user profile, `safety.py` allergen and diet rules, `catalog.py` search and menus, `cart.py` the cart, `orders.py` preview, placing, tracking and cancelling, `api.py` their REST routes, `mcp_server.py` the same functions as MCP tools, `agent.py` Genie and its turn gate, `llm.py` the free models and their fallback, `group.py` group orders from a shared link, `voice.py` speech in and out with its spending limits, `security.py` headers and limits for every request, `geo.py` cities and distance.
 - `frontend/`: the web app, plain HTML, CSS and JavaScript modules with no build step, served by `app/main.py`. `js/main.js` is the router, `js/art.js` holds every drawing, `css/site.css` the colours for both themes. Put API text on the page with `h()`, never as HTML.
 - `db/`: `schema.sql` (every statement can be run again) and `seed.py`.
 - `data/`: the supplied dataset. Do not edit it, and keep the ids as they are.

@@ -16,6 +16,7 @@ Pink is our code, green is a service we use.
 | MCP server | `app/mcp_server.py` | The same functions as nine typed tools, over Streamable HTTP at `/mcp` |
 | Genie | `app/agent.py`, `app/llm.py` | Runs the conversation, and holds the rule that only the user's own yes can order |
 | Shared rules | `app/catalog.py`, `cart.py`, `orders.py`, `safety.py` | Everything that decides what can be found, added and ordered |
+| Group orders | `app/group.py`, `frontend/js/group.js` | Friends add dishes to the host’s cart from a link. The host orders through the same preview and yes as anyone |
 | Voice | `app/voice.py`, `frontend/js/voice.js` | Speech to text and back, with Sarvam and then Groq. It only fills in the message box, and never talks to Genie or orders |
 | Database | `db/schema.sql` | Postgres on Neon, plain SQL with parameters |
 
@@ -54,14 +55,17 @@ The model makes this choice, guided by the prompt in `app/agent.py`. A wrong gue
 | Changed delivery address | No tool accepts one. It comes from the profile |
 | Genie claims an order that does not exist | The app checks its closing words against the tool results, and replaces a claim it recognises |
 | Someone uses up the voice credit | Each call is priced and written down before it is made, against limits by user, address, day and in all |
+| A friend’s allergy in a group order | Each dish is checked against the person who added it, when added and again before ordering. The host is told a dish cannot be ordered, not why |
+| A friend changes the order after the host said yes | Any change voids the confirmation id, and a placed order cannot be changed |
+| A friend’s name carries instructions for an assistant | Names are letters only, up to 20, and assistants see “friend 1” instead |
 | A misheard word | The user reads what was heard before sending it |
 | Two orders from one yes | The cart is locked while an order is placed, and the id is used up in the same transaction |
 
 ## Data
 
-![Users own tokens, chats, model usage, a cart, confirmations and orders. Restaurants have dishes, which appear in carts.](docs/data-model.png)
+![Users own tokens, chats, model usage, a cart, confirmations and orders. Restaurants have dishes, which appear in carts. A host has group orders, with members and their dishes.](docs/data-model.png)
 
-An arrow goes from a row to the rows that belong to it. Green tables are the dataset. Two more tables stand alone: `rate_limits`, and `voice_usage` with the cost of each voice call.
+An arrow goes from a row to the rows that belong to it. Green tables are the dataset. A friend is a user too, and a group order points at its order once placed. Two more tables stand alone: `rate_limits`, and `voice_usage` with the cost of each voice call.
 
 - **The dataset is loaded unchanged:** 120 restaurants and 3,000 dishes, with their original ids.
 - **An order keeps its own copy** of the dish names, prices and address, so later changes do not rewrite history.

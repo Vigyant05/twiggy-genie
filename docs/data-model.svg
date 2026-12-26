@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 750" width="1600" height="750">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" width="1600" height="1000">
   <title>Data model</title>
   <style>
     @import url("https://fonts.googleapis.com/css2?family=Anek+Latin:wdth,wght@75..100,400..700&amp;display=block");
@@ -16,7 +16,7 @@
     <marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#c92464"/></marker>
     <marker id="tipgrey" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 0 10 5 0 10z" fill="#7f9f6e"/></marker>
   </defs>
-  <rect width="1600" height="750" fill="#fffbfc"/>
+  <rect width="1600" height="1000" fill="#fffbfc"/>
   <rect class="card" x="40" y="40" width="290" height="170" rx="22"/><text class="h" x="64" y="90">tokens</text><text class="s" x="64" y="130">hash, expires_at</text>
   <rect class="card" x="40" y="290" width="290" height="170" rx="22"/><text class="h" x="64" y="340">messages</text><text class="s" x="64" y="380">message, tool result</text><text class="s" x="64" y="411">in_chat</text>
   <rect class="card" x="40" y="540" width="290" height="170" rx="22"/><text class="h" x="64" y="590">llm_usage</text><text class="s" x="64" y="630">model, tokens, seconds</text>
@@ -27,6 +27,12 @@
   <rect class="card" x="1270" y="40" width="290" height="170" rx="22"/><text class="h" x="1294" y="90">cart_items</text><text class="s" x="1294" y="130">dish, quantity</text>
   <rect class="out" x="1270" y="290" width="290" height="170" rx="22"/><text class="h" x="1294" y="340">dishes</text><text class="s" x="1294" y="380">price, diet, allergens</text><text class="s" x="1294" y="411">spice, prep time</text>
   <rect class="out" x="1270" y="540" width="290" height="170" rx="22"/><text class="h" x="1294" y="590">restaurants</text><text class="s" x="1294" y="630">city, cuisine, rating</text><text class="s" x="1294" y="661">location, is_open</text>
+  <rect class="card" x="450" y="790" width="290" height="170" rx="22"/><text class="h" x="474" y="840">group_orders</text><text class="s" x="474" y="880">link, host, restaurant</text><text class="s" x="474" y="911">closed, expires_at</text>
+  <rect class="card" x="860" y="790" width="290" height="170" rx="22"/><text class="h" x="884" y="840">group_members</text><text class="s" x="884" y="880">friend, number, name</text><text class="s" x="884" y="911">removed</text>
+  <rect class="card" x="1270" y="790" width="290" height="170" rx="22"/><text class="h" x="1294" y="840">group_items</text><text class="s" x="1294" y="880">dish, quantity</text>
+  <path class="line" d="M595 500V786"/>
+  <path class="line" d="M740 875H856"/>
+  <path class="line" d="M1150 875H1266"/>
   <path class="line" d="M450 310C390 310 395 125 334 125"/>
   <path class="line" d="M450 375H334"/>
   <path class="line" d="M450 440C390 440 395 625 334 625"/>

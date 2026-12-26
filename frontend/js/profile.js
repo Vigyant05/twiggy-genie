@@ -9,6 +9,12 @@ const CITIES = ["Bengaluru", "Mumbai", "Delhi", "Hyderabad", "Chennai", "Pune"];
 
 const visit = (path) => dispatchEvent(new CustomEvent("go", { detail: path }));
 
+/** The diet and allergies from a form with profileFields. */
+export function readFood(data) {
+  const extra = data.get("others").split(",").map((a) => a.trim()).filter(Boolean);
+  return { diet: data.get("diet"), allergens: [...data.getAll("allergen"), ...extra] };
+}
+
 /** The questions every account answers. Returns the fields, and a function that reads them. */
 export function profileFields(values = {}) {
   const chosen = new Set(values.allergens || []);
@@ -33,12 +39,10 @@ export function profileFields(values = {}) {
   ];
   const read = (form) => {
     const data = new FormData(form);
-    const extra = data.get("others").split(",").map((a) => a.trim()).filter(Boolean);
     const city = data.get("city");
     const address = data.get("address").trim();
     return {
-      diet: data.get("diet"),
-      allergens: [...data.getAll("allergen"), ...extra],
+      ...readFood(data),
       city,
       // Coordinates and "city centre" belong to the old city, so a move starts them afresh.
       address: city !== values.city && address === values.address ? null : address || null,

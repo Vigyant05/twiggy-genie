@@ -19,11 +19,44 @@ export function drawPill() {
 addEventListener("cartchange", drawPill);
 addEventListener("userchange", drawPill);
 
+// ---- Friends in a group order. The cart and orders only number them, so their names are looked up here.
+
+let crew = { id: null, names: {} };
+export const meet = (group) => (crew = { id: group.id, names: Object.fromEntries(group.people.map((p) => [p.number, p.name])) });
+export const learnNames = async (id) => meet(await api("/groups/" + encodeURIComponent(id)));
+const who = (number) => (number ? crew.names[number] || `Friend ${number}` : "You");
+/** Text from the API with names in place of numbers. */
+export const said = (text) => text.replace(/Friend (\d+)/g, (_, number) => who(Number(number)));
+
+addEventListener("cartchange", async () => {
+  const { cart } = state;
+  const strangers = () => cart.items.filter((i) => i.friend && !crew.names[i.friend]);
+  if (!cart?.group_id || (crew.id === cart.group_id && !strangers().length)) return;
+  await learnNames(cart.group_id).catch(() => (crew = { id: cart.group_id, names: {} }));
+  strangers().forEach((i) => (crew.names[i.friend] = `Friend ${i.friend}`)); // so this never asks twice
+  if (state.cart === cart) dispatchEvent(new Event("cartchange"));
+});
+
+/** The rules a cart was checked against. Friends' own are not named, because they are private. */
+export const checkedFor = (cart) => [cart.diets.map((d) => DIETS[d]).join(" and "), cart.allergens.length && "no " + allergenNames(cart.allergens)].filter(Boolean).join(", ")
+  + (cart.items.some((i) => i.friend) ? ". Each friend’s dishes for their own diet and allergies" : "");
+
+/** What was ordered. In a group order it is split by person, unless `whole` is set. */
+export function bill(items, whole) {
+  const rows = (list) => h("ul", { class: "receipt" }, list.map((i) => h("li", {}, h("span", {}, `${i.quantity} × ${i.name}`), h("span", {}, rupees(i.quantity * i.price)))));
+  const people = [...new Set(items.map((i) => i.friend || 0))];
+  if (whole || people.every((n) => !n)) return rows(items);
+  return h("div", { class: "split" }, people.map((n) => {
+    const theirs = items.filter((i) => (i.friend || 0) === n);
+    return h("section", { class: "person" }, h("header", {}, h("h3", {}, who(n)), h("b", {}, rupees(theirs.reduce((sum, i) => sum + i.quantity * i.price, 0)))), rows(theirs));
+  }));
+}
+
 export async function addDish(dish, restaurant, button, replace = false) {
   button.setAttribute("aria-busy", "true");
   try {
     setCart(await api("/cart/items", { method: "POST", body: { dish_id: dish.dish_id, quantity: 1, replace_cart: replace } }));
-    const count = state.cart.items.find((i) => i.dish_id === dish.dish_id).quantity;
+    const count = state.cart.items.find((i) => i.dish_id === dish.dish_id && !i.friend).quantity;
     button.textContent = count > 1 ? `Added ${count}` : "Added";
     button.classList.add("in");
     setTimeout(() => {
@@ -74,20 +107,21 @@ export async function setQuantity(item, quantity) {
   setCart(await api(`/cart/items/${encodeURIComponent(item.dish_id)}`, { method: "PUT", body: { quantity } }));
 }
 
-/** The dishes in a cart. change(item, quantity, label) runs when a button is pressed. */
-export function cartLines(cart, change) {
+/** The dishes in a cart. change(item, quantity, label) runs when a button is pressed. Only `mine` can be changed: 0 is the host. */
+export function cartLines(cart, change, mine = 0) {
   const act = (item, quantity, label, name) => h("button", { class: "round", type: "button", "aria-label": label, onclick: () => change(item, quantity, label) }, icon(name));
   return h("ul", { class: "lines" }, cart.items.map((item) => h("li", {}, mark(item.veg_type),
-    h("div", {}, h("b", {}, item.name), item.blocked_reason ? h("small", { class: "why" }, item.blocked_reason) : h("small", {}, `${rupees(item.price)} each`)),
-    h("div", { class: "count" }, act(item, item.quantity - 1, item.quantity > 1 ? `One less ${item.name}` : `Remove ${item.name}`, item.quantity > 1 ? "minus" : "close"),
+    h("div", {}, h("b", {}, item.name), item.blocked_reason ? h("small", { class: "why" }, said(item.blocked_reason)) : h("small", {}, `${rupees(item.price)} each`)),
+    (item.friend || 0) !== mine ? h("small", { class: "count for" }, `${item.quantity} for ${who(item.friend)}`) : h("div", { class: "count" }, act(item, item.quantity - 1, item.quantity > 1 ? `One less ${item.name}` : `Remove ${item.name}`, item.quantity > 1 ? "minus" : "close"),
       h("span", { "aria-label": `Quantity ${item.quantity}` }, item.quantity), act(item, item.quantity + 1, `One more ${item.name}`, "plus")),
     h("span", { class: "price" }, rupees(item.line_total)))));
 }
 
 function showItems(body, keepFocus) {
   const { cart } = state;
+  const group = cart?.group_id && h("p", { class: "note" }, "This is a group order. ", h("a", { href: "/group/" + cart.group_id, onclick: () => panel.close() }, "See who added what"));
   if (!cart?.items.length) {
-    return step(body, "items", h("h2", {}, "Your cart is empty"), h("p", { class: "soft" }, "Add a dish and it shows up here."),
+    return step(body, "items", h("h2", {}, "Your cart is empty"), h("p", { class: "soft" }, "Add a dish and it shows up here."), group,
       h("button", { class: "btn", type: "button", onclick: () => panel.close() }, "Find food"));
   }
   const change = async (item, quantity, label) => {
@@ -106,10 +140,10 @@ function showItems(body, keepFocus) {
   step(body, "items",
     h("h2", {}, "Your cart"),
     h("p", { class: "soft from" }, "From ", h("a", { href: "/restaurant/" + cart.restaurant_id, onclick: () => panel.close() }, cart.restaurant)),
-    cartLines(cart, change),
+    group, cartLines(cart, change),
     stricter.length > 0 && h("p", { class: "note" }, `This cart also avoids ${allergenNames(stricter)}, as asked for while ordering.`),
     h("div", { class: "sum" }, h("span", {}, "Total", h("small", {}, `No extra fees. About ${cart.delivery_minutes} min.`)), h("strong", {}, rupees(cart.total))),
-    blocked && h("p", { class: "error" }, "Remove the dishes you can’t have to carry on."),
+    blocked && h("p", { class: "error" }, cart.items.some((i) => i.blocked_reason && i.friend) ? "Someone’s dish can’t be ordered any more. Ask them to change it, or remove them from the group order." : "Remove the dishes you can’t have to carry on."),
     !blocked && h("button", { class: "btn wide", type: "button", onclick: (e) => review(body, e.currentTarget) }, "Review order"));
   if (keepFocus) [...body.querySelectorAll("button")].find((b) => b.getAttribute("aria-label") === keepFocus)?.focus();
 }
@@ -121,19 +155,19 @@ async function review(body, button) {
     preview = await api("/orders/preview", { method: "POST", body: {} });
   } catch (error) {
     button.removeAttribute("aria-busy");
-    return toast(error.message, true);
+    return toast(said(error.message), true);
   }
   setCart(preview.cart);
   const { cart } = preview;
   step(body, "review",
     h("h2", {}, "Check your order"),
-    h("ul", { class: "receipt" }, cart.items.map((i) => h("li", {}, h("span", {}, `${i.quantity} × ${i.name}`), h("span", {}, rupees(i.line_total))))),
+    bill(cart.items),
     h("dl", { class: "terms" },
       h("dt", {}, "From"), h("dd", {}, cart.restaurant),
       h("dt", {}, "To"), h("dd", {}, preview.address, " ", h("a", { href: "/profile", onclick: () => panel.close() }, "Change")),
-      h("dt", {}, "Checked for"), h("dd", {}, [cart.diets.map((d) => DIETS[d]).join(" and "), cart.allergens.length && "no " + allergenNames(cart.allergens)].filter(Boolean).join(", ")),
+      h("dt", {}, "Checked for"), h("dd", {}, checkedFor(cart)),
       h("dt", {}, "Arrives in"), h("dd", {}, `about ${cart.delivery_minutes} min`)),
-    preview.warnings.map((w) => h("p", { class: "warn" }, w)),
+    preview.warnings.map((w) => h("p", { class: "warn" }, said(w))),
     h("div", { class: "sum" }, h("span", {}, "Total"), h("strong", {}, rupees(cart.total))),
     h("button", { class: "btn wide", type: "button", onclick: (e) => place(body, preview.confirmation_id, preview.warnings, e.currentTarget) }, "Yes, place this order"),
     h("button", { class: "btn quiet wide", type: "button", onclick: () => showItems(body) }, "Back to cart"));
@@ -154,12 +188,12 @@ async function place(body, confirmation_id, warnings, button) {
     if (result.status === "needs_second_confirmation") {
       return step(body, "second",
         h("h2", {}, "Are you sure?"),
-        warnings.map((w) => h("p", { class: "warn" }, w)),
+        warnings.map((w) => h("p", { class: "warn" }, said(w))),
         h("div", { class: "sum" }, h("span", {}, "Total"), h("strong", {}, rupees(state.cart.total))),
         h("button", { class: "btn wide", type: "button", onclick: (e) => place(body, result.confirmation_id, warnings, e.currentTarget) }, "Yes, I’m sure"),
         h("button", { class: "btn quiet wide", type: "button", onclick: () => showItems(body) }, "Back to cart"));
     }
-    setCart({ ...state.cart, items: [], total: 0, restaurant: null, restaurant_id: null });
+    setCart({ ...state.cart, items: [], total: 0, restaurant: null, restaurant_id: null, group_id: null });
     panel.close();
     toast("Order placed");
     visit("/orders/" + result.order.order_id);
