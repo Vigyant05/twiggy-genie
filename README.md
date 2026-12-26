@@ -75,7 +75,7 @@ Genie is at [/genie](https://twiggy-genie-lac-alpha.vercel.app/genie). It is a r
 - **No false claims.** If the reply says an order was placed and no tool placed one, the app takes the words back and says nothing was ordered.
 - **Spending limits in code.** "Under 150" is read from the user's own words and applied to the order, whether or not the model passes it on. A limit can make the profile's budget stricter, never looser.
 - **Hindi and Hinglish.** Genie answers in the language it is spoken to. "Haan, kar do" is a yes. "Do kar do" means make it two, so it is not.
-- **Suggestions by time of day.** Breakfast in the morning, something light in the evening, noodles late at night, and only dishes this user can have nearby.
+- **Suggestions by time of day and weather.** Breakfast in the morning, noodles late at night, something hot when it rains and something warm when it is chilly, and only dishes this user can have nearby. The weather is from [Open-Meteo](https://open-meteo.com), free and without a key. It is asked about our six cities at once, at most every half hour for each running copy of the app, and never about a user. Without it, suggestions go by the time alone.
 - **Free models only.** Gemini 3.5 Flash-Lite, then Gemini 3.1 Flash-Lite, then Groq's gpt-oss-120b and 20b. If one is busy or down, the next takes over in the same reply.
 - **Limits.** 8 model calls a message, 40 messages a user a day, 2,000 model calls a day in total. Tokens are recorded in `llm_usage`.
 

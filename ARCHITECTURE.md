@@ -17,6 +17,7 @@ Pink is our code, green is a service we use.
 | Genie | `app/agent.py`, `app/llm.py` | Runs the conversation, and holds the rule that only the user's own yes can order |
 | Shared rules | `app/catalog.py`, `cart.py`, `orders.py`, `safety.py` | Everything that decides what can be found, added and ordered |
 | Group orders | `app/group.py`, `frontend/js/group.js` | Friends add dishes to the host’s cart from a link. The host orders through the same preview and yes as anyone |
+| Weather | `app/weather.py` | Asks Open-Meteo about our six cities, and moves the dishes that suit the weather to the front of the suggestions |
 | Voice | `app/voice.py`, `frontend/js/voice.js` | Speech to text and back, with Sarvam and then Groq. It only fills in the message box, and never talks to Genie or orders |
 | Database | `db/schema.sql` | Postgres on Neon, plain SQL with parameters |
 
@@ -75,6 +76,7 @@ An arrow goes from a row to the rows that belong to it. Green tables are the dat
 ## When something fails
 
 - **A model is busy or down:** the next of the four takes over in the same reply. If all are busy, Genie waits 12 seconds and tries once more, then says so. Browsing and ordering by hand need no AI.
+- **The weather service is slow or down:** Genie waits at most 2 seconds, then suggests by the time of day alone and does not ask again for 5 minutes.
 - **The user closes the page:** the turn finishes on the server, and the chat shows it when they return.
 - **A reply takes too long:** Genie stops at 50 seconds, before Vercel's limit of 60.
 

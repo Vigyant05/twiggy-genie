@@ -16,7 +16,7 @@ from mcp.client.streamable_http import streamable_http_client
 from psycopg.types.json import Jsonb
 from pydantic import BaseModel, StringConstraints
 
-from app import cart, catalog, llm, orders
+from app import cart, catalog, llm, orders, weather
 from app.auth import CurrentUser, rate_limit, request_token
 from app.db import pool
 from app.mcp_server import http_app
@@ -183,7 +183,7 @@ def brief(data: dict) -> str:
     return "\n".join(lines) or "Nothing found"
 
 
-def situation(user: dict, basket: cart.Cart, past: list[orders.Order], meal: str, suits: list[str]) -> str:
+def situation(user: dict, basket: cart.Cart, past: list[orders.Order], meal: str, outside: str | None, suits: list[str]) -> str:
     items = [
         f"{i.quantity} x {i.name} ({i.dish_id}, ₹{i.price} each, spice {i.spice_level}/5)" + f" for friend {i.friend}" * bool(i.friend)
         for i in basket.items
@@ -201,7 +201,8 @@ def situation(user: dict, basket: cart.Cart, past: list[orders.Order], meal: str
             "and only they can change them. The user can only add dishes from this restaurant, and orders for everyone."
         )
     if suits:
-        lines.append(f"It is {meal} time in India. Good for them now: {', '.join(suits)}. Search for a dish to get its id.")
+        sky = f" and {outside} in {user['city']}" if outside else ""
+        lines.append(f"It is {meal} time in India{sky}. Good for them now: {', '.join(suits)}. Search for a dish to get its id.")
     counts: dict[str, int] = {}
     for order in past:
         if order.status != "CANCELLED":
@@ -299,11 +300,13 @@ async def take_turn(user: dict, token: str, text: str, emit: Callable) -> None:
     turns = await load(user["id"])
     last_offer = offered(turns[-1]) if turns else None
     meal, dishes = catalog.meal_now()
-    basket, past, suits = await asyncio.gather(cart.view(user), orders.recent(user, 20), catalog.can_have(user, dishes))
-    suits = suits or await catalog.can_have(user, catalog.ANY_TIME)
+    basket, past, suits, outside = await asyncio.gather(
+        cart.view(user), orders.recent(user, 20), catalog.can_have(user, dishes), weather.outside(user["city"])
+    )
+    suits = weather.first(outside, suits or await catalog.can_have(user, catalog.ANY_TIME))
     limit = spending_limit(turns, text)
     said_before = [r["message"]["content"] for turn in turns for r in turn if r["message"]["role"] == "user"]
-    now = situation(user, basket, past, meal, suits)
+    now = situation(user, basket, past, meal, outside, suits)
     if limit:
         now += f"\nThey want to spend at most ₹{limit} on this order. Search with max_price {limit} until they say otherwise."
     now += f"\nReply in {language([*said_before, text])}, whatever language came before."
@@ -415,20 +418,24 @@ async def history(user: CurrentUser) -> list[dict]:
 class Ideas(BaseModel):
     meal: str
     ideas: list[str]
+    city: str
+    weather: str | None  # raining, hot or chilly, only when an idea was picked for it
 
 
 @router.get("/ideas")
 async def ideas(user: CurrentUser) -> Ideas:
-    """What to suggest in an empty chat, for this time of day. Only things that will work for this user."""
-    past = [o for o in await orders.recent(user, 20) if o.status != "CANCELLED"]
+    """What to suggest in an empty chat, for this time of day and weather. Only things that will work for this user."""
+    recent, outside = await asyncio.gather(orders.recent(user, 20), weather.outside(user["city"]))
+    past = [o for o in recent if o.status != "CANCELLED"]
     dishes = {d["dish_id"]: d for d in await catalog.city_dishes(user["city"])}
     can_repeat = past and all(
         i.dish_id in dishes and not check_dish(dishes[i.dish_id], user["city"], [user["diet"]], user["allergens"])
         for o in past
         for i in o.items
     )
-    found = [*(["My usual"] if can_repeat else []), *await catalog.ideas(user)]
-    return Ideas(meal=catalog.meal_now()[0], ideas=found[:4])
+    found = [*(["My usual"] if can_repeat else []), *await catalog.ideas(user, outside=outside)][:4]
+    fits = any(idea.lower().startswith(dish.lower()) for idea in found for dish in weather.SUITS.get(outside, []))
+    return Ideas(meal=catalog.meal_now()[0], ideas=found, city=user["city"], weather=outside if fits else None)
 
 
 @router.delete("", status_code=204)

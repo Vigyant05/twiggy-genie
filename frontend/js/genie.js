@@ -15,6 +15,8 @@ const HELLO = {
   dinner: "What’s for dinner?", "late night": "Up late and hungry?",
 };
 
+const OUTSIDE = { raining: ["It’s raining", "hot and crisp"], hot: ["It’s hot", "light"], chilly: ["It’s chilly", "warm"] };
+
 // ---- What each tool call says, before and after
 
 const WORKING = {
@@ -163,10 +165,12 @@ export async function geniePage({ signal }) {
   let byVoice = false; // the words in the box were spoken, so the reply is too
   let aloud = localStorage.getItem("aloud") !== "no";
 
-  function welcome({ meal, ideas }) {
+  function welcome({ meal, ideas, city, weather }) {
+    const [sky, food] = OUTSIDE[weather] || [];
     return h("div", { class: "hello" }, h("h1", {}, HELLO[meal]),
       h("p", { class: "soft" }, "Say it the way you would to a friend, in English, Hinglish or Hindi. I check your allergies and diet, and I never order without your yes."),
-      h("div", { class: "chips" }, ideas.map((idea) => h("button", { class: "chip", type: "button", onclick: () => send(idea) }, idea))));
+      h("div", { class: "chips" }, ideas.map((idea) => h("button", { class: "chip", type: "button", onclick: () => send(idea) }, idea))),
+      sky && h("p", { class: "outside soft" }, `${sky} in ${city}, so there’s something ${food} up there. `, h("a", { href: "https://open-meteo.com/", target: "_blank", rel: "noopener" }, "Weather by Open-Meteo")));
   }
 
   // Keeps the newest line in view until the user scrolls up to read, and again once they come back down.

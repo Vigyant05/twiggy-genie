@@ -8,6 +8,7 @@ from time import monotonic
 
 from pydantic import BaseModel, Field
 
+from app import weather
 from app.db import pool
 from app.geo import distance_km
 from app.safety import KNOWN_ALLERGENS, Allergens, Diet, Refusal, check_dish, normalise_allergens
@@ -347,11 +348,11 @@ async def can_have(user: dict, dishes: list[str]) -> list[str]:
     return [dish for dish in dishes if any(dish.lower() in name for name in names)]
 
 
-async def ideas(user: dict, now: datetime | None = None, limit: int = 4) -> list[str]:
+async def ideas(user: dict, now: datetime | None = None, limit: int = 4, outside: str | None = None) -> list[str]:
     """Things to say to Genie that find food this user can order. All but one name a dish, because Genie orders a
     named dish at once but asks back about "something sweet"."""
     meal, dishes = meal_now(now)
-    suits = await can_have(user, dishes)
+    suits = weather.first(outside, await can_have(user, dishes))
     names = list(dict.fromkeys(suits + await can_have(user, ANY_TIME)))
     cap = min(user["budget"] or 300, 300)
     when = {"breakfast": " for breakfast", "snack": " for a snack"}.get(meal, "" if user["budget"] else " for two")

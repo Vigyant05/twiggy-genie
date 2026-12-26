@@ -19,9 +19,11 @@ for name in ("GEMINI_API_KEY", "GROQ_API_KEY", "SARVAM_API_KEY"):
 
 from fastapi.testclient import TestClient  # noqa: E402
 
-from app import llm  # noqa: E402
+from app import llm, weather  # noqa: E402
 from app.main import app  # noqa: E402
 from db.seed import seed  # noqa: E402
+
+weather.URL = "http://127.0.0.1:9"  # nor the weather service
 
 
 def pytest_configure(config):
