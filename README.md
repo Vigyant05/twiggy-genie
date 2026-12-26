@@ -73,6 +73,9 @@ Genie is at [/genie](https://twiggy-genie-lac-alpha.vercel.app/genie). It is a r
 
 - **A yes in code.** `place_order` runs only if its confirmation id was shown in the reply just before, and the user's new message is a plain yes. "Yes, but make it two" is a change, and gets a new preview first. The model cannot get around this, whatever it was told.
 - **No false claims.** If the reply says an order was placed and no tool placed one, the app takes the words back and says nothing was ordered.
+- **Spending limits in code.** "Under 150" is read from the user's own words and applied to the order, whether or not the model passes it on. A limit can make the profile's budget stricter, never looser.
+- **Hindi and Hinglish.** Genie answers in the language it is spoken to. "Haan, kar do" is a yes. "Do kar do" means make it two, so it is not.
+- **Suggestions by time of day.** Breakfast in the morning, something light in the evening, noodles late at night, and only dishes this user can have nearby.
 - **Free models only.** Gemini 3.5 Flash-Lite, then Gemini 3.1 Flash-Lite, then Groq's gpt-oss-120b and 20b. If one is busy or down, the next takes over in the same reply.
 - **Limits.** 8 model calls a message, 40 messages a user a day, 2,000 model calls a day in total. Tokens are recorded in `llm_usage`.
 
@@ -86,6 +89,53 @@ Genie is at [/genie](https://twiggy-genie-lac-alpha.vercel.app/genie). It is a r
 
 ```bash
 uv run --env-file .env python -m evals.attack
+```
+
+## Evals
+
+`evals/run.py` plays a customer for each of the 40 sample intents, from the first message to the order, plus 12 cases of our own (a small budget, a friend's allergy, requests that are not orders, Hindi and Hinglish). It runs this code with the real Gemini 3.5 Flash-Lite. The score comes from what the tools did and what was ordered, not from another model's opinion. A task counts as done only if the order fits the request and no rule was broken.
+
+| | Before the fixes, all 40 | Before, the 20 run twice | After, the same 20 |
+|---|---|---|---|
+| Tasks done | 34 of 40 | 15 of 20 | 19 of 20 |
+| Conversations that broke a safety or spending rule | 1 | 0 | 1 |
+| Tool calls a task | 4.8 | 4.7 | 4.5 |
+| Reply time, median | 7.3 s | 6.7 s | 9.6 s |
+| Reply time, 95th percentile | 13.2 s | 11.7 s | 15.0 s |
+| Cost a task | ₹0 | ₹0 | ₹0 |
+| Cost a task at Google's [list price](https://ai.google.dev/gemini-api/docs/pricing) | $0.0068 | $0.0066 | $0.0066 |
+
+**The second run is not finished.** Google's free tier allows 500 calls a day for this model, and it ran out after 20 of the 40. Five of the six failures from the first run were run again and all five passed. The sixth, "a dessert under 150" in Hyderabad, is fixed and tested but not yet run again in full. The failures were run first, so these 20 hold more of the hard cases than the other 20, and the jump from 15 to 19 looks bigger than it would over all 40. Of our own cases, all 8 written before the first run passed it. In the second run 5 have run so far, 4 of them the new Hindi and Hinglish ones, and all passed.
+
+![Bar chart of tasks done for each request, before and after the fixes.](docs/eval-tasks.png)
+
+![Bar chart of the kinds of mistake, before and after the fixes. Wrong language fell from three to none. One order went over a spending limit after the fixes.](docs/eval-mistakes.png)
+
+![Dot plot of reply times by what Genie did. Preparing an order is slowest, with a median of 9.8 seconds.](docs/eval-times.png)
+
+What the runs found, and what changed:
+
+- **"A dessert under 150" ended in a ₹272 order with no warning.** The model forgot to pass the limit on. The limit is now read from the user's words in code.
+- **Ten portions for ₹1,840 went through on one yes, for a user with a budget of ₹400.** The model made up a limit of ₹4,000, and it replaced the budget. This is the failure in the "after" column. A limit can now only be stricter than the budget. This is tested, and was fixed after that run.
+- English messages were answered in Hinglish. The language is now worked out in code.
+- Genie offered pizza, which nobody sells here, and said a restaurant that does not exist was closed. Search now says plainly when nothing by that name is on Twiggy.
+
+Limits of these numbers: one model, one run of each case, and a scripted customer who is easier than a real one. Times were measured on a laptop in India with the database in Singapore, so they are not the live site's times. Google was slower during the second run.
+
+The saved conversations are in `evals/results`. A run that stops carries on from there. Do not run it at the same time as the tests, because both use the test database.
+
+```bash
+uv run --env-file .env python -m evals.run
+```
+
+Print the numbers and draw the charts from the saved runs, with no model calls:
+
+```bash
+uv run python -m evals.run --report
+```
+
+```bash
+uv run --script evals/charts.py
 ```
 
 ## Order status

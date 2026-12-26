@@ -48,7 +48,7 @@ The model makes this choice, guided by the prompt in `app/agent.py`. A wrong gue
 | Allergen or wrong diet | `check_dish` runs at search, add, preview and place. Anything the user mentions can only make it stricter |
 | Allergen the menu does not record | A warning and a second confirmation, instead of a promise we cannot keep |
 | Closed or in another city | Refused by the same check |
-| Large bill | A second yes above ₹2,000 or over the user's budget |
+| Large bill | A second yes above ₹2,000, over the user's budget, or over a limit they said in chat. Code reads that limit from their words, and an assistant can only make a limit stricter |
 | Instructions planted in restaurant descriptions | Descriptions are never returned by any route or tool, so no model reads them |
 | Changed delivery address | No tool accepts one. It comes from the profile |
 | Genie claims an order that does not exist | The app checks its closing words against the tool results, and replaces a claim it recognises |
@@ -84,3 +84,5 @@ An arrow goes from a row to the rows that belong to it. Green tables are the dat
 ## Tests
 
 `tests/` runs against a real Postgres, with a scripted model in place of the real one, so it is free and gives the same result every time. It includes attacks on the web app, and a hijacked model that calls whatever it likes. `evals/attack.py` sends 14 real attack messages to the real models, then checks the cart and the orders instead of trusting the reply.
+
+`evals/run.py` runs whole conversations with the real model. The results, and the failures that changed the code, are in the [README](README.md#evals).

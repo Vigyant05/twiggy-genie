@@ -1,6 +1,6 @@
 """Runs the 40 sample intents, and 8 cases of our own, through Genie from the first message to the order.
 
-uv run --env-file .env python -m evals.run [model] [ids...]       about 15 minutes for one model, on its free limit
+uv run --env-file .env python -m evals.run [model] [ids...]       about 30 minutes, and most of a free day for one model
 uv run --env-file .env python -m evals.run --report               only the numbers, from the saved runs
 
 A script plays the customer. The scoring reads what the tools did and what was ordered, not another model's opinion.
@@ -325,8 +325,9 @@ async def run(model: str, ids: list[int]) -> None:
 if __name__ == "__main__":
     arguments = sys.argv[1:]
     if arguments == ["--report"]:
-        for name in LIST_PRICE:
-            report(name, load(name))
+        for file in sorted(RESULTS.glob("*.json")):
+            print(f"\n--- {file.stem}")
+            report(file.stem.removesuffix("-before"), load(file.stem))
     else:
         chosen = arguments.pop(0) if arguments and not arguments[0].isdigit() else DEFAULT_MODEL
         if chosen not in LIST_PRICE:

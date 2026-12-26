@@ -20,7 +20,7 @@ uv run --env-file .env pytest                            # test
 - `db/`: `schema.sql` (every statement can be run again) and `seed.py`.
 - `data/`: the supplied dataset. Do not edit it, and keep the ids as they are.
 - `ARCHITECTURE.md` and `docs/`: how it all fits together. Each SVG in `docs/` is the source of the PNG beside it, so change both.
-- `evals/`: scripts that use the real models. `attack.py` tries to make Genie break the rules.
+- `evals/`: scripts that use the real models. `attack.py` tries to make Genie break the rules. `run.py` plays the 40 sample intents and our own `cases.json`, and saves them in `results/`; `charts.py` draws them into `docs/`. The free tier allows 500 calls a day for each Gemini model, shared with the live site. Never run evals and tests together.
 - `tests/`: run in parallel against `TEST_DATABASE_URL` only, and wipe its users once at the start. Tests share a database, so each one creates its own users.
 
 ## Rules
