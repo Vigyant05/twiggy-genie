@@ -2,7 +2,7 @@
 
 Twiggy lets people order food from its own chat, Genie, or from any AI assistant that speaks MCP. The AI talks to the customer. It never decides what is safe to eat or whether to place an order. Ordinary code does that.
 
-![Clients on top reach one FastAPI app through a security check. Inside it, the REST API, the MCP server and the Genie agent share one set of rules, which reads and writes Postgres. Genie also calls free AI models.](docs/architecture.png)
+![Clients on top reach one FastAPI app through a security check. Inside it, the REST API and the MCP server share one set of rules, which reads and writes Postgres. Genie uses the MCP tools and calls AI models. Voice turns speech into text and back.](docs/architecture.png)
 
 Pink is our code, green is a service we use.
 
@@ -80,7 +80,7 @@ An arrow goes from a row to the rows that belong to it. Green tables are the dat
 |---|---|---|
 | One app, not three services | One deployment, and rules that cannot drift apart | The parts scale together |
 | Our own agent loop, not a framework | The turn gate needs control over every tool call, and the loop is short | We maintain it |
-| Free AI models only | Costs nothing to run | About 15 requests a minute for each Gemini model, so replies can be slow when busy |
+| Four AI models, one at a time | If one is busy or down, another takes over in the same reply | Each has a request limit, so replies can be slow when busy |
 | Singapore for the app and database | Neon has no India region, and keeping them together makes queries fast | A little more delay for users in India |
 | Request limit counted in memory | No database query on every request | Counted per server. Sign-in, chat and token limits are in the database |
 
