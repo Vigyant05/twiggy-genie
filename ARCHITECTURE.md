@@ -24,32 +24,7 @@ Pink is our code, green is a service we use.
 
 ## How an order is placed
 
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"background": "#fffbfc", "primaryColor": "#ffe1ea", "primaryBorderColor": "#c92464", "primaryTextColor": "#35153a", "lineColor": "#c92464", "textColor": "#35153a", "signalColor": "#c92464", "signalTextColor": "#35153a", "actorBkg": "#ffe1ea", "actorBorder": "#c92464", "actorTextColor": "#35153a", "noteBkgColor": "#edf6e6", "noteBorderColor": "#a9cd95", "noteTextColor": "#35153a", "labelBoxBkgColor": "#edf6e6", "labelBoxBorderColor": "#a9cd95", "labelTextColor": "#35153a", "loopTextColor": "#35153a"}}}%%
-sequenceDiagram
-    actor User
-    participant Genie
-    participant MCP as MCP tools
-    participant DB as Postgres
-    User->>Genie: Paneer biryani for two
-    Genie->>MCP: search_restaurants
-    MCP-->>Genie: only dishes this user can eat
-    Genie->>MCP: add_to_cart, preview_order
-    MCP->>DB: save a confirmation id for this exact cart
-    MCP-->>Genie: cart, total, warnings, id
-    Genie->>User: Shall I place it?
-    User->>Genie: Yes
-    Note over Genie: Turn gate: was this id shown in the last reply, and is this a plain yes?
-    Genie->>MCP: place_order with the id
-    Note over MCP,DB: Lock the cart, check the id and the food again
-    alt over ₹2,000, over budget, or an allergen the menu cannot confirm
-        MCP-->>Genie: not ordered yet, here is a second id
-        Genie->>User: Say why, and ask once more
-    else all clear
-        MCP->>DB: use up the id and create the order together
-        MCP-->>User: status updates as the order moves
-    end
-```
+![The user asks, Genie searches, previews and asks. After a yes, the turn gate and then the server check it before the order is created.](docs/order-flow.png)
 
 ### Why the confirmation id lives in code
 
@@ -81,21 +56,9 @@ The model makes this choice, guided by the prompt in `app/agent.py`. A wrong gue
 
 ## Data
 
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"background": "#fffbfc", "primaryColor": "#ffe1ea", "primaryBorderColor": "#c92464", "primaryTextColor": "#35153a", "lineColor": "#a3245a", "textColor": "#35153a", "tertiaryColor": "#edf6e6", "mainBkg": "#ffe1ea", "nodeBorder": "#c92464"}}}%%
-erDiagram
-    restaurants ||--o{ dishes : serves
-    users ||--o{ tokens : "signs in with"
-    users ||--o| carts : has
-    carts ||--o{ cart_items : holds
-    dishes ||--o{ cart_items : "is in"
-    users ||--o{ confirmations : previews
-    confirmations ||--o| orders : becomes
-    users ||--o{ orders : places
-    restaurants ||--o{ orders : cooks
-    users ||--o{ messages : "chats in"
-    users ||--o{ llm_usage : uses
-```
+![Users own tokens, chats, model usage, a cart, confirmations and orders. Restaurants have dishes, which appear in carts.](docs/data-model.png)
+
+An arrow goes from a row to the rows that belong to it. Green tables are the dataset. One more table, `rate_limits`, stands alone.
 
 - **The dataset is loaded unchanged:** 120 restaurants and 3,000 dishes, with their original ids.
 - **An order keeps its own copy** of the dish names, prices and address, so later changes do not rewrite history.

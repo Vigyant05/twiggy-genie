@@ -19,7 +19,7 @@ uv run --env-file .env pytest                            # test
 - `frontend/`: the web app, plain HTML, CSS and JavaScript modules with no build step, served by `app/main.py`. `js/main.js` is the router, `js/art.js` holds every drawing, `css/site.css` the colours for both themes. Put API text on the page with `h()`, never as HTML.
 - `db/`: `schema.sql` (every statement can be run again) and `seed.py`.
 - `data/`: the supplied dataset. Do not edit it, and keep the ids as they are.
-- `ARCHITECTURE.md` and `docs/`: how it all fits together. `docs/architecture.svg` is the source of the PNG, so change both.
+- `ARCHITECTURE.md` and `docs/`: how it all fits together. Each SVG in `docs/` is the source of the PNG beside it, so change both.
 - `evals/`: scripts that use the real models. `attack.py` tries to make Genie break the rules.
 - `tests/`: run in parallel against `TEST_DATABASE_URL` only, and wipe its users once at the start. Tests share a database, so each one creates its own users.
 

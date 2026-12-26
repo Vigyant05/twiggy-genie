@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 750" width="1600" height="750">
+  <title>Data model</title>
+  <style>
+    @import url("https://fonts.googleapis.com/css2?family=Anek+Latin:wdth,wght@75..100,400..700&amp;display=block");
+    text { font-family: "Anek Latin", system-ui, sans-serif; fill: #35153a; font-size: 23px; }
+    .h { font-size: 30px; font-weight: 700; }
+    .s { fill: #73546f; }
+    .f { fill: #a3245a; font-size: 21px; font-weight: 550; }
+    .w, .w .h { fill: #ffffff; }
+    .card { fill: #ffffff; stroke: #e3b3c4; stroke-width: 2; }
+    .out { fill: #edf6e6; stroke: #a9cd95; stroke-width: 2; }
+    .line { fill: none; stroke: #c92464; stroke-width: 3.5; marker-end: url(#tip); }
+    .grey { stroke: #7f9f6e; stroke-dasharray: 9 8; marker-end: url(#tipgrey); }
+  </style>
+  <defs>
+    <marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#c92464"/></marker>
+    <marker id="tipgrey" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 0 10 5 0 10z" fill="#7f9f6e"/></marker>
+  </defs>
+  <rect width="1600" height="750" fill="#fffbfc"/>
+  <rect class="card" x="40" y="40" width="290" height="170" rx="22"/><text class="h" x="64" y="90">tokens</text><text class="s" x="64" y="130">hash, expires_at</text>
+  <rect class="card" x="40" y="290" width="290" height="170" rx="22"/><text class="h" x="64" y="340">messages</text><text class="s" x="64" y="380">message, tool result</text><text class="s" x="64" y="411">in_chat</text>
+  <rect class="card" x="40" y="540" width="290" height="170" rx="22"/><text class="h" x="64" y="590">llm_usage</text><text class="s" x="64" y="630">model, tokens, seconds</text>
+  <rect class="card" x="450" y="250" width="290" height="250" rx="22" style="fill:#ffe1ea;stroke:#c92464"/><text class="h" x="474" y="300">users</text><text class="s" x="474" y="340">email, password hash</text><text class="s" x="474" y="371">diet, allergens, budget</text><text class="s" x="474" y="402">city, address, location</text>
+  <rect class="card" x="860" y="40" width="290" height="170" rx="22"/><text class="h" x="884" y="90">carts</text><text class="s" x="884" y="130">extra allergens</text><text class="s" x="884" y="161">stricter diet</text>
+  <rect class="card" x="860" y="290" width="290" height="170" rx="22"/><text class="h" x="884" y="340">confirmations</text><text class="s" x="884" y="380">cart hash, warnings</text><text class="s" x="884" y="411">expires_at, used_at</text>
+  <rect class="card" x="860" y="540" width="290" height="170" rx="22"/><text class="h" x="884" y="590">orders</text><text class="s" x="884" y="630">items as ordered, total</text><text class="s" x="884" y="661">address, placed_at</text>
+  <rect class="card" x="1270" y="40" width="290" height="170" rx="22"/><text class="h" x="1294" y="90">cart_items</text><text class="s" x="1294" y="130">dish, quantity</text>
+  <rect class="out" x="1270" y="290" width="290" height="170" rx="22"/><text class="h" x="1294" y="340">dishes</text><text class="s" x="1294" y="380">price, diet, allergens</text><text class="s" x="1294" y="411">spice, prep time</text>
+  <rect class="out" x="1270" y="540" width="290" height="170" rx="22"/><text class="h" x="1294" y="590">restaurants</text><text class="s" x="1294" y="630">city, cuisine, rating</text><text class="s" x="1294" y="661">location, is_open</text>
+  <path class="line" d="M450 310C390 310 395 125 334 125"/>
+  <path class="line" d="M450 375H334"/>
+  <path class="line" d="M450 440C390 440 395 625 334 625"/>
+  <path class="line" d="M740 310C800 310 795 125 856 125"/>
+  <path class="line" d="M740 375H856"/>
+  <path class="line" d="M740 440C800 440 795 625 856 625"/>
+  <path class="line" d="M1150 125H1266"/>
+  <path class="line" d="M1005 460V536"/>
+  <path class="line" d="M1415 290V214"/>
+  <path class="line" d="M1415 540V464"/>
+  <path class="line" d="M1270 625H1154"/>
+</svg>

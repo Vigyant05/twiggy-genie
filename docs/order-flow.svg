@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1120" width="1600" height="1120">
+  <title>How an order is placed</title>
+  <style>
+    @import url("https://fonts.googleapis.com/css2?family=Anek+Latin:wdth,wght@75..100,400..700&amp;display=block");
+    text { font-family: "Anek Latin", system-ui, sans-serif; fill: #35153a; font-size: 23px; }
+    .h { font-size: 30px; font-weight: 700; }
+    .s { fill: #73546f; }
+    .f { fill: #a3245a; font-size: 21px; font-weight: 550; }
+    .w, .w .h { fill: #ffffff; }
+    .card { fill: #ffffff; stroke: #e3b3c4; stroke-width: 2; }
+    .out { fill: #edf6e6; stroke: #a9cd95; stroke-width: 2; }
+    .line { fill: none; stroke: #c92464; stroke-width: 3.5; marker-end: url(#tip); }
+    .grey { stroke: #7f9f6e; stroke-dasharray: 9 8; marker-end: url(#tipgrey); }
+  </style>
+  <defs>
+    <marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#c92464"/></marker>
+    <marker id="tipgrey" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 0 10 5 0 10z" fill="#7f9f6e"/></marker>
+  </defs>
+  <rect width="1600" height="1120" fill="#fffbfc"/>
+  <path d="M170 104V896" stroke="#e3b3c4" stroke-width="3"/><rect class="card" x="40" y="40" width="260" height="66" rx="20"/><text class="h" x="170" y="83" text-anchor="middle">User</text>
+  <path d="M590 104V896" stroke="#e3b3c4" stroke-width="3"/><rect class="card" x="460" y="40" width="260" height="66" rx="20"/><text class="h" x="590" y="83" text-anchor="middle">Genie</text>
+  <path d="M1010 104V896" stroke="#e3b3c4" stroke-width="3"/><rect class="card" x="880" y="40" width="260" height="66" rx="20"/><text class="h" x="1010" y="83" text-anchor="middle">MCP tools</text>
+  <path d="M1430 104V896" stroke="#e3b3c4" stroke-width="3"/><rect class="card" x="1300" y="40" width="260" height="66" rx="20"/><text class="h" x="1430" y="83" text-anchor="middle">Postgres</text>
+  <text x="380" y="196" text-anchor="middle">Paneer biryani for two</text><path class="line" d="M174 208H585"/>
+  <text x="800" y="254" text-anchor="middle">search_restaurants</text><path class="line" d="M594 266H1005"/>
+  <text x="800" y="312" text-anchor="middle">only dishes this user can eat</text><path class="line" d="M1006 324H595" stroke-dasharray="10 7"/>
+  <text x="800" y="370" text-anchor="middle">add_to_cart, preview_order</text><path class="line" d="M594 382H1005"/>
+  <text x="1220" y="428" text-anchor="middle">save an id for this exact cart</text><path class="line" d="M1014 440H1425"/>
+  <text x="800" y="486" text-anchor="middle">total, warnings, confirmation id</text><path class="line" d="M1006 498H595" stroke-dasharray="10 7"/>
+  <text x="380" y="544" text-anchor="middle">Shall I place it?</text><path class="line" d="M586 556H175" stroke-dasharray="10 7"/>
+  <text x="380" y="602" text-anchor="middle">Yes</text><path class="line" d="M174 614H585"/>
+  <rect x="340" y="640" width="500" height="86" rx="16" fill="#c92464"/>
+  <text x="590" y="676" text-anchor="middle" class="w" font-weight="600">Turn gate, in code</text>
+  <text x="590" y="706" text-anchor="middle" class="w" font-weight="400">Was this id in the last reply? Is this a plain yes?</text>
+  <text x="800" y="772" text-anchor="middle">place_order with the id</text><path class="line" d="M594 784H1005"/>
+  <rect x="790" y="810" width="770" height="86" rx="16" class="out"/>
+  <text x="1175" y="846" text-anchor="middle" font-weight="600">Checked again, with the cart locked</text>
+  <text x="1175" y="876" text-anchor="middle" font-weight="400">Id unused and in time, cart unchanged, food still safe, restaurant open</text>
+  <rect x="40" y="930" width="745" height="150" rx="22" fill="#fff0f4" stroke="#e3b3c4" stroke-width="2"/><text class="h" x="68" y="978" style="font-size:27px">Needs a second yes</text><text class="s" x="68" y="1016">Over ₹2,000, over budget, or an allergen the menu cannot confirm.</text><text class="s" x="68" y="1047">Nothing is ordered. Genie says why and asks once more, with a new id.</text>
+  <rect x="815" y="930" width="745" height="150" rx="22" fill="#edf6e6" stroke="#a9cd95" stroke-width="2"/><text class="h" x="843" y="978" style="font-size:27px">All clear</text><text class="s" x="843" y="1016">The id is used up and the order created in one transaction.</text><text class="s" x="843" y="1047">Each new status is then pushed to the chat.</text>
+</svg>
