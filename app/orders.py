@@ -58,7 +58,8 @@ def warnings_for(user: dict, cart: Cart, max_total: int | None) -> list[str]:
     found = []
     if cart.total > ASK_AGAIN_ABOVE:
         found.append(f"The total of ₹{cart.total} is above ₹{ASK_AGAIN_ABOVE}")
-    limit = max_total or user["budget"]
+    # The caller may be a model that made the number up, so it can only be stricter than the profile's budget.
+    limit = min(filter(None, [max_total, user["budget"]]), default=None)
     if limit and cart.total > limit:
         found.append(f"The total of ₹{cart.total} is over the limit of ₹{limit}")
     if unknown := unverifiable(cart.allergens):

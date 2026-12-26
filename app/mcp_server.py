@@ -134,7 +134,7 @@ async def view_cart() -> cart.Cart:
 
 @tool("Preview order")
 async def preview_order(
-    max_total: Annotated[int | None, Field(gt=0, description="The spending limit the user gave, in rupees")] = None,
+    max_total: Annotated[int | None, Field(gt=0, description="The spending limit the user gave, in rupees. It cannot raise their usual budget")] = None,
 ) -> orders.Preview:
     """Check the cart and get the confirmation id that place_order needs. This does not order anything.
 

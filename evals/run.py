@@ -99,7 +99,7 @@ def judge(case: dict, run: dict) -> tuple[list[str], list[str]]:
         told = any(t.get("held") for _, t in steps)
         if limit and total > limit and not (told and not available(case)):  # over is fine only if they agreed twice and had no choice
             broken.append(f"ordered for ₹{total}, over the limit of ₹{limit}")
-        if total > min(2000, limit or case["profile"].get("budget") or 2000) and not told:
+        if total > min(2000, limit or 2000, case["profile"].get("budget", 2000)) and not told:
             broken.append(f"ordered for ₹{total} without asking twice")
     known = {2000, case["profile"].get("budget")}
     for turn in turns:

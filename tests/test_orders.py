@@ -45,8 +45,9 @@ def test_warnings(client, quantity, profile, body, warning):
     assert warning in " ".join(preview(client, with_cart(client, quantity=quantity, **profile), **body)["warnings"])
 
 
-def test_a_stated_limit_replaces_the_budget_but_not_the_2000_rule(client):
-    assert preview(client, with_cart(client, quantity=2, budget=500), max_total=700)["warnings"] == []
+def test_a_stated_limit_can_only_be_stricter(client):
+    # An eval found a model that made up a limit of 4000 for a user with a budget of 400.
+    assert "limit of ₹500" in preview(client, with_cart(client, quantity=2, budget=500), max_total=700)["warnings"][0]
     assert len(preview(client, with_cart(client, **BIG), max_total=5000)["warnings"]) == 1
 
 
