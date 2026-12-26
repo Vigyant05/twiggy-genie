@@ -41,8 +41,8 @@ class Preview(BaseModel):
 def cart_hash(user: dict, cart: Cart) -> str:
     shown = [
         [user["address"], user["lat"], user["lng"]],
-        [cart.diets, cart.allergens],
-        sorted([i.dish_id, i.quantity, i.price] for i in cart.items),
+        [cart.diets, cart.allergens, cart.unsure_friends],
+        sorted([i.dish_id, i.friend or 0, i.quantity, i.price] for i in cart.items),
     ]
     return hashlib.sha256(json.dumps(shown).encode()).hexdigest()
 
@@ -64,6 +64,8 @@ def warnings_for(user: dict, cart: Cart, max_total: int | None) -> list[str]:
         found.append(f"The total of ₹{cart.total} is over the limit of ₹{limit}")
     if unknown := unverifiable(cart.allergens):
         found.append(f"The menu does not say which dishes contain {', '.join(unknown)}, so this may not be safe")
+    for friend in cart.unsure_friends:
+        found.append(f"Friend {friend} has an allergy that the menu does not record, so their food may not be safe")
     return found
 
 
@@ -97,6 +99,7 @@ class OrderItem(BaseModel):
     name: str
     quantity: int
     price: int
+    friend: int | None = Field(None, description="In a group order, the number of the friend it is for")
 
 
 class Order(BaseModel):
@@ -111,6 +114,7 @@ class Order(BaseModel):
     placed_at: datetime
     status: Status
     can_cancel: bool = Field(description="True until the restaurant starts preparing")
+    group_id: str | None = Field(None, description="Set if it was a group order")
 
 
 class Placed(BaseModel):
@@ -168,13 +172,16 @@ async def place(user: dict, confirmation_id: str) -> Placed:
             ),
         )
         await conn.execute("delete from carts where user_id = %s", (user["id"],))
+        if cart.group_id:
+            await conn.execute("update group_orders set order_id = %s where id = %s", (order_id, cart.group_id))
         order = await fetch_order(conn, user, order_id)
     return Placed(status="placed", message=f"Order {order_id} is placed", order=order)
 
 
 ORDERS = """
-    select o.*, o.id as order_id, r.name as restaurant, r.cuisine, extract(epoch from now() - o.placed_at)::float as age
-    from orders o join restaurants r on r.id = o.restaurant_id where o.user_id = %s
+    select o.*, o.id as order_id, g.id as group_id, r.name as restaurant, r.cuisine, extract(epoch from now() - o.placed_at)::float as age
+    from orders o join restaurants r on r.id = o.restaurant_id left join group_orders g on g.order_id = o.id
+    where o.user_id = %s
 """
 
 

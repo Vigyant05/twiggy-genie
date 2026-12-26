@@ -1,10 +1,12 @@
-"""One cart per user, from one restaurant. Every dish is checked when added and again before ordering."""
+"""One cart per user, from one restaurant. Every dish is checked when added and again before ordering.
+
+Friends in a group order add to it through app/group.py."""
 
 from pydantic import BaseModel, Field
 
 from app.catalog import DISHES, travel
 from app.db import pool
-from app.safety import Allergens, Diet, Refusal, check_dish
+from app.safety import Allergens, Diet, Refusal, check_dish, unverifiable
 
 MAX_QUANTITY = 50
 
@@ -19,6 +21,7 @@ class CartItem(BaseModel):
     spice_level: int
     allergens: list[str]
     blocked_reason: str | None = Field(None, description="Why this can no longer be ordered")
+    friend: int | None = Field(None, description="In a group order, the number of the friend who added this. Only they can change it")
 
 
 class Cart(BaseModel):
@@ -29,6 +32,8 @@ class Cart(BaseModel):
     delivery_minutes: int | None = Field(None, description="Slowest dish plus travel")
     diets: list[str] = Field(description="Every one of these is enforced")
     allergens: list[str] = Field(description="Dishes with these are refused")
+    group_id: str | None = Field(None, description="Set during a group order. Friends add dishes at /group/<group_id>")
+    unsure_friends: list[int] = Field([], description="Friends with an allergy that the menu does not record")
 
 
 async def lock_cart(conn, user: dict) -> None:
@@ -40,8 +45,15 @@ async def lock_cart(conn, user: dict) -> None:
 
 
 async def read_cart(conn, user: dict) -> Cart:
-    cart = await (await conn.execute("select allergens, diet from carts where user_id = %s", (user["id"],))).fetchone()
-    cart = cart or {"allergens": [], "diet": None}
+    cart = await (
+        await conn.execute(
+            "select c.allergens, c.diet, g.id as group_id, g.restaurant_id, r.name as restaurant from carts c "
+            "left join group_orders g on g.host_id = c.user_id and g.order_id is null "
+            "left join restaurants r on r.id = g.restaurant_id where c.user_id = %s",
+            (user["id"],),
+        )
+    ).fetchone()
+    cart = cart or {"allergens": [], "diet": None, "group_id": None, "restaurant_id": None, "restaurant": None}
     diets = sorted({user["diet"], cart["diet"] or user["diet"]})
     allergens = sorted({*user["allergens"], *cart["allergens"]})
     rows = await (
@@ -50,11 +62,34 @@ async def read_cart(conn, user: dict) -> Cart:
             (user["id"],),
         )
     ).fetchall()
+    if cart["group_id"]:
+        rows += await (
+            await conn.execute(
+                "select i.quantity, m.number as friend, u.diet as friend_diet, u.allergens as friend_allergens, x.* "
+                "from group_items i join group_members m using (group_id, user_id) join users u on u.id = i.user_id "
+                f"join ({DISHES}) x using (dish_id) where group_id = %s order by m.number, x.name",
+                (cart["group_id"],),
+            )
+        ).fetchall()
+    where = {k: cart[k] for k in ("group_id", "restaurant_id", "restaurant")}
     if not rows:
-        return Cart(diets=diets, allergens=allergens)
-    items = []
+        return Cart(diets=diets, allergens=allergens, **where)
+    items, unsure = [], set()
     for row in rows:
-        refusal = check_dish(row, user["city"], diets, allergens)
+        if friend := row.get("friend"):
+            # Their own diet and allergies, plus anything the host asked for while ordering. Not the host's profile.
+            refusal = check_dish(
+                row,
+                user["city"],
+                sorted({row["friend_diet"], cart["diet"] or row["friend_diet"]}),
+                [*row["friend_allergens"], *cart["allergens"]],
+            )
+            if refusal and refusal.code in ("ALLERGEN", "DIET"):
+                refusal = Refusal(refusal.code, f"Friend {friend} can no longer have {row['name']}")  # not why
+            if unverifiable(row["friend_allergens"]):
+                unsure.add(friend)
+        else:
+            refusal = check_dish(row, user["city"], diets, allergens)
         items.append(
             CartItem(
                 **{k: row[k] for k in CartItem.model_fields if k in row},
@@ -65,6 +100,8 @@ async def read_cart(conn, user: dict) -> Cart:
     return Cart(
         restaurant_id=rows[0]["restaurant_id"],
         restaurant=rows[0]["restaurant_name"],
+        group_id=cart["group_id"],
+        unsure_friends=sorted(unsure),
         items=items,
         total=sum(i.line_total for i in items),
         delivery_minutes=max(r["prep_minutes"] for r in rows) + travel(user, rows[0])[1],
@@ -98,6 +135,11 @@ async def add(
             raise Refusal("NOT_FOUND", f"There is no dish with id {dish_id}", 404)
         if refusal := check_dish(dish, user["city"], cart.diets, cart.allergens):
             raise refusal
+        if cart.group_id and cart.restaurant_id != dish["restaurant_id"]:
+            raise Refusal(
+                "GROUP_ORDER",
+                f"Friends are adding dishes from {cart.restaurant} to this order. The user can end the group order on its page",
+            )
         if cart.items and cart.restaurant_id != dish["restaurant_id"]:
             if not replace_cart:
                 raise Refusal(
@@ -106,7 +148,7 @@ async def add(
                     f"Ask the user before replacing it with {dish['restaurant_name']}, then send replace_cart",
                 )
             await conn.execute("delete from cart_items where user_id = %s", (user["id"],))
-        already = next((i.quantity for i in cart.items if i.dish_id == dish_id), 0)
+        already = next((i.quantity for i in cart.items if i.dish_id == dish_id and not i.friend), 0)
         if already + quantity > MAX_QUANTITY:
             raise Refusal("BAD_QUANTITY", f"The cart already has {already}. The limit is {MAX_QUANTITY} of one dish", 422)
         await conn.execute(

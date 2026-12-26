@@ -184,7 +184,10 @@ def brief(data: dict) -> str:
 
 
 def situation(user: dict, basket: cart.Cart, past: list[orders.Order], meal: str, suits: list[str]) -> str:
-    items = [f"{i.quantity} x {i.name} ({i.dish_id}, ₹{i.price} each, spice {i.spice_level}/5)" for i in basket.items]
+    items = [
+        f"{i.quantity} x {i.name} ({i.dish_id}, ₹{i.price} each, spice {i.spice_level}/5)" + f" for friend {i.friend}" * bool(i.friend)
+        for i in basket.items
+    ]
     lines = [
         f"The user eats: {user['diet']}. Allergies: {', '.join(basket.allergens) or 'none'}. City: {user['city']}. "
         + (f"Usual budget: ₹{user['budget']} an order." if user["budget"] else "No set budget."),
@@ -192,12 +195,19 @@ def situation(user: dict, basket: cart.Cart, past: list[orders.Order], meal: str
         if items
         else "The cart is empty.",
     ]
+    if basket.group_id:
+        lines.append(
+            f"This is a group order from {basket.restaurant}. Friends add their own dishes from the link on the group page, "
+            "and only they can change them. The user can only add dishes from this restaurant, and orders for everyone."
+        )
     if suits:
         lines.append(f"It is {meal} time in India. Good for them now: {', '.join(suits)}. Search for a dish to get its id.")
     counts: dict[str, int] = {}
     for order in past:
         if order.status != "CANCELLED":
-            dishes = ", ".join(f"{i.quantity} x {i.name} ({i.dish_id})" for i in sorted(order.items, key=lambda i: i.dish_id))
+            dishes = ", ".join(f"{i.quantity} x {i.name} ({i.dish_id})" for i in sorted(order.items, key=lambda i: i.dish_id) if not i.friend)
+            if not dishes:
+                continue  # a group order where only the friends ate
             key = f"{dishes} from {order.restaurant}"
             counts[key] = counts.get(key, 0) + 1
     if counts:

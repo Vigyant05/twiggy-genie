@@ -124,3 +124,32 @@ create table if not exists voice_usage (
     message_id bigint unique, -- the reply that was read out. Once each
     created_at timestamptz not null default now()
 );
+
+create table if not exists group_orders (
+    id            text primary key, -- the secret part of the link that friends open
+    host_id       bigint not null references users on delete cascade,
+    host_name     text not null,
+    restaurant_id text not null references restaurants,
+    closed        boolean not null default false, -- the host can open it again
+    expires_at    timestamptz not null, -- after this the link adds nothing more
+    order_id      text unique references orders on delete cascade -- set once it is placed
+);
+create unique index if not exists group_orders_host on group_orders (host_id) where order_id is null; -- one at a time
+
+create table if not exists group_members (
+    group_id text not null references group_orders on delete cascade,
+    user_id  bigint not null references users on delete cascade, -- their diet and allergens are read from here
+    number   int not null, -- what assistants call them, because a name is text from a stranger
+    name     text not null,
+    removed  boolean not null default false,
+    primary key (group_id, user_id)
+);
+
+create table if not exists group_items (
+    group_id text not null,
+    user_id  bigint not null,
+    dish_id  text not null references dishes,
+    quantity int not null check (quantity between 1 and 10),
+    primary key (group_id, user_id, dish_id),
+    foreign key (group_id, user_id) references group_members on delete cascade
+);

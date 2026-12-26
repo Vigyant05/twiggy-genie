@@ -16,12 +16,13 @@ from tests.helpers import at_once, call, eval_user, find_dish, orders, place_las
 FRONTEND = Path(__file__).parent.parent / "frontend"
 SAFE = dict(veg_type="veg", price=lambda p: p < 400, allergens=lambda a: "peanut" not in a)
 OPEN_TO_ALL = {"/api/signup", "/api/login", "/api/guest", "/api/logout", "/api/eval/token", "/api/health"}
+GROUP_LINK = ("/api/groups/{group_id}", "get")  # tells a friend whose link it is. test_group.py checks it shows no more
 
 # ---- The web app
 
 
 def test_every_other_route_needs_a_token(client):
-    routes = [(p, m) for p, methods in app.openapi()["paths"].items() for m in methods if p not in OPEN_TO_ALL]
+    routes = [(p, m) for p, methods in app.openapi()["paths"].items() for m in methods if p not in OPEN_TO_ALL and (p, m) != GROUP_LINK]
     assert len(routes) >= 12
     for path, method in routes:
         path = re.sub(r"\{\w+\}", "x", path)

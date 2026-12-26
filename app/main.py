@@ -6,7 +6,7 @@ from fastapi import FastAPI
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from app import agent, api, auth, mcp_server, voice
+from app import agent, api, auth, group, mcp_server, voice
 from app.db import pool
 from app.safety import Refusal
 from app.security import Shield
@@ -26,6 +26,7 @@ app.include_router(auth.router)
 app.include_router(api.router)
 app.include_router(agent.router)
 app.include_router(voice.router)
+app.include_router(group.router)
 
 
 @app.exception_handler(Refusal)
@@ -52,6 +53,7 @@ async def health():
 @app.api_route("/profile", methods=["GET", "HEAD"], include_in_schema=False)
 @app.api_route("/orders", methods=["GET", "HEAD"], include_in_schema=False)
 @app.api_route("/orders/{order_id}", methods=["GET", "HEAD"], include_in_schema=False)
+@app.api_route("/group/{group_id}", methods=["GET", "HEAD"], include_in_schema=False)
 @app.api_route("/restaurant/{restaurant_id}", methods=["GET", "HEAD"], include_in_schema=False)
 async def page():
     return FileResponse(FRONTEND / "index.html", headers={"Cache-Control": "no-cache"})
