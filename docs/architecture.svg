@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1290" width="1600" height="1290">
+  <title>Twiggy Genie architecture</title>
+  <style>
+    @import url("https://fonts.googleapis.com/css2?family=Anek+Latin:wdth,wght@75..100,400..700&amp;display=block");
+    text { font-family: "Anek Latin", system-ui, sans-serif; fill: #35153a; font-size: 23px; }
+    .h { font-size: 30px; font-weight: 700; }
+    .s { fill: #73546f; }
+    .f { fill: #a3245a; font-size: 21px; font-weight: 550; }
+    .w, .w .h { fill: #ffffff; }
+    .card { fill: #ffffff; stroke: #e3b3c4; stroke-width: 2; }
+    .out { fill: #edf6e6; stroke: #a9cd95; stroke-width: 2; }
+    .line { fill: none; stroke: #c92464; stroke-width: 3.5; marker-end: url(#tip); }
+    .grey { stroke: #7f9f6e; stroke-dasharray: 9 8; marker-end: url(#tipgrey); }
+  </style>
+  <defs>
+    <marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#c92464"/></marker>
+    <marker id="tipgrey" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 0 10 5 0 10z" fill="#7f9f6e"/></marker>
+  </defs>
+  <rect width="1600" height="1290" fill="#fffbfc"/>
+
+  <!-- Who calls it -->
+  <g transform="translate(75 40)"><rect class="card" width="320" height="136" rx="22"/>
+    <text class="h" x="24" y="48">Web app</text><text class="s" x="24" y="83">Find food, cart, orders</text><text class="s" x="24" y="112">Session cookie</text></g>
+  <g transform="translate(455 40)"><rect class="card" width="320" height="136" rx="22"/>
+    <text class="h" x="24" y="48">AI assistants</text><text class="s" x="24" y="83">Claude, Cursor, Inspector</text><text class="s" x="24" y="112">Bearer token</text></g>
+  <g transform="translate(835 40)"><rect class="card" width="320" height="136" rx="22"/>
+    <text class="h" x="24" y="48">Genie chat page</text><text class="s" x="24" y="83">Streamed reply, live cart</text><text class="s" x="24" y="112">Session cookie</text></g>
+  <g transform="translate(1270 40)"><rect class="out" width="290" height="136" rx="22"/>
+    <text class="h" x="24" y="48">GitHub</text><text class="s" x="24" y="83">Tests on every push</text><text class="s" x="24" y="112">Main goes live</text></g>
+
+  <!-- The app -->
+  <rect x="40" y="246" width="1150" height="742" rx="34" fill="#fff0f4" stroke="#efcad6" stroke-width="2"/>
+  <g transform="translate(75 282)"><rect width="1080" height="70" rx="20" fill="#35153a"/>
+    <text class="w" x="28" y="44"><tspan class="h">Shield</tspan><tspan dx="18">checks every request: rate and size limits, strict headers, other sites refused</tspan></text></g>
+
+  <g transform="translate(75 422)"><rect class="card" width="320" height="200" rx="22"/>
+    <text class="h" x="24" y="48">REST API</text><text class="f" x="24" y="78">/api</text>
+    <text class="s" x="24" y="116">Sign-up, profile, search,</text><text class="s" x="24" y="145">cart and orders</text><text class="s" x="24" y="174">Live order status (SSE)</text></g>
+  <g transform="translate(455 422)"><rect class="card" width="320" height="200" rx="22"/>
+    <text class="h" x="24" y="48">MCP server</text><text class="f" x="24" y="78">/mcp, Streamable HTTP</text>
+    <text class="s" x="24" y="116">9 tools with typed input</text><text class="s" x="24" y="145">and output</text><text class="s" x="24" y="174">Works as the token’s user</text></g>
+  <g transform="translate(835 422)"><rect class="card" width="320" height="200" rx="22"/>
+    <text class="h" x="24" y="48">Genie agent</text><text class="f" x="24" y="78">/api/chat</text>
+    <text class="s" x="24" y="116">Runs the model’s tool calls</text><text class="s" x="24" y="145">Turn gate: orders only on</text><text class="s" x="24" y="174">the user’s own yes</text></g>
+
+  <!-- Shared rules -->
+  <g transform="translate(75 694)"><rect width="1080" height="222" rx="24" fill="#ffe1ea" stroke="#eab2c5" stroke-width="2"/>
+    <text x="28" y="48"><tspan class="h">One set of rules</tspan><tspan class="s" dx="16">REST and MCP call the same functions, so neither can skip a check</tspan></text>
+    <g transform="translate(28 76)"><rect class="card" width="238" height="120" rx="18"/><text class="h" x="20" y="44">Search</text><text class="s" x="20" y="76">Filters, menus,</text><text class="s" x="20" y="103">delivery time</text></g>
+    <g transform="translate(290 76)"><rect class="card" width="238" height="120" rx="18"/><text class="h" x="20" y="44">Cart</text><text class="s" x="20" y="76">One restaurant,</text><text class="s" x="20" y="103">totals, limits</text></g>
+    <g transform="translate(552 76)"><rect class="card" width="238" height="120" rx="18"/><text class="h" x="20" y="44">Orders</text><text class="s" x="20" y="76">Preview, confirm,</text><text class="s" x="20" y="103">track, cancel</text></g>
+    <g class="w" transform="translate(814 76)"><rect width="238" height="120" rx="18" fill="#c92464"/><text class="h" x="20" y="44">Safety</text><text class="w" x="20" y="76">Allergens, diet,</text><text class="w" x="20" y="103">closed, wrong city</text></g>
+  </g>
+  <text x="75" y="960" font-weight="600">One FastAPI app, hosted on Vercel in Singapore</text>
+
+  <!-- Models -->
+  <g transform="translate(1270 342)"><rect class="out" width="290" height="360" rx="24"/>
+    <text class="h" x="24" y="48">Free AI models</text><text class="s" x="24" y="80">Tried in this order</text>
+    <g font-weight="600">
+      <text x="24" y="130">1</text><text x="24" y="172">2</text><text x="24" y="214">3</text><text x="24" y="256">4</text>
+      <text x="52" y="130">Gemini 3.5 Flash-Lite</text><text x="52" y="172">Gemini 3.1 Flash-Lite</text><text x="52" y="214">Groq gpt-oss-120b</text><text x="52" y="256">Groq gpt-oss-20b</text></g>
+    <text class="s" x="24" y="306">If one is busy or down,</text><text class="s" x="24" y="335">the next takes over</text></g>
+
+  <!-- Database -->
+  <g transform="translate(40 1062)"><rect class="out" width="1520" height="188" rx="28"/>
+    <text x="35" y="52"><tspan class="h">Postgres on Neon</tspan><tspan class="s" dx="16">Singapore, plain SQL, every user query filtered by the signed-in user</tspan></text>
+    <g transform="translate(35 78)"><rect class="card" style="stroke:#c5dcb6" width="344" height="84" rx="16"/><text x="20" y="36" font-weight="650">The dataset</text><text class="s" x="20" y="65">restaurants, dishes</text></g>
+    <g transform="translate(404 78)"><rect class="card" style="stroke:#c5dcb6" width="344" height="84" rx="16"/><text x="20" y="36" font-weight="650">People</text><text class="s" x="20" y="65">users, tokens, rate_limits</text></g>
+    <g transform="translate(773 78)"><rect class="card" style="stroke:#c5dcb6" width="344" height="84" rx="16"/><text x="20" y="36" font-weight="650">Ordering</text><text class="s" x="20" y="65">carts, confirmations, orders</text></g>
+    <g transform="translate(1142 78)"><rect class="card" style="stroke:#c5dcb6" width="344" height="84" rx="16"/><text x="20" y="36" font-weight="650">Genie</text><text class="s" x="20" y="65">messages, llm_usage</text></g>
+  </g>
+
+  <!-- Arrows -->
+  <path class="line" d="M235 178V278"/><path class="line" d="M615 178V278"/><path class="line" d="M995 178V278"/>
+  <path class="line" d="M235 354V418"/><path class="line" d="M615 354V418"/><path class="line" d="M995 354V418"/>
+  <path class="line" d="M833 522H779"/>
+  <path class="line" d="M1157 522H1266"/>
+  <path class="line" d="M235 624V690"/><path class="line" d="M615 624V690"/>
+  <path class="line" d="M615 918V1058"/>
+  <path class="line grey" d="M1268 108H1174V242"/>
+  <text class="f" x="1158" y="662" text-anchor="end">Genie uses the same tools as any assistant</text>
+</svg>

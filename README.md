@@ -4,6 +4,8 @@ Live at https://twiggy-genie-lac-alpha.vercel.app. Choose "Ask Genie" to order b
 
 Order food from any MCP-capable assistant, or from Twiggy's own chat. One FastAPI app holds the commerce API, the MCP server and the Genie web agent.
 
+How it is built, with diagrams: [ARCHITECTURE.md](ARCHITECTURE.md).
+
 ## Run it locally
 
 You need [uv](https://docs.astral.sh/uv/) and a Postgres database. We use [Neon](https://neon.com), with one branch for the app and one called `test`.
