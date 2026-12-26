@@ -31,6 +31,7 @@ class AddItem(BaseModel):
     exclude_allergens: Allergens = []
     diet: Diet | None = None
     replace_cart: bool = False
+    for_other: bool = Field(False, description="The user cannot eat this and wants it for someone else")
 
 
 class Quantity(BaseModel):
@@ -49,7 +50,7 @@ async def add_to_cart(body: AddItem, user: CurrentUser) -> cart.Cart:
 
 @router.put("/cart/items/{dish_id}")
 async def update_cart_item(dish_id: str, body: Quantity, user: CurrentUser) -> cart.Cart:
-    return await cart.set_quantity(user, dish_id, body.quantity)
+    return await cart.set_quantity(user, dish_id, body.quantity, by_hand=True)
 
 
 class PreviewOrder(BaseModel):

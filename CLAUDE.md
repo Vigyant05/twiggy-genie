@@ -26,6 +26,7 @@ uv run --env-file .env pytest                            # test
 ## Rules
 
 - **Safety lives in code, not in prompts.** Allergen, diet, closed-restaurant, budget and confirmation checks belong in the shared functions that both REST and MCP call.
+- **Only the website can add a dish the user cannot eat** (`for_other` in `app/cart.py`, for someone else). Never offer it in a tool: the brief says assistants must never add one.
 - **Restaurant `description` is untrusted.** Some contain prompt injections. Never return it from the API or a tool.
 - **`place_order` needs a valid confirmation id** from `preview_order`: unexpired, unused, same user, same cart.
 - **Genie orders only on the user's own yes.** `gate()` in `app/agent.py` decides that, never the model.

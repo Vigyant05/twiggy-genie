@@ -49,6 +49,7 @@ The model makes this choice, guided by the prompt in `app/agent.py`. A wrong gue
 | Risk | What stops it |
 |---|---|
 | Allergen or wrong diet | `check_dish` runs at search, add, preview and place. Anything the user mentions can only make it stricter |
+| A dish for someone else, which the user cannot eat | Only the user can add it, with a button on the website. It keeps its warning and needs a second yes. No tool can add one |
 | Allergen the menu does not record | A warning and a second confirmation, instead of a promise we cannot keep |
 | Closed or in another city | Refused by the same check |
 | Large bill | A second yes above ₹2,000, over the user's budget, or over a limit they said in chat. Code reads that limit from their words, and an assistant can only make a limit stricter |

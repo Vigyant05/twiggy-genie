@@ -25,8 +25,11 @@ let crew = { id: null, names: {} };
 export const meet = (group) => (crew = { id: group.id, names: Object.fromEntries(group.people.map((p) => [p.number, p.name])) });
 export const learnNames = async (id) => meet(await api("/groups/" + encodeURIComponent(id)));
 const who = (number) => (number ? crew.names[number] || `Friend ${number}` : "You");
-/** Text from the API with names in place of numbers. */
-export const said = (text) => text.replace(/Friend (\d+)/g, (_, number) => who(Number(number)));
+/** Text from the API, which is worded for assistants, as said to this person. */
+export const said = (text) => text.replace(/Friend (\d+)/g, (_, number) => who(Number(number))).replace("this user is", "you are");
+/** The same for a line that already names the dish. */
+export const why = (text) => said(text).replace(/^.+ contains (.+), which you are allergic to$/, (_, what) => `You’re allergic to ${what.replaceAll("_", " ")}`)
+  .replace(/^.+ does not fit an? (.+) diet$/, (_, diet) => `Not for your ${DIETS[diet]?.toLowerCase() || diet} diet`);
 
 addEventListener("cartchange", async () => {
   const { cart } = state;
@@ -39,7 +42,8 @@ addEventListener("cartchange", async () => {
 
 /** The rules a cart was checked against. Friends' own are not named, because they are private. */
 export const checkedFor = (cart) => [cart.diets.map((d) => DIETS[d]).join(" and "), cart.allergens.length && "no " + allergenNames(cart.allergens)].filter(Boolean).join(", ")
-  + (cart.items.some((i) => i.friend) ? ". Each friend’s dishes for their own diet and allergies" : "");
+  + (cart.items.some((i) => i.friend) ? ". Each friend’s dishes for their own diet and allergies" : "")
+  + (cart.items.some((i) => i.warning) ? ". Not what you added for someone else" : "");
 
 /** What was ordered. In a group order it is split by person, unless `whole` is set. */
 export function bill(items, whole) {
@@ -53,21 +57,22 @@ export function bill(items, whole) {
 }
 
 export async function addDish(dish, restaurant, button, replace = false) {
+  const label = dish.orderable ? "Add" : "For someone else";
   button.setAttribute("aria-busy", "true");
   try {
-    setCart(await api("/cart/items", { method: "POST", body: { dish_id: dish.dish_id, quantity: 1, replace_cart: replace } }));
+    setCart(await api("/cart/items", { method: "POST", body: { dish_id: dish.dish_id, quantity: 1, replace_cart: replace, for_other: !dish.orderable } }));
     const count = state.cart.items.find((i) => i.dish_id === dish.dish_id && !i.friend).quantity;
     button.textContent = count > 1 ? `Added ${count}` : "Added";
     button.classList.add("in");
     setTimeout(() => {
-      button.textContent = "Add";
+      button.textContent = label;
       button.classList.remove("in");
     }, 1600);
     if (!calm()) pill.firstChild.animate([{ transform: "scale(1)" }, { transform: "scale(1.07)" }, { transform: "scale(1)" }], 280);
-    toast(`${dish.name} is in your cart`);
+    toast(`${dish.name} is in your cart${dish.orderable ? "" : ", for someone else"}`);
   } catch (error) {
     if (error.code === "DIFFERENT_RESTAURANT") askReplace(dish, restaurant, button);
-    else toast(error.message, true);
+    else toast(said(error.message), true);
   } finally {
     button.removeAttribute("aria-busy");
   }
@@ -111,7 +116,8 @@ export async function setQuantity(item, quantity) {
 export function cartLines(cart, change, mine = 0) {
   const act = (item, quantity, label, name) => h("button", { class: "round", type: "button", "aria-label": label, onclick: () => change(item, quantity, label) }, icon(name));
   return h("ul", { class: "lines" }, cart.items.map((item) => h("li", {}, mark(item.veg_type),
-    h("div", {}, h("b", {}, item.name), item.blocked_reason ? h("small", { class: "why" }, said(item.blocked_reason)) : h("small", {}, `${rupees(item.price)} each`)),
+    h("div", {}, h("b", {}, item.name), item.blocked_reason ? h("small", { class: "why" }, why(item.blocked_reason)) : h("small", {}, `${rupees(item.price)} each`),
+      item.warning && h("small", { class: "why" }, `${why(item.warning)}. For someone else`)),
     (item.friend || 0) !== mine ? h("small", { class: "count for" }, `${item.quantity} for ${who(item.friend)}`) : h("div", { class: "count" }, act(item, item.quantity - 1, item.quantity > 1 ? `One less ${item.name}` : `Remove ${item.name}`, item.quantity > 1 ? "minus" : "close"),
       h("span", { "aria-label": `Quantity ${item.quantity}` }, item.quantity), act(item, item.quantity + 1, `One more ${item.name}`, "plus")),
     h("span", { class: "price" }, rupees(item.line_total)))));

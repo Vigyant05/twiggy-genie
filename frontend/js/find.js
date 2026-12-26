@@ -1,7 +1,7 @@
 // Search, filters and restaurant pages.
 import { api, state } from "./api.js";
 import { bowl, mark, NAMES, pane } from "./art.js";
-import { addDish } from "./cart.js";
+import { addDish, why } from "./cart.js";
 import { calm, clamp, h, icon, onScroll, plural, rupees } from "./dom.js";
 import { withFriends } from "./group.js";
 import { allergenNames, DIETS } from "./profile.js";
@@ -18,15 +18,18 @@ const stars = (rating) => h("span", { class: "rating" }, icon("star"), h("span",
 
 export function dishRow(dish, restaurant, showReason = true, add = addDish) {
   const facts = SPICE[dish.spice_level] + (dish.orderable ? `, ${dish.delivery_minutes} min` : "");
-  return h("li", { class: "dish" + (dish.orderable ? "" : " no") },
+  // Not for this user, but they may be ordering for someone else. In a group order each friend picks for themselves.
+  const forOther = add === addDish && restaurant.is_open && restaurant.city === state.user?.city && ["ALLERGEN", "DIET"].includes(dish.blocked_by);
+  return h("li", { class: "dish" + (dish.orderable || forOther ? "" : " no") },
     mark(dish.veg_type),
     h("div", {}, h("b", {}, dish.name),
       h("small", {}, facts),
       h("small", {}, dish.allergens.length ? "Contains " + allergenNames(dish.allergens) : "No listed allergens"),
-      !dish.orderable && showReason && h("small", { class: "why" }, dish.blocked_reason)),
+      !dish.orderable && showReason && h("small", { class: "why" }, why(dish.blocked_reason))),
     h("span", { class: "price" }, rupees(dish.price)),
     dish.orderable
       ? h("button", { class: "add", type: "button", "aria-label": `Add ${dish.name}`, onclick: (e) => add(dish, restaurant, e.currentTarget) }, "Add")
+      : forOther ? h("button", { class: "add other", type: "button", "aria-label": `Add ${dish.name} for someone else. ${why(dish.blocked_reason)}`, onclick: (e) => add(dish, restaurant, e.currentTarget) }, "For someone else")
       : h("span", { class: "cant" }, "Can’t add"));
 }
 
@@ -127,12 +130,11 @@ export async function restaurantPage({ id, signal }) {
   document.title = `${place.name} – Twiggy`;
   const picture = bowl(place.cuisine);
   // A closed or far away restaurant blocks every dish for one reason, so say it once.
-  const reasons = new Set(place.dishes.map((d) => d.blocked_reason));
-  const shut = reasons.size === 1 && [...reasons][0];
+  const shut = place.dishes.find((d) => d.blocked_by && !["ALLERGEN", "DIET"].includes(d.blocked_by))?.blocked_reason;
   const list = h("ul", { class: "menu-list" });
   const count = h("p", { class: "soft", role: "status" });
   const box = h("input", { type: "search", "aria-label": "Search this menu", placeholder: "Search this menu", oninput: draw });
-  const safe = h("input", { type: "checkbox", checked: !shut, onchange: draw });
+  const safe = h("input", { type: "checkbox", onchange: draw });
 
   function draw() {
     const text = box.value.trim().toLowerCase();
@@ -150,6 +152,6 @@ export async function restaurantPage({ id, signal }) {
       h("h1", {}, place.name),
       h("p", { class: "facts" }, stars(place.rating), h("span", {}, place.cuisine), h("span", {}, `${place.distance_km.toFixed(1)} km away`), h("span", {}, "₹".repeat(place.price_band)), h("span", {}, `Open ${place.open_hours}`)),
       shut ? h("p", { class: "shut" }, `${shut}. You can look, but not order.`) : withFriends(place)), picture),
-    h("div", { class: "tools glass" }, box, !shut && h("label", { class: "chip" }, safe, "Only what I can order")),
+    h("div", { class: "tools glass" }, box, !shut && h("label", { class: "chip" }, safe, "Only what I can eat")),
     pane([], count, list));
 }

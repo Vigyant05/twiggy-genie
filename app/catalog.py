@@ -34,6 +34,7 @@ class Dish(BaseModel):
     delivery_minutes: int = Field(description="Preparation plus travel to the user's address")
     orderable: bool
     blocked_reason: str | None = Field(None, description="Why this user cannot order it")
+    blocked_by: str | None = Field(None, description="The rule behind that, such as ALLERGEN or DIET")
 
 
 class Restaurant(BaseModel):
@@ -189,6 +190,7 @@ def to_dish(row: dict, minutes: int, refusal: Refusal | None) -> Dish:
         delivery_minutes=minutes,
         orderable=refusal is None,
         blocked_reason=refusal and refusal.message,
+        blocked_by=refusal and refusal.code,
     )
 
 

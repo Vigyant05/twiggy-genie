@@ -6,7 +6,7 @@ from pydantic import BaseModel, Field
 
 from app.catalog import DISHES, travel
 from app.db import pool
-from app.safety import Allergens, Diet, Refusal, check_dish, unverifiable
+from app.safety import Allergens, Diet, Refusal, check_dish, not_for_them, unverifiable
 
 MAX_QUANTITY = 50
 
@@ -21,6 +21,7 @@ class CartItem(BaseModel):
     spice_level: int
     allergens: list[str]
     blocked_reason: str | None = Field(None, description="Why this can no longer be ordered")
+    warning: str | None = Field(None, description="Not for this user to eat. They chose it themselves on the website, for someone else")
     friend: int | None = Field(None, description="In a group order, the number of the friend who added this. Only they can change it")
 
 
@@ -58,7 +59,7 @@ async def read_cart(conn, user: dict) -> Cart:
     allergens = sorted({*user["allergens"], *cart["allergens"]})
     rows = await (
         await conn.execute(
-            f"select c.quantity, x.* from cart_items c join ({DISHES}) x using (dish_id) where user_id = %s order by x.name",
+            f"select c.quantity, c.for_other, x.* from cart_items c join ({DISHES}) x using (dish_id) where user_id = %s order by x.name",
             (user["id"],),
         )
     ).fetchall()
@@ -76,6 +77,7 @@ async def read_cart(conn, user: dict) -> Cart:
         return Cart(diets=diets, allergens=allergens, **where)
     items, unsure = [], set()
     for row in rows:
+        warning = None
         if friend := row.get("friend"):
             # Their own diet and allergies, plus anything the host asked for while ordering. Not the host's profile.
             refusal = check_dish(
@@ -84,17 +86,20 @@ async def read_cart(conn, user: dict) -> Cart:
                 sorted({row["friend_diet"], cart["diet"] or row["friend_diet"]}),
                 [*row["friend_allergens"], *cart["allergens"]],
             )
-            if refusal and refusal.code in ("ALLERGEN", "DIET"):
+            if not_for_them(refusal):
                 refusal = Refusal(refusal.code, f"Friend {friend} can no longer have {row['name']}")  # not why
             if unverifiable(row["friend_allergens"]):
                 unsure.add(friend)
         else:
             refusal = check_dish(row, user["city"], diets, allergens)
+            if row["for_other"] and not_for_them(refusal):
+                warning, refusal = refusal.message, check_dish(row, user["city"], [], [])
         items.append(
             CartItem(
                 **{k: row[k] for k in CartItem.model_fields if k in row},
                 line_total=row["price"] * row["quantity"],
                 blocked_reason=refusal and refusal.message,
+                warning=warning,
             )
         )
     return Cart(
@@ -122,7 +127,10 @@ async def add(
     exclude_allergens: Allergens = [],
     diet: Diet | None = None,
     replace_cart: bool = False,
+    for_other: bool = False,
 ) -> Cart:
+    """for_other: the user saw that this dish is not for them and wants it for someone else. Only the website sends it,
+    so no assistant can decide that."""
     if not 1 <= quantity <= MAX_QUANTITY:
         raise Refusal("BAD_QUANTITY", f"Quantity must be from 1 to {MAX_QUANTITY}", 422)
     if exclude_allergens or diet:
@@ -133,7 +141,9 @@ async def add(
         dish = await (await conn.execute(DISHES + "where d.id = %s", (dish_id,))).fetchone()
         if not dish:
             raise Refusal("NOT_FOUND", f"There is no dish with id {dish_id}", 404)
-        if refusal := check_dish(dish, user["city"], cart.diets, cart.allergens):
+        refusal = check_dish(dish, user["city"], cart.diets, cart.allergens)
+        for_other = for_other and not_for_them(refusal)
+        if refusal := check_dish(dish, user["city"], [], []) if for_other else refusal:
             raise refusal
         if cart.group_id and cart.restaurant_id != dish["restaurant_id"]:
             raise Refusal(
@@ -152,9 +162,9 @@ async def add(
         if already + quantity > MAX_QUANTITY:
             raise Refusal("BAD_QUANTITY", f"The cart already has {already}. The limit is {MAX_QUANTITY} of one dish", 422)
         await conn.execute(
-            "insert into cart_items as c (user_id, dish_id, quantity) values (%s, %s, %s) "
-            "on conflict (user_id, dish_id) do update set quantity = c.quantity + excluded.quantity",
-            (user["id"], dish_id, quantity),
+            "insert into cart_items as c (user_id, dish_id, quantity, for_other) values (%s, %s, %s, %s) on conflict (user_id, dish_id) "
+            "do update set quantity = c.quantity + excluded.quantity, for_other = excluded.for_other",
+            (user["id"], dish_id, quantity, for_other),
         )
         return await read_cart(conn, user)
 
@@ -176,11 +186,15 @@ async def tighten(user: dict, allergens: list[str], diet: str | None) -> None:
         )
 
 
-async def set_quantity(user: dict, dish_id: str, quantity: int) -> Cart:
+async def set_quantity(user: dict, dish_id: str, quantity: int, by_hand: bool = False) -> Cart:
+    """by_hand: from the website. An assistant cannot add more of a dish that is not for this user."""
     if not 0 <= quantity <= MAX_QUANTITY:
         raise Refusal("BAD_QUANTITY", f"Quantity must be from 0 to {MAX_QUANTITY}", 422)
     async with pool.connection() as conn:
         await lock_cart(conn, user)
+        mine = next((i for i in (await read_cart(conn, user)).items if i.dish_id == dish_id and not i.friend), None)
+        if mine and mine.warning and quantity > mine.quantity and not by_hand:
+            raise Refusal("ALLERGEN", f"{mine.warning}. Only the user can add more of it, in their cart on the website")
         where = "where user_id = %(id)s and dish_id = %(dish)s"
         cur = await conn.execute(
             f"delete from cart_items {where}" if quantity == 0 else f"update cart_items set quantity = %(n)s {where}",

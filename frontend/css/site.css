@@ -254,6 +254,8 @@ input::placeholder { color: var(--soft); opacity: 1; }
 .dish .add:hover { background: var(--p); color: var(--on-p); }
 .dish .add.in { background: var(--leaf); color: var(--on-leaf); box-shadow: none; }
 .dish .add[aria-busy="true"] { opacity: 0.6; pointer-events: none; }
+.dish .add.other { font-size: 0.95rem; line-height: 1.15; font-weight: 600; width: 6.6rem; padding: 0.3rem 0.6rem; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--control); }
+.dish .add.other.in { color: var(--on-leaf); box-shadow: none; }
 .dish .cant { min-width: 5.2rem; text-align: center; color: var(--soft); }
 .dish.no b, .dish.no .price { color: var(--soft); text-decoration: line-through; text-decoration-color: var(--p); }
 .dish.no > .vegmark { opacity: 0.5; }

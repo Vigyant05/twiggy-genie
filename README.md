@@ -93,6 +93,12 @@ Sarvam runs on ₹100 of free credit, so every call is limited before it is paid
 
 Twiggy does not keep the sound. `tests/test_voice.py` tries to get past each of these limits.
 
+## Ordering for someone else
+
+A dish the user is allergic to, or that does not fit their diet, is refused by the API, by every MCP tool and by Genie. People also order for others, so on a restaurant's page such a dish says "You're allergic to dairy" and has a button, "For someone else". The cart keeps the warning beside that dish, the preview repeats it, and placing the order needs a second yes.
+
+Only the person can choose this, by hand on the website. No MCP tool has a way to, so an assistant cannot be talked into it, and it cannot add more of such a dish either. `tests/test_for_other.py` covers this.
+
 ## Group orders
 
 Open a restaurant, choose "Order with friends" and share the link. Each friend gives a first name, and their diet and allergies if they are new here, then adds their own dishes. The host sees the list fill up, closes it and places one order, with the bill split by person.

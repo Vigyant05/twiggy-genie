@@ -121,8 +121,9 @@ async def show(conn, row: dict, host: dict, user: dict | None) -> Group:
     else:
         items = (await read_cart(conn, host)).items
         for item in items:
-            if (item.friend or 0) != group.me and item.blocked_reason:
-                item.blocked_reason = "Can no longer be ordered"  # the reason would tell others about an allergy
+            if (item.friend or 0) != group.me:  # the reason would tell others about an allergy
+                item.warning = None
+                item.blocked_reason = item.blocked_reason and "Can no longer be ordered"
     there = [(0, row["host_name"]), *((m["number"], m["name"]) for m in everyone if not m["removed"])]
     for number, name in there:
         theirs = [i for i in items if (i.friend or 0) == number]

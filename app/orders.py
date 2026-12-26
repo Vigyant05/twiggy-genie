@@ -64,6 +64,7 @@ def warnings_for(user: dict, cart: Cart, max_total: int | None) -> list[str]:
         found.append(f"The total of ₹{cart.total} is over the limit of ₹{limit}")
     if unknown := unverifiable(cart.allergens):
         found.append(f"The menu does not say which dishes contain {', '.join(unknown)}, so this may not be safe")
+    found += [f"{i.warning}. It was added for someone else" for i in cart.items if i.warning]
     for friend in cart.unsure_friends:
         found.append(f"Friend {friend} has an allergy that the menu does not record, so their food may not be safe")
     return found

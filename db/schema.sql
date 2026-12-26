@@ -69,6 +69,7 @@ create table if not exists cart_items (
     quantity int not null check (quantity between 1 and 50),
     primary key (user_id, dish_id)
 );
+alter table cart_items add column if not exists for_other boolean not null default false; -- the user cannot eat it, and chose it by hand for someone else
 
 create table if not exists confirmations (
     id         text primary key,

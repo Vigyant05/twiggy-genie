@@ -96,6 +96,11 @@ def check_dish(dish: dict, city: str, diets: list[str], allergens: list[str]) ->
     return None
 
 
+def not_for_them(refusal: Refusal | None) -> bool:
+    """Whether the dish could be ordered, only not for this user to eat."""
+    return refusal is not None and refusal.code in ("ALLERGEN", "DIET")
+
+
 def unverifiable(allergens: list[str]) -> list[str]:
     """Allergens the dataset says nothing about, so no dish can be promised free of them."""
     return [a for a in allergens if a not in KNOWN_ALLERGENS and a != "fish"]
