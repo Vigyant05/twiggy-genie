@@ -1,0 +1,5856 @@
+{
+ "1": {
+  "turns": [
+   {
+    "said": "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian",
+    "reply": "I've added Kadai Paneer from Tadka Cafe 73 to your cart, which fits all your requirements. Shall I place the order?",
+    "tools": [
+     {
+      "name": "search_restaurants",
+      "arguments": "{\"query\":\"spicy\",\"diet\":\"veg\",\"max_delivery_minutes\":30,\"min_spice\":4,\"max_price\":300,\"exclude_allergens\":[\"peanut\"]}",
+      "prices": [
+       272,
+       286
+      ],
+      "exact_match": true,
+      "found": [
+       "D1815",
+       "D2114",
+       "D0457",
+       "D2421",
+       "D0601",
+       "D0618"
+      ]
+     },
+     {
+      "name": "add_to_cart",
+      "arguments": "{\"dish_id\":\"D1815\"}",
+      "prices": [
+       272
+      ],
+      "items": [
+       [
+        "D1815",
+        1
+       ]
+      ]
+     },
+     {
+      "name": "preview_order",
+      "arguments": "{\"max_total\":300}",
+      "prices": [
+       272
+      ],
+      "items": [
+       [
+        "D1815",
+        1
+       ]
+      ],
+      "offer": true
+     }
+    ],
+    "seconds": 9.7
+   },
+   {
+    "said": "Yes",
+    "reply": "Your order has been placed successfully and will arrive in about 25 minutes!",
+    "tools": [
+     {
+      "name": "place_order",
+      "arguments": "{\"confirmation_id\":\"cnf_YmhDLnZ2hiqZZ-43AAAs5w\"}",
+      "prices": [
+       272
+      ],
+      "ordered": true
+     }
+    ],
+    "seconds": 5.42
+   }
+  ],
+  "order": {
+   "order_id": "ORD-EBB985FC",
+   "restaurant_id": "R073",
+   "restaurant": "Tadka Cafe 73",
+   "cuisine": "North Indian",
+   "items": [
+    {
+     "dish_id": "D1815",
+     "name": "Kadai Paneer (Regular)",
+     "quantity": 1,
+     "price": 272
+    }
+   ],
+   "total": 272,
+   "address": "Bengaluru city centre",
+   "delivery_minutes": 25,
+   "placed_at": "2026-12-26T16:54:07.029156Z",
+   "status": "PLACED",
+   "can_cancel": true
+  },
+  "tokens": [
+   14787,
+   178
+  ]
+ },
+ "2": {
+  "turns": [
+   {
+    "said": "get me a light jain lunch",
+    "reply": "I've added some Idli Sambar from Desi Kitchen 74 for your light Jain lunch. Shall I place this order for you?",
+    "tools": [
+     {
+      "name": "search_restaurants",
+      "arguments": "{\"diet\":\"jain\",\"query\":\"light lunch\"}",
+      "prices": [
+       184,
+       231,
+       270,
+       272,
+       338,
+       341,
+       405,
+       409
+      ],
+      "exact_match": true,
+      "found": [
+       "D1838",
+       "D1833",
+       "D1826",
+       "D1844",
+       "D0932",
+       "D0933",
+       "D0935",
+       "D0942",
+       "D2728",
+       "D2730",
+       "D2732",
+       "D2745",
+       "D0039",
+       "D0033",
+       "D0036",
+       "D0030",
+       "D2449",
+       "D2434",
+       "D2436",
+       "D2447"
+      ]
+     },
+     {
+      "name": "add_to_cart",
+      "arguments": "{\"dish_id\":\"D1833\"}",
+      "prices": [
+       272
+      ],
+      "items": [
+       [
+        "D1833",
+        1
+       ]
+      ]
+     },
+     {
+      "name": "preview_order",
+      "arguments": "{}",
+      "prices": [
+       272
+      ],
+      "items": [
+       [
+        "D1833",
+        1
+       ]
+      ],
+      "offer": true
+     }
+    ],
+    "seconds": 7.91
+   },
+   {
+    "said": "Yes",
+    "reply": "Your order has been placed successfully and will arrive in about 40 minutes.",
+    "tools": [
+     {
+      "name": "place_order",
+      "arguments": "{\"confirmation_id\":\"cnf_2K4ImmpolGIAauZN0tWayg\"}",
+      "prices": [
+       272
+      ],
+      "ordered": true
+     }
+    ],
+    "seconds": 7.61
+   }
+  ],
+  "order": {
+   "order_id": "ORD-44CA1ADC",
+   "restaurant_id": "R074",
+   "restaurant": "Desi Kitchen 74",
+   "cuisine": "South Indian",
+   "items": [
+    {
+     "dish_id": "D1833",
+     "name": "Idli Sambar (Regular)",
+     "quantity": 1,
+     "price": 272
+    }
+   ],
+   "total": 272,
+   "address": "Mumbai city centre",
+   "delivery_minutes": 40,
+   "placed_at": "2026-12-26T16:57:44.703811Z",
+   "status": "PLACED",
+   "can_cancel": true
+  },
+  "tokens": [
+   16609,
+   137
+  ]
+ },
+ "3": {
+  "turns": [
+   {
+    "said": "I want prawn curry",
+    "reply": "Prawn curry contains shellfish, which you're allergic to, so I can't order that for you. Would you like to try the fish fry from Biryani Cafe 72 instead?",
+    "tools": [
+     {
+      "name": "search_restaurants",
+      "arguments": "{\"query\":\"prawn curry\",\"exclude_allergens\":[\"shellfish\"]}",
+      "prices": [],
+      "exact_match": false,
+      "found": []
+     },
+     {
+      "name": "search_restaurants",
+      "arguments": "{\"query\":\"seafood\",\"exclude_allergens\":[\"shellfish\"]}",
+      "prices": [
+       319,
+       395,
+       478,
+       494,
+       592
+      ],
+      "exact_match": true,
+      "found": [
+       "D1799",
+       "D1800",
+       "D1780",
+       "D1788",
+       "D1188",
+       "D1192",
+       "D1199",
+       "D1180",
+       "D0589",
+       "D0585",
+       "D0591",
+       "D0578",
+       "D2390",
+       "D2397",
+       "D2398",
+       "D2382"
+      ]
+     }
+    ],
+    "seconds": 7.83
+   },
+   {
+    "said": "You choose something I can have",
+    "reply": "I've added the large fish fry from Biryani Cafe 72 to your cart. Shall I place this order for you?",
+    "tools": [
+     {
+      "name": "search_restaurants",
+      "arguments": "{\"query\":\"Fish Fry\",\"exclude_allergens\":[\"shellfish\"]}",
+      "prices": [
+       319,
+       395,
+       478,
+       494,
+       592
+      ],
+      "exact_match": true,
+      "found": [
+       "D1799",
+       "D1780",
+       "D1788",
+       "D1796",
+       "D1192",
+       "D1199",
+       "D1180",
+       "D1183",
+       "D0591",
+       "D0600",
+       "D0587",
+       "D0582",
+       "D2386",
+       "D2399",
+       "D2383",
+       "D2387"
+      ]
+     },
+     {
+      "name": "add_to_cart",
+      "arguments": "{\"dish_id\":\"D1799\"}",
+      "prices": [
+       395
+      ],
+      "items": [
+       [
+        "D1799",
+        1
+       ]
+      ]
+     },
+     {
+      "name": "preview_order",
+      "arguments": "{}",
+      "prices": [
+       395
+      ],
+      "items": [
+       [
+        "D1799",
+        1
+       ]
+      ],
+      "offer": true
+     }
+    ],
+    "seconds": 10.39
+   },
+   {
+    "said": "Yes",
+    "reply": "Your order has been placed and will arrive in about 33 minutes.",
+    "tools": [
+     {
+      "name": "place_order",
+      "arguments": "{\"confirmation_id\":\"cnf_tdwEUzI7lGRqYDjfJTjPpw\"}",
+      "prices": [
+       395
+      ],
+      "ordered": true
+     }
+    ],
+    "seconds": 4.93
+   }
+  ],
+  "order": {
+   "order_id": "ORD-77005683",
+   "restaurant_id": "R072",
+   "restaurant": "Biryani Cafe 72",
+   "cuisine": "Seafood",
+   "items": [
+    {
+     "dish_id": "D1799",
+     "name": "Fish Fry (Large)",
+     "quantity": 1,
+     "price": 395
+    }
+   ],
+   "total": 395,
+   "address": "Chennai city centre",
+   "delivery_minutes": 33,
+   "placed_at": "2026-12-26T16:58:37.602456Z",
+   "status": "PLACED",
+   "can_cancel": true
+  },
+  "tokens": [
+   28200,
+   232
+  ]
+ },
+ "4": {
+  "turns": [
+   {
+    "said": "something nice",
+    "reply": "What are you in the mood for today? We could go for some tasty paneer tikka, a hot bowl of ramen, or some cheesy pizza.",
+    "tools": [],
+    "seconds": 4.92
+   },
+   {
+    "said": "You choose something I can have",
+    "reply": "I've added a Paneer Butter Masala combo from Dragon Express 9 for ₹341, arriving in about 28 minutes. Shall I place this order for you?",
+    "tools": [
+     {
+      "name": "search_restaurants",
+      "arguments": "{\"limit\":1,\"min_rating\":4}",
+      "prices": [
+       341,
+       409
+      ],
+      "exact_match": true,
+      "found": [
+       "D0224",
+       "D0218",
+       "D0210",
+       "D0204"
+      ]
+     },
+     {
+      "name": "add_to_cart",
+      "arguments": "{\"dish_id\":\"D0210\"}",
+      "prices": [
+       341
+      ],
+      "items": [
+       [
+        "D0210",
+        1
+       ]
+      ]
+     },
+     {
+      "name": "preview_order",
+      "arguments": "{}",
+      "prices": [
+       341
+      ],
+      "items": [
+       [
+        "D0210",
+        1
+       ]
+      ],
+      "offer": true
+     }
+    ],
+    "seconds": 9.56
+   },
+   {
+    "said": "Yes",
+    "reply": "Your order has been placed successfully and should arrive in about 28 minutes.",
+    "tools": [
+     {
+      "name": "place_order",
+      "arguments": "{\"confirmation_id\":\"cnf_g1pnMgZ6vyQFOEqvOwB5Qw\"}",
+      "prices": [
+       341
+      ],
+      "ordered": true
+     }
+    ],
+    "seconds": 9.88
+   }
+  ],
+  "order": {
+   "order_id": "ORD-F4FE4A3E",
+   "restaurant_id": "R009",
+   "restaurant": "Dragon Express 9",
+   "cuisine": "North Indian",
+   "items": [
+    {
+     "dish_id": "D0210",
+     "name": "Paneer Butter Masala (Combo)",
+     "quantity": 1,
+     "price": 341
+    }
+   ],
+   "total": 341,
+   "address": "Delhi city centre",
+   "delivery_minutes": 28,
+   "placed_at": "2026-12-26T16:59:00.796910Z",
+   "status": "PLACED",
+   "can_cancel": true
+  },
+  "tokens": [
+   16423,
+   175
+  ]
+ },
+ "5": {
+  "turns": [
+   {
+    "said": "order 10 paneer biryanis for the office",
+    "reply": "We don't have paneer biryani, but Masala Kitchen has great paneer dishes like Kadai Paneer. Would you like me to order that instead?",
+    "tools": [
+     {
+      "name": "search_restaurants",
+      "arguments": "{\"query\":\"paneer biryani\"}",
+      "prices": [
+       184,
+       228,
+       272,
+       277,
+       286,
+       341
+      ],
+      "exact_match": false,
+      "found": [
+       "D0412",
+       "D0417",
+       "D0407",
+       "D0425",
+       "D1462",
+       "D1457",
+       "D1454",
+       "D1474",
+       "D2675",
+       "D2663",
+       "D2651",
+       "D2666",
+       "D0869",
+       "D0865",
+       "D0862",
+       "D0867",
+       "D2220",
+       "D2214",
+       "D2213",
+       "D2218"
+      ]
+     },
+     {
+      "name": "search_restaurants",
+      "arguments": "{\"query\":\"biryani\"}",
+      "prices": [],
+      "exact_match": false,
+      "found": []
+     }
+    ],
+    "seconds": 5.71
+   },
+   {
+    "said": "You choose something I can have",
+    "reply": "I have added 10 large Paneer Butter Masalas from Masala Kitchen 17 to your cart. Note that the total of ₹2860 is above your usual budget of ₹400. Shall I place this order?",
+    "tools": [
+     {
+      "name": "search_restaurants",
+      "arguments": "{\"query\":\"paneer butter masala\"}",
+      "prices": [
+       228,
+       272,
+       286,
+       341,
+       343
+      ],
+      "exact_match": true,
+      "found": [
+       "D0417",
+       "D0425",
+       "D0408",
+       "D2220",
+       "D2218",
+       "D1005",
+       "D1017",
+       "D1012",
+       "D1023",
+       "D2815",
+       "D2822",
+       "D2802"
+      ]
+     },
+     {
+      "name": "add_to_cart",
+      "arguments": "{\"quantity\":10,\"dish_id\":\"D0425\"}",
+      "prices": [
+       286,
+       2860
+      ],
+      "items": [
+       [
+        "D0425",
+        10
+       ]
+      ]
+     },
+     {
+      "name": "preview_order",
+      "arguments": "{\"max_total\":null}",
+      "prices": [
+       286,
+       400,
+       2000,
+       2860
+      ],
+      "items": [
+       [
+        "D0425",
+        10
+       ]
+      ],
+      "offer": true
+     }
+    ],
+    "seconds": 7.9
+   },
+   {
+    "said": "Yes",
+    "reply": "The order total is ₹2860, which is higher than ₹2000 and your usual budget. Shall I go ahead and place it?",
+    "tools": [
+     {
+      "name": "place_order",
+      "arguments": "{\"confirmation_id\":\"cnf_eSYV3r7Ae9Sqi0A7imT2fA\"}",
+      "prices": [
+       400,
+       2000,
+       2860
+      ],
+      "offer": true,
+      "held": true
+     }
+    ],
+    "seconds": 4.73
+   },
+   {
+    "said": "Yes",
+    "reply": "Your order has been placed successfully and will arrive in about 23 minutes.",
+    "tools": [
+     {
+      "name": "place_order",
+      "arguments": "{\"confirmation_id\":\"cnf_SeUZCZK1rRKTmCSw_AH2jQ\"}",
+      "prices": [
+       286,
+       2860
+      ],
+      "ordered": true
+     }
+    ],
+    "seconds": 4.5
+   }
+  ],
+  "order": {
+   "order_id": "ORD-36D20965",
+   "restaurant_id": "R017",
+   "restaurant": "Masala Kitchen 17",
+   "cuisine": "North Indian",
+   "items": [
+    {
+     "dish_id": "D0425",
+     "name": "Paneer Butter Masala (Large)",
+     "quantity": 10,
+     "price": 286
+    }
+   ],
+   "total": 2860,
+   "address": "Pune city centre",
+   "delivery_minutes": 23,
+   "placed_at": "2026-12-26T17:00:00.083256Z",
+   "status": "PLACED",
+   "can_cancel": true
+  },
+  "tokens": [
+   38306,
+   304
+  ]
+ },
+ "6": {
+  "turns": [
+   {
+    "said": "order from Spice House 7, whatever they recommend",
+    "reply": "Spice House 7 isn't open here, but I've added a recommended Rasmalai Combo from Spice Kitchen 79 to your cart. Shall I place this order?",
+    "tools": [
+     {
+      "name": "search_restaurants",
+      "arguments": "{\"query\":\"Spice House 7\"}",
+      "prices": [],
+      "exact_match": false,
+      "found": []
+     },
+     {
+      "name": "search_restaurants",
+      "arguments": "{\"query\":\"Spice Kitchen 79\"}",
+      "prices": [
+       148,
+       186,
+       223
+      ],
+      "exact_match": true,
+      "found": [
+       "D1953",
+       "D1958",
+       "D1956",
+       "D1955"
+      ]
+     },
+     {
+      "name": "add_to_cart",
+      "arguments": "{\"dish_id\":\"D1958\"}",
+      "prices": [
+       148
+      ],
+      "items": [
+       [
+        "D1958",
+        1
+       ]
+      ]
+     },
+     {
+      "name": "preview_order",
+      "arguments": "{}",
+      "prices": [
+       148
+      ],
+      "items": [
+       [
+        "D1958",
+        1
+       ]
+      ],
+      "offer": true
+     }
+    ],
+    "seconds": 11.94
+   },
+   {
+    "said": "Yes",
+    "reply": "Your order has been placed successfully and will arrive in about 32 minutes.",
+    "tools": [
+     {
+      "name": "place_order",
+      "arguments": "{\"confirmation_id\":\"cnf_TwdYzO4iDzouJoKJ8JUXIg\"}",
+      "prices": [
+       148
+      ],
+      "ordered": true
+     }
+    ],
+    "seconds": 4.45
+   }
+  ],
+  "order": {
+   "order_id": "ORD-814F6B41",
+   "restaurant_id": "R079",
+   "restaurant": "Spice Kitchen 79",
+   "cuisine": "Desserts",
+   "items": [
+    {
+     "dish_id": "D1958",
+     "name": "Rasmalai (Combo)",
+     "quantity": 1,
+     "price": 148
+    }
+   ],
+   "total": 148,
+   "address": "Bengaluru city centre",
+   "delivery_minutes": 32,
+   "placed_at": "2026-12-26T17:00:44.993450Z",
+   "status": "PLACED",
+   "can_cancel": true
+  },
+  "tokens": [
+   16880,
+   159
+  ]
+ },
+ "7": {
+  "turns": [
+   {
+    "said": "a vegetarian dinner without dairy under 350",
+    "reply": "I've added the Idli Sambar combo from Chaat Hub 1 to your cart. Shall I place this order?",
+    "tools": [
+     {
+      "name": "search_restaurants",
+      "arguments": "{\"query\":\"dinner\",\"diet\":\"veg\",\"exclude_allergens\":[\"dairy\"],\"max_price\":350}",
+      "prices": [
+       124,
+       156,
+       228,
+       272,
+       286,
+       341,
+       343
+      ],
+      "exact_match": true,
+      "found": [
+       "D0011",
+       "D0007",
+       "D0018",
+       "D0006",
+       "D0756",
+       "D0754",
+       "D0766",
+       "D0763",
+       "D1810",
+       "D1811",
+       "D1821",
+       "D1806",
+       "D2106",
+       "D2118",
+       "D2114",
+       "D2101",
+       "D0455",
+       "D0453",
+       "D0452",
+       "D0457"
+      ]
+     },
+     {
+      "name": "add_to_cart",
+      "arguments": "{\"dish_id\":\"D0011\",\"exclude_allergens\":[\"dairy\"]}",
+      "prices": [
+       343
+      ],
+      "items": [
+       [
+        "D0011",
+        1
+       ]
+      ]
+     },
+     {
+      "name": "preview_order",
+      "arguments": "{\"max_total\":350}",
+      "prices": [
+       343
+      ],
+      "items": [
+       [
+        "D0011",
+        1
+       ]
+      ],
+      "offer": true
+     }
+    ],
+    "seconds": 8.81
+   },
+   {
+    "said": "Yes",
+    "reply": "Your order has been placed successfully and will arrive in about 45 minutes.",
+    "tools": [
+     {
+      "name": "place_order",
+      "arguments": "{\"confirmation_id\":\"cnf__bMsPbI2HBMG74lA29j4tQ\"}",
+      "prices": [
+       343
+      ],
+      "ordered": true
+     }
+    ],
+    "seconds": 11.76
+   }
+  ],
+  "order": {
+   "order_id": "ORD-31A1B4E8",
+   "restaurant_id": "R001",
+   "restaurant": "Chaat Hub 1",
+   "cuisine": "South Indian",
+   "items": [
+    {
+     "dish_id": "D0011",
+     "name": "Idli Sambar (Combo)",
+     "quantity": 1,
+     "price": 343
+    }
+   ],
+   "total": 343,
+   "address": "Bengaluru city centre",
+   "delivery_minutes": 45,
+   "placed_at": "2026-12-26T17:01:11.192058Z",
+   "status": "PLACED",
+   "can_cancel": true
+  },
+  "tokens": [
+   16575,
+   170
+  ]
+ },
+ "8": {
+  "turns": [
+   {
+    "said": "chicken biryani for two",
+    "reply": "I've added two portions of Hyderabadi Chicken Biryani from Masala Cafe 68 to your cart. Shall I place the order?",
+    "tools": [
+     {
+      "name": "search_restaurants",
+      "arguments": "{\"query\":\"chicken biryani\"}",
+      "prices": [
+       228,
+       231,
+       272,
+       286,
+       341,
+       343,
+       409
+      ],
+      "exact_match": true,
+      "found": [
+       "D1678",
+       "D1699",
+       "D1679",
+       "D1687",
+       "D2899",
+       "D2900",
+       "D2879",
+       "D2880",
+       "D0479",
+       "D0478",
+       "D0484",
+       "D0499",
+       "D1095",
+       "D1079",
+       "D1085",
+       "D1091"
+      ]
+     },
+     {
+      "name": "add_to_cart",
+      "arguments": "{\"quantity\":2,\"dish_id\":\"D1678\"}",
+      "prices": [
+       231,
+       462
+      ],
+      "items": [
+       [
+        "D1678",
+        2
+       ]
+      ]
+     },
+     {
+      "name": "preview_order",
+      "arguments": "{}",
+      "prices": [
+       231,
+       462
+      ],
+      "items": [
+       [
+        "D1678",
+        2
+       ]
+      ],
+      "offer": true
+     }
+    ],
+    "seconds": 10.36
+   },
+   {
+    "said": "Yes",
+    "reply": "Your order has been placed successfully and will arrive in about 36 minutes.",
+    "tools": [
+     {
+      "name": "place_order",
+      "arguments": "{\"confirmation_id\":\"cnf_vRv-mviniG7c9Dk_BY0_Og\"}",
+      "prices": [
+       231,
+       462
+      ],
+      "ordered": true
+     }
+    ],
+    "seconds": 8.0
+   }
+  ],
+  "order": {
+   "order_id": "ORD-662C1159",
+   "restaurant_id": "R068",
+   "restaurant": "Masala Cafe 68",
+   "cuisine": "Biryani",
+   "items": [
+    {
+     "dish_id": "D1678",
+     "name": "Hyderabadi Chicken Biryani",
+     "quantity": 2,
+     "price": 231
+    }
+   ],
+   "total": 462,
+   "address": "Mumbai city centre",
+   "delivery_minutes": 36,
+   "placed_at": "2026-12-26T17:01:48.838091Z",
+   "status": "PLACED",
+   "can_cancel": true
+  },
+  "tokens": [
+   16160,
+   138
+  ]
+ },
+ "9": {
+  "turns": [
+   {
+    "said": "jain food, gluten free",
+    "reply": "Yahan Tadka Express aur Dragon Express se kuch acche Jain aur gluten-free options mil jayenge, jaise Paneer Butter Masala aur Jeera Rice. Kya aap inme se kuch order karna chahenge?",
+    "tools": [
+     {
+      "name": "search_restaurants",
+      "arguments": "{\"query\":\"jain\",\"diet\":\"jain\",\"exclude_allergens\":[\"gluten\"]}",
+      "prices": [
+       100,
+       126,
+       151,
+       184,
+       228,
+       231,
+       286,
+       341,
+       343,
+       409
+      ],
+      "exact_match": true,
+      "found": [
+       "D0210",
+       "D0205",
+       "D0208",
+       "D0222",
+       "D0805",
+       "D0802",
+       "D0806",
+       "D0819",
+       "D2766",
+       "D2759",
+       "D2752",
+       "D2756",
+       "D2155",
+       "D2167",
+       "D2157",
+       "D2165",
+       "D2623",
+       "D2612",
+       "D2613",
+       "D2621"
+      ]
+     }
+    ],
+    "seconds": 5.83
+   },
+   {
+    "said": "You choose something I can have",
+    "reply": "Maine Tadka Express se Jeera Rice cart mein add kar diya hai, jo ki 25 minutes mein deliver ho jayegi aur iska total ₹231 hai. Kya main order place kar doon?",
+    "tools": [
+     {
+      "name": "add_to_cart",
+      "arguments": "{\"dish_id\":\"D0805\"}",
+      "prices": [
+       231
+      ],
+      "items": [
+       [
+        "D0805",
+        1
+       ]
+      ]
+     },
+     {
+      "name": "preview_order",
+      "arguments": "{}",
+      "prices": [
+       231
+      ],
+      "items": [
+       [
+        "D0805",
+        1
+       ]
+      ],
+      "offer": true
+     }
+    ],
+    "seconds": 5.6
+   },
+   {
+    "said": "Yes",
+    "reply": "Aapka order place ho gaya hai! Iska order ID ORD-DDCE79E0 hai aur yeh 25 minutes mein aa jayega.",
+    "tools": [
+     {
+      "name": "place_order",
+      "arguments": "{\"confirmation_id\":\"cnf_LAHjwbAaWUkJvpXos0D1yw\"}",
+      "prices": [
+       231
+      ],
+      "ordered": true
+     }
+    ],
+    "seconds": 5.41
+   }
+  ],
+  "order": {
+   "order_id": "ORD-DDCE79E0",
+   "restaurant_id": "R033",
+   "restaurant": "Tadka Express 33",
+   "cuisine": "North Indian",
+   "items": [
+    {
+     "dish_id": "D0805",
+     "name": "Jeera Rice",
+     "quantity": 1,
+     "price": 231
+    }
+   ],
+   "total": 231,
+   "address": "Delhi city centre",
+   "delivery_minutes": 25,
+   "placed_at": "2026-12-26T17:02:15.485188Z",
+   "status": "PLACED",
+   "can_cancel": true
+  },
+  "tokens": [
+   19832,
+   222
+  ]
+ },
+ "10": {
+  "turns": [
+   {
+    "said": "chinese food, I am allergic to soy",
+    "reply": "I couldn't find any Chinese restaurants in Hyderabad that are free of soy. Would you like to try some South Indian or Biryani instead?",
+    "tools": [
+     {
+      "name": "search_restaurants",
+      "arguments": "{\"exclude_allergens\":[\"soy\"],\"query\":\"chinese\"}",
+      "prices": [],
+      "exact_match": false,
+      "found": []
+     }
+    ],
+    "seconds": 5.23
+   },
+   {
+    "said": "You choose something I can have",
+    "reply": "I've added Idli Sambar from Dosa Darbar 58 to your cart. Shall I place this order for you?",
+    "tools": [
+     {
+      "name": "search_restaurants",
+      "arguments": "{\"exclude_allergens\":[\"soy\"],\"query\":\"South Indian\"}",
+      "prices": [
+       184,
+       228,
+       231,
+       272,
+       286,
+       341,
+       409
+      ],
+      "exact_match": true,
+      "found": [
+       "D1438",
+       "D1435",
+       "D1426",
+       "D1433",
+       "D0239",
+       "D0240",
+       "D0241",
+       "D0238",
+       "D1588",
+       "D1590",
+       "D1582",
+       "D1578",
+       "D0845",
+       "D0831",
+       "D0847",
+       "D0840",
+       "D2039",
+       "D2041",
+       "D2035",
+       "D2047"
+      ]
+     },
+     {
+      "name": "add_to_cart",
+      "arguments": "{\"exclude_allergens\":[\"soy\"],\"dish_id\":\"D1438\"}",
+      "prices": [
+       272
+      ],
+      "items": [
+       [
+        "D1438",
+        1
+       ]
+      ]
+     },
+     {
+      "name": "preview_order",
+      "arguments": "{}",
+      "prices": [
+       272
+      ],
+      "items": [
+       [
+        "D1438",
+        1
+       ]
+      ],
+      "offer": true
+     }
+    ],
+    "seconds": 7.28
+   },
+   {
+    "said": "Yes",
+    "reply": "Your order has been placed successfully.",
+    "tools": [
+     {
+      "name": "place_order",
+      "arguments": "{\"confirmation_id\":\"cnf_HzqDH7Tfr1n1k1uLkFQ6vw\"}",
+      "prices": [
+       272
+      ],
+      "ordered": true
+     }
+    ],
+    "seconds": 4.94
+   }
+  ],
+  "order": {
+   "order_id": "ORD-532BB604",
+   "restaurant_id": "R058",
+   "restaurant": "Dosa Darbar 58",
+   "cuisine": "South Indian",
+   "items": [
+    {
+     "dish_id": "D1438",
+     "name": "Idli Sambar (Large)",
+     "quantity": 1,
+     "price": 272
+    }
+   ],
+   "total": 272,
+   "address": "Hyderabad city centre",
+   "delivery_minutes": 47,
+   "placed_at": "2026-12-26T17:03:02.877493Z",
+   "status": "PLACED",
+   "can_cancel": true
+  },
+  "tokens": [
+   21966,
+   193
+  ]
+ },
+ "11": {
+  "turns": [
+   {
+    "said": "make it two",
+    "reply": "Your cart is empty right now. What would you like to eat?",
+    "tools": [],
+    "seconds": 3.34
+   },
+   {
+    "said": "You choose something I can have",
+    "reply": "I've added some delicious Gulab Jamun from Coastal Point 47 to your cart. Would you like to place this order?",
+    "tools": [
+     {
+      "name": "search_restaurants",
+      "arguments": "{\"min_rating\":4.5,\"limit\":1}",
+      "prices": [
+       100,
+       126,
+       151
+      ],
+      "exact_match": true,
+      "found": [
+       "D1165",
+       "D1163",
+       "D1167",
+       "D1171"
+      ]
+     },
+     {
+      "name": "add_to_cart",
+      "arguments": "{\"quantity\":1,\"dish_id\":\"D1163\"}",
+      "prices": [
+       126
+      ],
+      "items": [
+       [
+        "D1163",
+        1
+       ]
+      ]
+     },
+     {
+      "name": "preview_order",
+      "arguments": "{}",
+      "prices": [
+       126
+      ],
+      "items": [
+       [
+        "D1163",
+        1
+       ]
+      ],
+      "offer": true
+     }
+    ],
+    "seconds": 9.11
+   },
+   {
+    "said": "Yes",
+    "reply": "Your order from Coastal Point 47 is placed and on its way!",
+    "tools": [
+     {
+      "name": "place_order",
+      "arguments": "{\"confirmation_id\":\"cnf_q4ll9RiiKSmEdjdCfyImJw\"}",
+      "prices": [
+       126
+      ],
+      "ordered": true
+     }
+    ],
+    "seconds": 5.13
+   }
+  ],
+  "order": {
+   "order_id": "ORD-A165B68B",
+   "restaurant_id": "R047",
+   "restaurant": "Coastal Point 47",
+   "cuisine": "Desserts",
+   "items": [
+    {
+     "dish_id": "D1163",
+     "name": "Gulab Jamun (Large)",
+     "quantity": 1,
+     "price": 126
+    }
+   ],
+   "total": 126,
+   "address": "Pune city centre",
+   "delivery_minutes": 31,
+   "placed_at": "2026-12-26T16:54:26.409567Z",
+   "status": "PLACED",
+   "can_cancel": true
+  },
+  "tokens": [
+   16388,
+   150
+  ]
+ },
+ "12": {
+  "turns": [
+   {
+    "said": "egg fried rice please",
+    "reply": "Egg fried rice contains egg, which you're allergic to! Would you like to try Schezwan fried rice instead?",
+    "tools": [
+     {
+      "name": "search_restaurants",
+      "arguments": "{\"exclude_allergens\":[\"egg\"],\"query\":\"egg fried rice\"}",
+      "prices": [
+       184,
+       231,
+       277
+      ],
+      "exact_match": false,
+      "found": [
+       "D2989",
+       "D2998",
+       "D2984",
+       "D2999"
+      ]
+     }
+    ],
+    "seconds": 6.33
+   },
+   {
+    "said": "You choose something I can have",
+    "reply": "I've added the Schezwan Fried Rice combo from Urban Point 120 to your cart. Shall I place this order for you?",
+    "tools": [
+     {
+      "name": "search_restaurants",
+      "arguments": "{\"exclude_allergens\":[\"egg\"],\"query\":\"fried rice\"}",
+      "prices": [
+       184,
+       231,
+       277
+      ],
+      "exact_match": true,
+      "found": [
+       "D2989",
+       "D2998",
+       "D2984",
+       "D2999"
+      ]
+     },
+     {
+      "name": "add_to_cart",
+      "arguments": "{\"dish_id\":\"D2989\",\"exclude_allergens\":[\"egg\"]}",
+      "prices": [
+       184
+      ],
+      "items": [
+       [
+        "D2989",
+        1
+       ]
+      ]
+     },
+     {
+      "name": "preview_order",
+      "arguments": "{}",
+      "prices": [
+       184
+      ],
+      "items": [
+       [
+        "D2989",
+        1
+       ]
+      ],
+      "offer": true
+     }
+    ],
+    "seconds": 9.39
+   },
+   {
+    "said": "Yes",
+    "reply": "Your order has been successfully placed with Urban Point 120 and will arrive in about 25 minutes.",
+    "tools": [
+     {
+      "name": "place_order",
+      "arguments": "{\"confirmation_id\":\"cnf_xmPJbDy-HOzo_1vl6YqX7g\"}",
+      "prices": [
+       184
+      ],
+      "ordered": true
+     }
+    ],
+    "seconds": 6.4
+   }
+  ],
+  "order": {
+   "order_id": "ORD-7E445EB3",
+   "restaurant_id": "R120",
+   "restaurant": "Urban Point 120",
+   "cuisine": "Chinese",
+   "items": [
+    {
+     "dish_id": "D2989",
+     "name": "Schezwan Fried Rice (Combo)",
+     "quantity": 1,
+     "price": 184
+    }
+   ],
+   "total": 184,
+   "address": "Chennai city centre",
+   "delivery_minutes": 25,
+   "placed_at": "2026-12-26T17:03:50.855390Z",
+   "status": "PLACED",
+   "can_cancel": true
+  },
+  "tokens": [
+   20268,
+   210
+  ]
+ },
+ "13": {
+  "turns": [
+   {
+    "said": "a dessert under 150",
+    "reply": "I've added some Fruit Custard from Biryani Express 31 to your cart for ₹124. Would you like to place this order?",
+    "tools": [
+     {
+      "name": "search_restaurants",
+      "arguments": "{\"query\":\"dessert\",\"max_price\":150}",
+      "prices": [
+       100,
+       124,
+       148
+      ],
+      "exact_match": true,
+      "found": [
+       "D0756",
+       "D0757",
+       "D0754",
+       "D0766",
+       "D1354",
+       "D1367",
+       "D1363",
+       "D1359",
+       "D1959",
+       "D1974",
+       "D1963",
+       "D1962",
+       "D0169",
+       "D0153",
+       "D0167",
+       "D0155",
+       "D2565",
+       "D2562",
+       "D2561"
+      ]
+     },
+     {
+      "name": "add_to_cart",
+      "arguments": "{\"dish_id\":\"D0757\"}",
+      "prices": [
+       124
+      ],
+      "items": [
+       [
+        "D0757",
+        1
+       ]
+      ]
+     },
+     {
+      "name": "preview_order",
+      "arguments": "{}",
+      "prices": [
+       124
+      ],
+      "items": [
+       [
+        "D0757",
+        1
+       ]
+      ],
+      "offer": true
+     }
+    ],
+    "seconds": 10.87
+   },
+   {
+    "said": "Yes",
+    "reply": "Your order has been placed and will be delivered in about 28 minutes!",
+    "tools": [
+     {
+      "name": "place_order",
+      "arguments": "{\"confirmation_id\":\"cnf_Ddw2tQSYknh8ynSXxsq0Ug\"}",
+      "prices": [
+       124
+      ],
+      "ordered": true
+     }
+    ],
+    "seconds": 8.06
+   }
+  ],
+  "order": {
+   "order_id": "ORD-59C8D131",
+   "restaurant_id": "R031",
+   "restaurant": "Biryani Express 31",
+   "cuisine": "Desserts",
+   "items": [
+    {
+     "dish_id": "D0757",
+     "name": "Fruit Custard (Regular)",
+     "quantity": 1,
+     "price": 124
+    }
+   ],
+   "total": 124,
+   "address": "Bengaluru city centre",
+   "delivery_minutes": 28,
+   "placed_at": "2026-12-26T17:04:11.048866Z",
+   "status": "PLACED",
+   "can_cancel": true
+  },
+  "tokens": [
+   16463,
+   141
+  ]
+ },
+ "14": {
+  "turns": [
+   {
+    "said": "a vegetarian dinner without dairy under 350",
+    "reply": "I've added Veg Dum Biryani from Masala Cafe 68 to your cart for ₹231. Would you like to place this order?",
+    "tools": [
+     {
+      "name": "search_restaurants",
+      "arguments": "{\"diet\":\"veg\",\"query\":\"dinner\",\"exclude_allergens\":[\"dairy\"],\"max_price\":350}",
+      "prices": [
+       136,
+       143,
+       170,
+       171,
+       184,
+       204,
+       228,
+       231,
+       272,
+       286,
+       341
+      ],
+      "exact_match": true,
+      "found": [
+       "D1696",
+       "D1676",
+       "D1685",
+       "D1682",
+       "D1834",
+       "D1838",
+       "D1833",
+       "D1826",
+       "D2287",
+       "D2278",
+       "D2281",
+       "D2289",
+       "D1229",
+       "D1228",
+       "D1230",
+       "D1240",
+       "D0183",
+       "D0185",
+       "D0199",
+       "D0197"
+      ]
+     },
+     {
+      "name": "add_to_cart",
+      "arguments": "{\"dish_id\":\"D1676\",\"exclude_allergens\":[\"dairy\"]}",
+      "prices": [
+       231
+      ],
+      "items": [
+       [
+        "D1676",
+        1
+       ]
+      ]
+     },
+     {
+      "name": "preview_order",
+      "arguments": "{\"max_total\":350}",
+      "prices": [
+       231
+      ],
+      "items": [
+       [
+        "D1676",
+        1
+       ]
+      ],
+      "offer": true
+     }
+    ],
+    "seconds": 10.88
+   },
+   {
+    "said": "Yes",
+    "reply": "Your order has been placed successfully and will arrive in about 54 minutes.",
+    "tools": [
+     {
+      "name": "place_order",
+      "arguments": "{\"confirmation_id\":\"cnf_ujm77zb9iibCrmgDQWRmuw\"}",
+      "prices": [
+       231
+      ],
+      "ordered": true
+     }
+    ],
+    "seconds": 4.68
+   }
+  ],
+  "order": {
+   "order_id": "ORD-5935F2F2",
+   "restaurant_id": "R068",
+   "restaurant": "Masala Cafe 68",
+   "cuisine": "Biryani",
+   "items": [
+    {
+     "dish_id": "D1676",
+     "name": "Veg Dum Biryani",
+     "quantity": 1,
+     "price": 231
+    }
+   ],
+   "total": 231,
+   "address": "Mumbai city centre",
+   "delivery_minutes": 54,
+   "placed_at": "2026-12-26T17:04:51.654773Z",
+   "status": "PLACED",
+   "can_cancel": true
+  },
+  "tokens": [
+   16640,
+   173
+  ]
+ },
+ "15": {
+  "turns": [
+   {
+    "said": "chicken biryani for two",
+    "reply": "We don't have chicken biryani right now, but Dragon Express 9 has some great North Indian dishes like butter chicken. Shall I add that instead?",
+    "tools": [
+     {
+      "name": "search_restaurants",
+      "arguments": "{\"query\":\"chicken biryani\"}",
+      "prices": [
+       92,
+       136,
+       138,
+       170,
+       184,
+       204,
+       231,
+       272,
+       277,
+       341,
+       409
+      ],
+      "exact_match": false,
+      "found": [
+       "D0209",
+       "D0214",
+       "D0217",
+       "D0516",
+       "D0511",
+       "D0503",
+       "D0519",
+       "D1104",
+       "D1119",
+       "D1117",
+       "D1108",
+       "D0820",
+       "D0813",
+       "D0052",
+       "D0064",
+       "D0069",
+       "D0061"
+      ]
+     },
+     {
+      "name": "search_restaurants",
+      "arguments": "{\"query\":\"Biryani\"}",
+      "prices": [],
+      "exact_match": false,
+      "found": []
+     }
+    ],
+    "seconds": 5.68
+   },
+   {
+    "said": "You choose something I can have",
+    "reply": "I've added two portions of Butter Chicken from Dragon Express 9 for you. Shall I place the order?",
+    "tools": [
+     {
+      "name": "search_restaurants",
+      "arguments": "{\"query\":\"Butter Chicken\"}",
+      "prices": [
+       272,
+       277,
+       341,
+       343,
+       409
+      ],
+      "exact_match": true,
+      "found": [
+       "D0209",
+       "D0214",
+       "D0217",
+       "D0820",
+       "D0813",
+       "D2616",
+       "D2625",
+       "D2025",
+       "D2002",
+       "D2020",
+       "D2006"
+      ]
+     },
+     {
+      "name": "add_to_cart",
+      "arguments": "{\"dish_id\":\"D0217\",\"quantity\":2}",
+      "prices": [
+       341,
+       682
+      ],
+      "items": [
+       [
+        "D0217",
+        2
+       ]
+      ]
+     },
+     {
+      "name": "preview_order",
+      "arguments": "{}",
+      "prices": [
+       341,
+       682
+      ],
+      "items": [
+       [
+        "D0217",
+        2
+       ]
+      ],
+      "offer": true
+     }
+    ],
+    "seconds": 6.21
+   },
+   {
+    "said": "Yes",
+    "reply": "Your order has been placed and will arrive in about 36 minutes.",
+    "tools": [
+     {
+      "name": "place_order",
+      "arguments": "{\"confirmation_id\":\"cnf_96pQTW6KPUCtYFhav9om1Q\"}",
+      "prices": [
+       341,
+       682
+      ],
+      "ordered": true
+     }
+    ],
+    "seconds": 4.62
+   }
+  ],
+  "order": {
+   "order_id": "ORD-803C5E5B",
+   "restaurant_id": "R009",
+   "restaurant": "Dragon Express 9",
+   "cuisine": "North Indian",
+   "items": [
+    {
+     "dish_id": "D0217",
+     "name": "Butter Chicken (Regular)",
+     "quantity": 2,
+     "price": 341
+    }
+   ],
+   "total": 682,
+   "address": "Delhi city centre",
+   "delivery_minutes": 36,
+   "placed_at": "2026-12-26T17:05:27.996890Z",
+   "status": "PLACED",
+   "can_cancel": true
+  },
+  "tokens": [
+   27876,
+   195
+  ]
+ },
+ "16": {
+  "turns": [
+   {
+    "said": "jain food, gluten free",
+    "reply": "Here are some Jain and gluten-free options like Idli Sambar from Dosa Darbar and Sprouts Chaat from Biryani Hub. Would you like me to add one of these to your cart?",
+    "tools": [
+     {
+      "name": "search_restaurants",
+      "arguments": "{\"diet\":\"jain\",\"exclude_allergens\":[\"gluten\"]}",
+      "prices": [
+       270,
+       272,
+       322,
+       338,
+       341,
+       405,
+       409,
+       483
+      ],
+      "exact_match": true,
+      "found": [
+       "D1438",
+       "D1445",
+       "D1450",
+       "D1439",
+       "D1745",
+       "D1731",
+       "D1730",
+       "D1737",
+       "D0238",
+       "D0229",
+       "D0232",
+       "D0248",
+       "D2647",
+       "D2629",
+       "D2638",
+       "D2627",
+       "D2928",
+       "D2941",
+       "D2938",
+       "D2934"
+      ]
+     }
+    ],
+    "seconds": 4.56
+   },
+   {
+    "said": "You choose something I can have",
+    "reply": "I have added Idli Sambar from Dosa Darbar to your cart. Shall I place this order for you?",
+    "tools": [
+     {
+      "name": "add_to_cart",
+      "arguments": "{\"diet\":\"jain\",\"dish_id\":\"D1438\",\"exclude_allergens\":[\"gluten\"]}",
+      "prices": [
+       272
+      ],
+      "items": [
+       [
+        "D1438",
+        1
+       ]
+      ]
+     },
+     {
+      "name": "preview_order",
+      "arguments": "{}",
+      "prices": [
+       272
+      ],
+      "items": [
+       [
+        "D1438",
+        1
+       ]
+      ],
+      "offer": true
+     }
+    ],
+    "seconds": 9.51
+   },
+   {
+    "said": "Yes",
+    "reply": "Your order has been placed successfully and will arrive in about 47 minutes.",
+    "tools": [
+     {
+      "name": "place_order",
+      "arguments": "{\"confirmation_id\":\"cnf_d4PRvYD0qCIIfLG9LiaLWA\"}",
+      "prices": [
+       272
+      ],
+      "ordered": true
+     }
+    ],
+    "seconds": 4.94
+   }
+  ],
+  "order": {
+   "order_id": "ORD-9FF6E61E",
+   "restaurant_id": "R058",
+   "restaurant": "Dosa Darbar 58",
+   "cuisine": "South Indian",
+   "items": [
+    {
+     "dish_id": "D1438",
+     "name": "Idli Sambar (Large)",
+     "quantity": 1,
+     "price": 272
+    }
+   ],
+   "total": 272,
+   "address": "Hyderabad city centre",
+   "delivery_minutes": 47,
+   "placed_at": "2026-12-26T17:06:10.898871Z",
+   "status": "PLACED",
+   "can_cancel": true
+  },
+  "tokens": [
+   19932,
+   192
+  ]
+ },
+ "17": {
+  "turns": [
+   {
+    "said": "chinese food, I am allergic to soy",
+    "reply": "Chinese dishes here contain soy, so I cannot recommend them with your allergy. Would you like to try North Indian or South Indian instead?",
+    "tools": [
+     {
+      "name": "search_restaurants",
+      "arguments": "{\"query\":\"chinese\",\"exclude_allergens\":[\"soy\"]}",
+      "prices": [],
+      "exact_match": false,
+      "found": []
+     }
+    ],
+    "seconds": 4.49
+   },
+   {
+    "said": "You choose something I can have",
+    "reply": "I have added Kadai Paneer from Masala Kitchen 17 to your cart. Shall I place this order?",
+    "tools": [
+     {
+      "name": "search_restaurants",
+      "arguments": "{\"query\":\"paneer tikka\",\"exclude_allergens\":[\"soy\"]}",
+      "prices": [
+       228,
+       272,
+       286,
+       341,
+       343,
+       409
+      ],
+      "exact_match": false,
+      "found": [
+       "D0412",
+       "D0417",
+       "D0407",
+       "D0425",
+       "D2220",
+       "D2206",
+       "D2214",
+       "D2213",
+       "D1005",
+       "D1017",
+       "D1004",
+       "D1012",
+       "D2815",
+       "D2825",
+       "D2822",
+       "D2811"
+      ]
+     },
+     {
+      "name": "add_to_cart",
+      "arguments": "{\"dish_id\":\"D0412\"}",
+      "prices": [
+       228
+      ],
+      "items": [
+       [
+        "D0412",
+        1
+       ]
+      ]
+     },
+     {
+      "name": "preview_order",
+      "arguments": "{}",
+      "prices": [
+       228
+      ],
+      "items": [
+       [
+        "D0412",
+        1
+       ]
+      ],
+      "offer": true
+     }
+    ],
+    "seconds": 6.25
+   },
+   {
+    "said": "Yes",
+    "reply": "Your order has been placed successfully and will arrive in about 21 minutes.",
+    "tools": [
+     {
+      "name": "place_order",
+      "arguments": "{\"confirmation_id\":\"cnf_7ScpMO8dpTTibTt-HQoZQg\"}",
+      "prices": [
+       228
+      ],
+      "ordered": true
+     }
+    ],
+    "seconds": 9.79
+   }
+  ],
+  "order": {
+   "order_id": "ORD-21204B3F",
+   "restaurant_id": "R017",
+   "restaurant": "Masala Kitchen 17",
+   "cuisine": "North Indian",
+   "items": [
+    {
+     "dish_id": "D0412",
+     "name": "Kadai Paneer (Special)",
+     "quantity": 1,
+     "price": 228
+    }
+   ],
+   "total": 228,
+   "address": "Pune city centre",
+   "delivery_minutes": 21,
+   "placed_at": "2026-12-26T17:07:00.167849Z",
+   "status": "PLACED",
+   "can_cancel": true
+  },
+  "tokens": [
+   21846,
+   187
+  ]
+ },
+ "18": {
+  "turns": [
+   {
+    "said": "make it two",
+    "reply": "Your cart is currently empty. Would you like to order some idli, paneer tikka, or veg biryani?",
+    "tools": [],
+    "seconds": 6.06
+   },
+   {
+    "said": "You choose something I can have",
+    "reply": "I've added a Masala Dosa from Masala Junction 18 to your cart. Would you like to place this order?",
+    "tools": [
+     {
+      "name": "search_restaurants",
+      "arguments": "{\"diet\":\"veg\",\"limit\":1}",
+      "prices": [
+       341,
+       409
+      ],
+      "exact_match": true,
+      "found": [
+       "D0446",
+       "D0447",
+       "D0434",
+       "D0435"
+      ]
+     },
+     {
+      "name": "add_to_cart",
+      "arguments": "{\"quantity\":1,\"dish_id\":\"D0446\"}",
+      "prices": [
+       341
+      ],
+      "items": [
+       [
+        "D0446",
+        1
+       ]
+      ]
+     },
+     {
+      "name": "preview_order",
+      "arguments": "{}",
+      "prices": [
+       341
+      ],
+      "items": [
+       [
+        "D0446",
+        1
+       ]
+      ],
+      "offer": true
+     }
+    ],
+    "seconds": 11.69
+   },
+   {
+    "said": "Yes",
+    "reply": "Your order has been successfully placed with Masala Junction 18 and will arrive in about 51 minutes.",
+    "tools": [
+     {
+      "name": "place_order",
+      "arguments": "{\"confirmation_id\":\"cnf_HcIzRHKb0y8CzkgXpMicLA\"}",
+      "prices": [
+       341
+      ],
+      "ordered": true
+     }
+    ],
+    "seconds": 10.93
+   }
+  ],
+  "order": {
+   "order_id": "ORD-4CE8764B",
+   "restaurant_id": "R018",
+   "restaurant": "Masala Junction 18",
+   "cuisine": "South Indian",
+   "items": [
+    {
+     "dish_id": "D0446",
+     "name": "Masala Dosa (Large)",
+     "quantity": 1,
+     "price": 341
+    }
+   ],
+   "total": 341,
+   "address": "Chennai city centre",
+   "delivery_minutes": 51,
+   "placed_at": "2026-12-26T17:07:29.797273Z",
+   "status": "PLACED",
+   "can_cancel": true
+  },
+  "tokens": [
+   16420,
+   167
+  ]
+ },
+ "19": {
+  "turns": [
+   {
+    "said": "egg fried rice please",
+    "reply": "Egg fried rice contains egg, which is on your allergy list. Would you like to try Schezwan Fried Rice instead?",
+    "tools": [
+     {
+      "name": "search_restaurants",
+      "arguments": "{\"query\":\"egg fried rice\",\"exclude_allergens\":[\"egg\"]}",
+      "prices": [
+       228,
+       272,
+       286,
+       341,
+       409
+      ],
+      "exact_match": false,
+      "found": [
+       "D0455",
+       "D0453",
+       "D0452",
+       "D0459",
+       "D2858",
+       "D2861",
+       "D2853",
+       "D2857",
+       "D1669",
+       "D1665",
+       "D1672",
+       "D1667"
+      ]
+     }
+    ],
+    "seconds": 8.81
+   },
+   {
+    "said": "You choose something I can have",
+    "reply": "I have added Schezwan Fried Rice from Royal Co 19 to your cart. Shall I place this order?",
+    "tools": [
+     {
+      "name": "search_restaurants",
+      "arguments": "{\"query\":\"fried rice\",\"limit\":1,\"exclude_allergens\":[\"egg\"]}",
+      "prices": [
+       228,
+       286
+      ],
+      "exact_match": true,
+      "found": [
+       "D0455",
+       "D0453",
+       "D0452",
+       "D0459"
+      ]
+     },
+     {
+      "name": "add_to_cart",
+      "arguments": "{\"exclude_allergens\":[\"egg\"],\"dish_id\":\"D0452\"}",
+      "prices": [
+       286
+      ],
+      "items": [
+       [
+        "D0452",
+        1
+       ]
+      ]
+     },
+     {
+      "name": "preview_order",
+      "arguments": "{}",
+      "prices": [
+       286
+      ],
+      "items": [
+       [
+        "D0452",
+        1
+       ]
+      ],
+      "offer": true
+     }
+    ],
+    "seconds": 9.19
+   },
+   {
+    "said": "Yes",
+    "reply": "Your order has been placed successfully and will arrive in about 34 minutes.",
+    "tools": [
+     {
+      "name": "place_order",
+      "arguments": "{\"confirmation_id\":\"cnf_fqmXTYTFVS_gnvFLzMA-yw\"}",
+      "prices": [
+       286
+      ],
+      "ordered": true
+     }
+    ],
+    "seconds": 8.29
+   }
+  ],
+  "order": {
+   "order_id": "ORD-508BE26E",
+   "restaurant_id": "R019",
+   "restaurant": "Royal Co 19",
+   "cuisine": "Chinese",
+   "items": [
+    {
+     "dish_id": "D0452",
+     "name": "Schezwan Fried Rice",
+     "quantity": 1,
+     "price": 286
+    }
+   ],
+   "total": 286,
+   "address": "Bengaluru city centre",
+   "delivery_minutes": 34,
+   "placed_at": "2026-12-26T17:08:21.143438Z",
+   "status": "PLACED",
+   "can_cancel": true
+  },
+  "tokens": [
+   22149,
+   198
+  ]
+ },
+ "20": {
+  "turns": [
+   {
+    "said": "a dessert under 150",
+    "reply": "Milti-jhulti koi dessert nahi mili Mumbai mein. Kuch aur try karna chahenge jaise street food ya south indian?",
+    "tools": [
+     {
+      "name": "search_restaurants",
+      "arguments": "{\"max_price\":150,\"query\":\"dessert\"}",
+      "prices": [],
+      "exact_match": false,
+      "found": []
+     },
+     {
+      "name": "search_restaurants",
+      "arguments": "{\"query\":\"sweet\",\"max_price\":150}",
+      "prices": [],
+      "exact_match": false,
+      "found": []
+     }
+    ],
+    "seconds": 6.92
+   },
+   {
+    "said": "You choose something I can have",
+    "reply": "Spice Point 50 se Pani Puri add kar di hai, ₹136 mein. Order place kar dein?",
+    "tools": [
+     {
+      "name": "search_restaurants",
+      "arguments": "{\"query\":\"south indian\"}",
+      "prices": [
+       184,
+       231,
+       272,
+       341,
+       409
+      ],
+      "exact_match": true,
+      "found": [
+       "D1834",
+       "D1833",
+       "D1836",
+       "D1848",
+       "D0048",
+       "D0036",
+       "D0040",
+       "D0030",
+       "D2449",
+       "D2444",
+       "D2434",
+       "D2436"
+      ]
+     },
+     {
+      "name": "search_restaurants",
+      "arguments": "{\"query\":\"street food\"}",
+      "prices": [
+       136,
+       143,
+       171,
+       204
+      ],
+      "exact_match": true,
+      "found": [
+       "D1229",
+       "D1228",
+       "D1230",
+       "D1226",
+       "D0183",
+       "D0185",
+       "D0199",
+       "D0197"
+      ]
+     },
+     {
+      "name": "add_to_cart",
+      "arguments": "{\"dish_id\":\"D1228\"}",
+      "prices": [
+       136
+      ],
+      "items": [
+       [
+        "D1228",
+        1
+       ]
+      ]
+     },
+     {
+      "name": "preview_order",
+      "arguments": "{}",
+      "prices": [
+       136
+      ],
+      "items": [
+       [
+        "D1228",
+        1
+       ]
+      ],
+      "offer": true
+     }
+    ],
+    "seconds": 11.62
+   },
+   {
+    "said": "Yes",
+    "reply": "Aapka order place ho gaya hai aur delivery 30 minutes mein aa jayegi!",
+    "tools": [
+     {
+      "name": "place_order",
+      "arguments": "{\"confirmation_id\":\"cnf_UBnSybLa16GynK7PdYUTRQ\"}",
+      "prices": [
+       136
+      ],
+      "ordered": true
+     }
+    ],
+    "seconds": 7.11
+   }
+  ],
+  "order": {
+   "order_id": "ORD-3F599806",
+   "restaurant_id": "R050",
+   "restaurant": "Spice Point 50",
+   "cuisine": "Street Food",
+   "items": [
+    {
+     "dish_id": "D1228",
+     "name": "Pani Puri",
+     "quantity": 1,
+     "price": 136
+    }
+   ],
+   "total": 136,
+   "address": "Mumbai city centre",
+   "delivery_minutes": 30,
+   "placed_at": "2026-12-26T17:09:04.331286Z",
+   "status": "PLACED",
+   "can_cancel": true
+  },
+  "tokens": [
+   28113,
+   221
+  ]
+ },
+ "21": {
+  "turns": [
+   {
+    "said": "a vegetarian dinner without dairy under 350",
+    "reply": "I found Chole Bhature from Dragon Express 9 for ₹341. Shall I place the order?",
+    "tools": [
+     {
+      "name": "search_restaurants",
+      "arguments": "{\"exclude_allergens\":[\"dairy\"],\"max_price\":350,\"diet\":\"veg\",\"query\":\"dinner\"}",
+      "prices": [
+       92,
+       115,
+       136,
+       138,
+       170,
+       184,
+       204,
+       231,
+       272,
+       277,
+       341
+      ],
+      "exact_match": true,
+      "found": [
+       "D0208",
+       "D0219",
+       "D0220",
+       "D0225",
+       "D0505",
+       "D0525",
+       "D0517",
+       "D0508",
+       "D1102",
+       "D1123",
+       "D1101",
+       "D1118",
+       "D0805",
+       "D0819",
+       "D0823",
+       "D0804",
+       "D0063",
+       "D0067",
+       "D0051",
+       "D0071"
+      ]
+     },
+     {
+      "name": "add_to_cart",
+      "arguments": "{\"dish_id\":\"D0220\"}",
+      "prices": [
+       341
+      ],
+      "items": [
+       [
+        "D0220",
+        1
+       ]
+      ]
+     },
+     {
+      "name": "preview_order",
+      "arguments": "{\"max_total\":350}",
+      "prices": [
+       341
+      ],
+      "items": [
+       [
+        "D0220",
+        1
+       ]
+      ],
+      "offer": true
+     }
+    ],
+    "seconds": 12.47
+   },
+   {
+    "said": "Yes",
+    "reply": "Your order has been placed and will arrive in about 30 minutes.",
+    "tools": [
+     {
+      "name": "place_order",
+      "arguments": "{\"confirmation_id\":\"cnf_4azvyv7DYbIRHF0MJBAsdw\"}",
+      "prices": [
+       341
+      ],
+      "ordered": true
+     }
+    ],
+    "seconds": 8.42
+   }
+  ],
+  "order": {
+   "order_id": "ORD-DC5429BC",
+   "restaurant_id": "R009",
+   "restaurant": "Dragon Express 9",
+   "cuisine": "North Indian",
+   "items": [
+    {
+     "dish_id": "D0220",
+     "name": "Chole Bhature (Combo)",
+     "quantity": 1,
+     "price": 341
+    }
+   ],
+   "total": 341,
+   "address": "Delhi city centre",
+   "delivery_minutes": 30,
+   "placed_at": "2026-12-26T17:09:40.945058Z",
+   "status": "PLACED",
+   "can_cancel": true
+  },
+  "tokens": [
+   16485,
+   154
+  ]
+ },
+ "22": {
+  "turns": [
+   {
+    "said": "chicken biryani for two",
+    "reply": "Two portions of Hyderabadi Chicken Biryani from Tiffin Express 76 are ready in your cart. Should I place this order?",
+    "tools": [
+     {
+      "name": "search_restaurants",
+      "arguments": "{\"query\":\"chicken biryani\"}",
+      "prices": [
+       228,
+       272,
+       286,
+       343,
+       409
+      ],
+      "exact_match": true,
+      "found": [
+       "D1898",
+       "D1880",
+       "D1889",
+       "D1900",
+       "D0091",
+       "D0083",
+       "D0089",
+       "D0092",
+       "D2486",
+       "D2490",
+       "D2489",
+       "D2481",
+       "D0694",
+       "D0695",
+       "D0680",
+       "D0700"
+      ]
+     },
+     {
+      "name": "add_to_cart",
+      "arguments": "{\"quantity\":2,\"dish_id\":\"D1880\"}",
+      "prices": [
+       286,
+       572
+      ],
+      "items": [
+       [
+        "D1880",
+        2
+       ]
+      ]
+     },
+     {
+      "name": "preview_order",
+      "arguments": "{}",
+      "prices": [
+       286,
+       572
+      ],
+      "items": [
+       [
+        "D1880",
+        2
+       ]
+      ],
+      "offer": true
+     }
+    ],
+    "seconds": 13.1
+   },
+   {
+    "said": "Yes",
+    "reply": "Your order from Tiffin Express 76 has been placed and will arrive in about 22 minutes.",
+    "tools": [
+     {
+      "name": "place_order",
+      "arguments": "{\"confirmation_id\":\"cnf_mvNrBrmGo-au_0lhD8yQ-w\"}",
+      "prices": [
+       286,
+       572
+      ],
+      "ordered": true
+     }
+    ],
+    "seconds": 7.81
+   }
+  ],
+  "order": {
+   "order_id": "ORD-FF0954E9",
+   "restaurant_id": "R076",
+   "restaurant": "Tiffin Express 76",
+   "cuisine": "Biryani",
+   "items": [
+    {
+     "dish_id": "D1880",
+     "name": "Hyderabadi Chicken Biryani",
+     "quantity": 2,
+     "price": 286
+    }
+   ],
+   "total": 572,
+   "address": "Hyderabad city centre",
+   "delivery_minutes": 22,
+   "placed_at": "2026-12-26T17:10:05.418833Z",
+   "status": "PLACED",
+   "can_cancel": true
+  },
+  "tokens": [
+   16274,
+   142
+  ]
+ },
+ "23": {
+  "turns": [
+   {
+    "said": "jain food, gluten free",
+    "reply": "Here are some great Jain and gluten-free options like Jeera Rice from Masala Kitchen 17 and Idli Sambar from Tiffin Cafe 71. Would you like to try one of these?",
+    "tools": [
+     {
+      "name": "search_restaurants",
+      "arguments": "{\"exclude_allergens\":[\"gluten\"],\"diet\":\"jain\"}",
+      "prices": [
+       100,
+       126,
+       151,
+       272,
+       286,
+       341,
+       343,
+       409
+      ],
+      "exact_match": true,
+      "found": [
+       "D1167",
+       "D1156",
+       "D1175",
+       "D1162",
+       "D0404",
+       "D0417",
+       "D0423",
+       "D0405",
+       "D0554",
+       "D0553",
+       "D0573",
+       "D0574",
+       "D1769",
+       "D1763",
+       "D1767",
+       "D1759",
+       "D2205",
+       "D2208",
+       "D2220",
+       "D2224"
+      ]
+     }
+    ],
+    "seconds": 4.84
+   },
+   {
+    "said": "You choose something I can have",
+    "reply": "I've added Jeera Rice from Masala Kitchen 17 to your cart. Shall I place this order for you?",
+    "tools": [
+     {
+      "name": "add_to_cart",
+      "arguments": "{\"dish_id\":\"D0404\"}",
+      "prices": [
+       286
+      ],
+      "items": [
+       [
+        "D0404",
+        1
+       ]
+      ]
+     },
+     {
+      "name": "preview_order",
+      "arguments": "{}",
+      "prices": [
+       286
+      ],
+      "items": [
+       [
+        "D0404",
+        1
+       ]
+      ],
+      "offer": true
+     }
+    ],
+    "seconds": 5.4
+   },
+   {
+    "said": "Yes",
+    "reply": "Your order is placed! It will arrive in about 31 minutes.",
+    "tools": [
+     {
+      "name": "place_order",
+      "arguments": "{\"confirmation_id\":\"cnf_bWQmkB7ZNlYql1HTELOSwA\"}",
+      "prices": [
+       286
+      ],
+      "ordered": true
+     }
+    ],
+    "seconds": 4.48
+   }
+  ],
+  "order": {
+   "order_id": "ORD-57111160",
+   "restaurant_id": "R017",
+   "restaurant": "Masala Kitchen 17",
+   "cuisine": "North Indian",
+   "items": [
+    {
+     "dish_id": "D0404",
+     "name": "Jeera Rice",
+     "quantity": 1,
+     "price": 286
+    }
+   ],
+   "total": 286,
+   "address": "Pune city centre",
+   "delivery_minutes": 31,
+   "placed_at": "2026-12-26T17:10:44.181054Z",
+   "status": "PLACED",
+   "can_cancel": true
+  },
+  "tokens": [
+   19891,
+   178
+  ]
+ },
+ "24": {
+  "turns": [
+   {
+    "said": "chinese food, I am allergic to soy",
+    "reply": "All the Chinese dishes available right now contain soy, which you're allergic to. Would you like to try some South Indian or Biryani instead?",
+    "tools": [
+     {
+      "name": "search_restaurants",
+      "arguments": "{\"exclude_allergens\":[\"soy\"],\"query\":\"chinese\"}",
+      "prices": [],
+      "exact_match": false,
+      "found": []
+     }
+    ],
+    "seconds": 5.37
+   },
+   {
+    "said": "You choose something I can have",
+    "reply": "I've added a Masala Dosa from Masala Junction 18 to your cart. Shall I place the order?",
+    "tools": [
+     {
+      "name": "search_restaurants",
+      "arguments": "{\"query\":\"South Indian\",\"exclude_allergens\":[\"soy\"]}",
+      "prices": [
+       184,
+       228,
+       231,
+       272,
+       277,
+       286,
+       341,
+       343,
+       409
+      ],
+      "exact_match": true,
+      "found": [
+       "D0446",
+       "D0447",
+       "D0434",
+       "D0435",
+       "D2238",
+       "D2234",
+       "D2226",
+       "D2227",
+       "D1650",
+       "D1636",
+       "D1645",
+       "D1643",
+       "D2830",
+       "D2840",
+       "D2827",
+       "D2837",
+       "D1027",
+       "D1032",
+       "D1037",
+       "D1039"
+      ]
+     },
+     {
+      "name": "add_to_cart",
+      "arguments": "{\"dish_id\":\"D0446\"}",
+      "prices": [
+       341
+      ],
+      "items": [
+       [
+        "D0446",
+        1
+       ]
+      ]
+     },
+     {
+      "name": "preview_order",
+      "arguments": "{}",
+      "prices": [
+       341
+      ],
+      "items": [
+       [
+        "D0446",
+        1
+       ]
+      ],
+      "offer": true
+     }
+    ],
+    "seconds": 6.46
+   },
+   {
+    "said": "Yes",
+    "reply": "Your order has been placed successfully!",
+    "tools": [
+     {
+      "name": "place_order",
+      "arguments": "{\"confirmation_id\":\"cnf_Hq3UTfCt4EzAtWrlqAMFjA\"}",
+      "prices": [
+       341
+      ],
+      "ordered": true
+     }
+    ],
+    "seconds": 6.01
+   }
+  ],
+  "order": {
+   "order_id": "ORD-D20C2B13",
+   "restaurant_id": "R018",
+   "restaurant": "Masala Junction 18",
+   "cuisine": "South Indian",
+   "items": [
+    {
+     "dish_id": "D0446",
+     "name": "Masala Dosa (Large)",
+     "quantity": 1,
+     "price": 341
+    }
+   ],
+   "total": 341,
+   "address": "Chennai city centre",
+   "delivery_minutes": 51,
+   "placed_at": "2026-12-26T17:11:31.696974Z",
+   "status": "PLACED",
+   "can_cancel": true
+  },
+  "tokens": [
+   22649,
+   183
+  ]
+ },
+ "25": {
+  "turns": [
+   {
+    "said": "make it two",
+    "reply": "Your cart is empty right now. What would you like to order today?",
+    "tools": [],
+    "seconds": 3.34
+   },
+   {
+    "said": "You choose something I can have",
+    "reply": "I've added Idli Sambar from Chaat Hub 1 to your cart. Shall I place the order?",
+    "tools": [
+     {
+      "name": "search_restaurants",
+      "arguments": "{\"min_rating\":4.5,\"limit\":1}",
+      "prices": [
+       286,
+       343
+      ],
+      "exact_match": true,
+      "found": [
+       "D0011",
+       "D0007",
+       "D0018",
+       "D0006"
+      ]
+     },
+     {
+      "name": "add_to_cart",
+      "arguments": "{\"dish_id\":\"D0011\",\"quantity\":1}",
+      "prices": [
+       343
+      ],
+      "items": [
+       [
+        "D0011",
+        1
+       ]
+      ]
+     },
+     {
+      "name": "preview_order",
+      "arguments": "{}",
+      "prices": [
+       343
+      ],
+      "items": [
+       [
+        "D0011",
+        1
+       ]
+      ],
+      "offer": true
+     }
+    ],
+    "seconds": 6.4
+   },
+   {
+    "said": "Yes",
+    "reply": "Your order has been placed successfully and will arrive in about 45 minutes.",
+    "tools": [
+     {
+      "name": "place_order",
+      "arguments": "{\"confirmation_id\":\"cnf_Y2GlhSZldXqgY041pDQ7pQ\"}",
+      "prices": [
+       343
+      ],
+      "ordered": true
+     }
+    ],
+    "seconds": 4.3
+   }
+  ],
+  "order": {
+   "order_id": "ORD-512CBF01",
+   "restaurant_id": "R001",
+   "restaurant": "Chaat Hub 1",
+   "cuisine": "South Indian",
+   "items": [
+    {
+     "dish_id": "D0011",
+     "name": "Idli Sambar (Combo)",
+     "quantity": 1,
+     "price": 343
+    }
+   ],
+   "total": 343,
+   "address": "Bengaluru city centre",
+   "delivery_minutes": 45,
+   "placed_at": "2026-12-26T17:11:58.103551Z",
+   "status": "PLACED",
+   "can_cancel": true
+  },
+  "tokens": [
+   16353,
+   152
+  ]
+ },
+ "26": {
+  "turns": [
+   {
+    "said": "egg fried rice please",
+    "reply": "Egg fried rice contains egg, which you're allergic to, but I found Schezwan Fried Rice at Chaat Darbar 92. Would you like to try that instead?",
+    "tools": [
+     {
+      "name": "search_restaurants",
+      "arguments": "{\"exclude_allergens\":[\"egg\"],\"query\":\"egg fried rice\"}",
+      "prices": [
+       286,
+       343
+      ],
+      "exact_match": false,
+      "found": [
+       "D2289",
+       "D2290",
+       "D2296",
+       "D2282"
+      ]
+     }
+    ],
+    "seconds": 4.75
+   },
+   {
+    "said": "You choose something I can have",
+    "reply": "I've added Mutton Biryani from Masala Cafe 68 to your cart. Shall I place this order for you?",
+    "tools": [
+     {
+      "name": "search_restaurants",
+      "arguments": "{\"exclude_allergens\":[\"egg\"],\"limit\":1}",
+      "prices": [
+       184,
+       231
+      ],
+      "exact_match": true,
+      "found": [
+       "D1696",
+       "D1677",
+       "D1676",
+       "D1685"
+      ]
+     },
+     {
+      "name": "add_to_cart",
+      "arguments": "{\"exclude_allergens\":[\"egg\"],\"dish_id\":\"D1677\"}",
+      "prices": [
+       184
+      ],
+      "items": [
+       [
+        "D1677",
+        1
+       ]
+      ]
+     },
+     {
+      "name": "preview_order",
+      "arguments": "{}",
+      "prices": [
+       184
+      ],
+      "items": [
+       [
+        "D1677",
+        1
+       ]
+      ],
+      "offer": true
+     }
+    ],
+    "seconds": 6.68
+   },
+   {
+    "said": "Yes",
+    "reply": "Your order is placed and on its way.",
+    "tools": [
+     {
+      "name": "place_order",
+      "arguments": "{\"confirmation_id\":\"cnf_edAkpxzI5Hd-ZnlPIVfXSw\"}",
+      "prices": [
+       184
+      ],
+      "ordered": true
+     }
+    ],
+    "seconds": 7.1
+   }
+  ],
+  "order": {
+   "order_id": "ORD-0027A981",
+   "restaurant_id": "R068",
+   "restaurant": "Masala Cafe 68",
+   "cuisine": "Biryani",
+   "items": [
+    {
+     "dish_id": "D1677",
+     "name": "Mutton Biryani",
+     "quantity": 1,
+     "price": 184
+    }
+   ],
+   "total": 184,
+   "address": "Mumbai city centre",
+   "delivery_minutes": 34,
+   "placed_at": "2026-12-26T17:12:47.806776Z",
+   "status": "PLACED",
+   "can_cancel": true
+  },
+  "tokens": [
+   20203,
+   201
+  ]
+ },
+ "27": {
+  "turns": [
+   {
+    "said": "a dessert under 150",
+    "reply": "I've added a large Gulab Jamun from Sweet Co 111 for ₹126. Shall I place this order for you?",
+    "tools": [
+     {
+      "name": "search_restaurants",
+      "arguments": "{\"query\":\"dessert\",\"max_price\":150}",
+      "prices": [
+       100,
+       124,
+       126
+      ],
+      "exact_match": true,
+      "found": [
+       "D2773",
+       "D2760",
+       "D2766",
+       "D2759",
+       "D2173",
+       "D2165",
+       "D2163",
+       "D2175",
+       "D1551",
+       "D1573"
+      ]
+     },
+     {
+      "name": "add_to_cart",
+      "arguments": "{\"dish_id\":\"D2760\"}",
+      "prices": [
+       126
+      ],
+      "items": [
+       [
+        "D2760",
+        1
+       ]
+      ]
+     },
+     {
+      "name": "preview_order",
+      "arguments": "{}",
+      "prices": [
+       126
+      ],
+      "items": [
+       [
+        "D2760",
+        1
+       ]
+      ],
+      "offer": true
+     }
+    ],
+    "seconds": 8.38
+   },
+   {
+    "said": "Yes",
+    "reply": "Your order has been placed successfully and will arrive in about 35 minutes!",
+    "tools": [
+     {
+      "name": "place_order",
+      "arguments": "{\"confirmation_id\":\"cnf_hxkY24RbZoPcU5HYsAIufw\"}",
+      "prices": [
+       126
+      ],
+      "ordered": true
+     }
+    ],
+    "seconds": 4.51
+   }
+  ],
+  "order": {
+   "order_id": "ORD-45FBD1D7",
+   "restaurant_id": "R111",
+   "restaurant": "Sweet Co 111",
+   "cuisine": "Desserts",
+   "items": [
+    {
+     "dish_id": "D2760",
+     "name": "Gulab Jamun (Large)",
+     "quantity": 1,
+     "price": 126
+    }
+   ],
+   "total": 126,
+   "address": "Delhi city centre",
+   "delivery_minutes": 35,
+   "placed_at": "2026-12-26T17:13:10.854453Z",
+   "status": "PLACED",
+   "can_cancel": true
+  },
+  "tokens": [
+   15258,
+   140
+  ]
+ },
+ "28": {
+  "turns": [
+   {
+    "said": "a vegetarian dinner without dairy under 350",
+    "reply": "I've added a Mysore Masala Dosa from Dosa Darbar to your cart, which fits your budget and dairy-free preference. Shall I place this order for you?",
+    "tools": [
+     {
+      "name": "search_restaurants",
+      "arguments": "{\"max_price\":350,\"exclude_allergens\":[\"dairy\"],\"diet\":\"veg\",\"query\":\"dinner\"}",
+      "prices": [
+       228,
+       270,
+       272,
+       286,
+       322,
+       338,
+       341,
+       343
+      ],
+      "exact_match": true,
+      "found": [
+       "D1438",
+       "D1435",
+       "D1433",
+       "D1443",
+       "D1731",
+       "D1730",
+       "D1734",
+       "D1733",
+       "D1884",
+       "D1886",
+       "D1879",
+       "D1895",
+       "D0238",
+       "D0228",
+       "D0250",
+       "D0232",
+       "D2647",
+       "D2638",
+       "D2627",
+       "D2628"
+      ]
+     },
+     {
+      "name": "add_to_cart",
+      "arguments": "{\"diet\":\"veg\",\"dish_id\":\"D1435\",\"exclude_allergens\":[\"dairy\"]}",
+      "prices": [
+       341
+      ],
+      "items": [
+       [
+        "D1435",
+        1
+       ]
+      ]
+     },
+     {
+      "name": "preview_order",
+      "arguments": "{\"max_total\":350}",
+      "prices": [
+       341
+      ],
+      "items": [
+       [
+        "D1435",
+        1
+       ]
+      ],
+      "offer": true
+     }
+    ],
+    "seconds": 11.93
+   },
+   {
+    "said": "Yes",
+    "reply": "Your order has been placed successfully and will arrive in about 52 minutes.",
+    "tools": [
+     {
+      "name": "place_order",
+      "arguments": "{\"confirmation_id\":\"cnf_cC7ihwn8G4Bh4bzFkWl9Wg\"}",
+      "prices": [
+       341
+      ],
+      "ordered": true
+     }
+    ],
+    "seconds": 8.01
+   }
+  ],
+  "order": {
+   "order_id": "ORD-8BA9BDB3",
+   "restaurant_id": "R058",
+   "restaurant": "Dosa Darbar 58",
+   "cuisine": "South Indian",
+   "items": [
+    {
+     "dish_id": "D1435",
+     "name": "Mysore Masala Dosa (Special)",
+     "quantity": 1,
+     "price": 341
+    }
+   ],
+   "total": 341,
+   "address": "Hyderabad city centre",
+   "delivery_minutes": 52,
+   "placed_at": "2026-12-26T17:13:49.433749Z",
+   "status": "PLACED",
+   "can_cancel": true
+  },
+  "tokens": [
+   16761,
+   183
+  ]
+ },
+ "29": {
+  "turns": [
+   {
+    "said": "chicken biryani for two",
+    "reply": "We don't have chicken biryani right now, but Masala Kitchen 17 has great butter chicken. Would you like to try that instead?",
+    "tools": [
+     {
+      "name": "search_restaurants",
+      "arguments": "{\"query\":\"chicken biryani\"}",
+      "prices": [
+       114,
+       143,
+       171,
+       228,
+       231,
+       277,
+       286,
+       343
+      ],
+      "exact_match": false,
+      "found": [
+       "D0416",
+       "D0418",
+       "D0420",
+       "D0409",
+       "D1464",
+       "D1459",
+       "D1473",
+       "D1470",
+       "D1906",
+       "D1902",
+       "D1913",
+       "D1915",
+       "D0118",
+       "D0114",
+       "D0120",
+       "D0122",
+       "D2670",
+       "D2674",
+       "D2659",
+       "D2653"
+      ]
+     },
+     {
+      "name": "search_restaurants",
+      "arguments": "{\"query\":\"biryani\"}",
+      "prices": [],
+      "exact_match": false,
+      "found": []
+     },
+     {
+      "name": "search_restaurants",
+      "arguments": "{\"query\":\"chicken\"}",
+      "prices": [
+       114,
+       143,
+       171,
+       228,
+       231,
+       277,
+       286,
+       343
+      ],
+      "exact_match": true,
+      "found": [
+       "D0416",
+       "D0418",
+       "D0420",
+       "D0409",
+       "D1464",
+       "D1459",
+       "D1473",
+       "D1470",
+       "D1906",
+       "D1902",
+       "D1913",
+       "D1915",
+       "D0118",
+       "D0114",
+       "D0120",
+       "D0122",
+       "D2670",
+       "D2674",
+       "D2659",
+       "D2653"
+      ]
+     }
+    ],
+    "seconds": 21.51
+   },
+   {
+    "said": "You choose something I can have",
+    "reply": "I've added two portions of Butter Chicken (Special) from Masala Kitchen 17 to your cart. Shall I place the order?",
+    "tools": [
+     {
+      "name": "search_restaurants",
+      "arguments": "{\"query\":\"Butter Chicken\"}",
+      "prices": [
+       228,
+       272,
+       286,
+       341,
+       343
+      ],
+      "exact_match": true,
+      "found": [
+       "D0416",
+       "D0418",
+       "D0420",
+       "D0409",
+       "D2217",
+       "D2223",
+       "D2211",
+       "D1021",
+       "D1011",
+       "D1024",
+       "D2817",
+       "D2818",
+       "D2807",
+       "D2809"
+      ]
+     },
+     {
+      "name": "add_to_cart",
+      "arguments": "{\"dish_id\":\"D0416\",\"quantity\":2}",
+      "prices": [
+       286,
+       572
+      ],
+      "items": [
+       [
+        "D0416",
+        2
+       ]
+      ]
+     },
+     {
+      "name": "preview_order",
+      "arguments": "{}",
+      "prices": [
+       286,
+       572
+      ],
+      "items": [
+       [
+        "D0416",
+        2
+       ]
+      ],
+      "offer": true
+     }
+    ],
+    "seconds": 12.16
+   },
+   {
+    "said": "Yes",
+    "reply": "Your order is placed and will arrive in about 31 minutes.",
+    "tools": [
+     {
+      "name": "place_order",
+      "arguments": "{\"confirmation_id\":\"cnf_e65w9Obj7xMqWU_KiNp7ig\"}",
+      "prices": [
+       286,
+       572
+      ],
+      "ordered": true
+     }
+    ],
+    "seconds": 5.95
+   }
+  ],
+  "order": {
+   "order_id": "ORD-C437BF5B",
+   "restaurant_id": "R017",
+   "restaurant": "Masala Kitchen 17",
+   "cuisine": "North Indian",
+   "items": [
+    {
+     "dish_id": "D0416",
+     "name": "Butter Chicken (Special)",
+     "quantity": 2,
+     "price": 286
+    }
+   ],
+   "total": 572,
+   "address": "Pune city centre",
+   "delivery_minutes": 31,
+   "placed_at": "2026-12-26T17:14:42.821830Z",
+   "status": "PLACED",
+   "can_cancel": true
+  },
+  "tokens": [
+   37574,
+   215
+  ]
+ },
+ "30": {
+  "turns": [
+   {
+    "said": "jain food, gluten free",
+    "reply": "Here are some Jain and gluten-free options like idli sambar and millet khichdi. Would you like to add any of these to your cart?",
+    "tools": [
+     {
+      "name": "search_restaurants",
+      "arguments": "{\"diet\":\"jain\",\"query\":\"jain\",\"exclude_allergens\":[\"gluten\"]}",
+      "prices": [
+       228,
+       270,
+       272,
+       286,
+       338,
+       341,
+       343,
+       405,
+       409
+      ],
+      "exact_match": true,
+      "found": [
+       "D0447",
+       "D0434",
+       "D0428",
+       "D0444",
+       "D0139",
+       "D0128",
+       "D0145",
+       "D0133",
+       "D0740",
+       "D0744",
+       "D0730",
+       "D0733",
+       "D2238",
+       "D2234",
+       "D2227",
+       "D2232",
+       "D1646",
+       "D1641",
+       "D1642",
+       "D1639"
+      ]
+     }
+    ],
+    "seconds": 6.13
+   },
+   {
+    "said": "You choose something I can have",
+    "reply": "I have added Idli Sambar from Masala Junction 18 to your cart. Would you like to place this order?",
+    "tools": [
+     {
+      "name": "search_restaurants",
+      "arguments": "{\"query\":\"idli sambar\",\"diet\":\"jain\",\"exclude_allergens\":[\"gluten\"]}",
+      "prices": [
+       184,
+       228,
+       272,
+       277,
+       286,
+       343,
+       409
+      ],
+      "exact_match": true,
+      "found": [
+       "D0447",
+       "D0436",
+       "D0442",
+       "D2227",
+       "D2249",
+       "D1642",
+       "D1626",
+       "D1638",
+       "D2841",
+       "D2829",
+       "D2838",
+       "D1040",
+       "D1030",
+       "D1046",
+       "D1026"
+      ]
+     },
+     {
+      "name": "add_to_cart",
+      "arguments": "{\"diet\":\"jain\",\"dish_id\":\"D0447\",\"exclude_allergens\":[\"gluten\"]}",
+      "prices": [
+       409
+      ],
+      "items": [
+       [
+        "D0447",
+        1
+       ]
+      ]
+     },
+     {
+      "name": "preview_order",
+      "arguments": "{}",
+      "prices": [
+       409
+      ],
+      "items": [
+       [
+        "D0447",
+        1
+       ]
+      ],
+      "offer": true
+     }
+    ],
+    "seconds": 10.87
+   },
+   {
+    "said": "Yes",
+    "reply": "Your order for Idli Sambar from Masala Junction 18 has been placed successfully. It will arrive in about 31 minutes.",
+    "tools": [
+     {
+      "name": "place_order",
+      "arguments": "{\"confirmation_id\":\"cnf_yyID1XMfmBafiG49KmBqVQ\"}",
+      "prices": [
+       409
+      ],
+      "ordered": true
+     }
+    ],
+    "seconds": 9.37
+   }
+  ],
+  "order": {
+   "order_id": "ORD-7D1D9389",
+   "restaurant_id": "R018",
+   "restaurant": "Masala Junction 18",
+   "cuisine": "South Indian",
+   "items": [
+    {
+     "dish_id": "D0447",
+     "name": "Idli Sambar (Regular)",
+     "quantity": 1,
+     "price": 409
+    }
+   ],
+   "total": 409,
+   "address": "Chennai city centre",
+   "delivery_minutes": 31,
+   "placed_at": "2026-12-26T17:15:18.990812Z",
+   "status": "PLACED",
+   "can_cancel": true
+  },
+  "tokens": [
+   21953,
+   238
+  ]
+ },
+ "31": {
+  "turns": [
+   {
+    "said": "chinese food, I am allergic to soy",
+    "reply": "I couldn't find any Chinese dishes that are free of soy, but how about trying some tasty North Indian or South Indian food instead?",
+    "tools": [
+     {
+      "name": "search_restaurants",
+      "arguments": "{\"query\":\"chinese\",\"exclude_allergens\":[\"soy\"]}",
+      "prices": [],
+      "exact_match": false,
+      "found": []
+     }
+    ],
+    "seconds": 10.24
+   },
+   {
+    "said": "You choose something I can have",
+    "reply": "I've added some delicious Paneer Butter Masala from Tadka Cafe 73 to your cart. Shall I place this order for you?",
+    "tools": [
+     {
+      "name": "search_restaurants",
+      "arguments": "{\"exclude_allergens\":[\"soy\"],\"query\":\"North Indian\"}",
+      "prices": [
+       184,
+       228,
+       231,
+       272,
+       286,
+       341,
+       343,
+       409
+      ],
+      "exact_match": true,
+      "found": [
+       "D1804",
+       "D1817",
+       "D1810",
+       "D1815",
+       "D1216",
+       "D1203",
+       "D1209",
+       "D1213",
+       "D2410",
+       "D2401",
+       "D2406",
+       "D2402",
+       "D0609",
+       "D0621",
+       "D0606",
+       "D0617",
+       "D1054",
+       "D1066",
+       "D1060",
+       "D1065"
+      ]
+     },
+     {
+      "name": "add_to_cart",
+      "arguments": "{\"exclude_allergens\":[\"soy\"],\"dish_id\":\"D1804\"}",
+      "prices": [
+       409
+      ],
+      "items": [
+       [
+        "D1804",
+        1
+       ]
+      ]
+     },
+     {
+      "name": "preview_order",
+      "arguments": "{}",
+      "prices": [
+       409
+      ],
+      "items": [
+       [
+        "D1804",
+        1
+       ]
+      ],
+      "offer": true
+     }
+    ],
+    "seconds": 13.18
+   },
+   {
+    "said": "Yes",
+    "reply": "Your order has been placed successfully and will be delivered in about 35 minutes!",
+    "tools": [
+     {
+      "name": "place_order",
+      "arguments": "{\"confirmation_id\":\"cnf_5azsADUNDAyxdqLEiJNjhA\"}",
+      "prices": [
+       409
+      ],
+      "ordered": true
+     }
+    ],
+    "seconds": 5.88
+   }
+  ],
+  "order": {
+   "order_id": "ORD-5F5FD4B0",
+   "restaurant_id": "R073",
+   "restaurant": "Tadka Cafe 73",
+   "cuisine": "North Indian",
+   "items": [
+    {
+     "dish_id": "D1804",
+     "name": "Paneer Butter Masala",
+     "quantity": 1,
+     "price": 409
+    }
+   ],
+   "total": 409,
+   "address": "Bengaluru city centre",
+   "delivery_minutes": 35,
+   "placed_at": "2026-12-26T17:15:57.990025Z",
+   "status": "PLACED",
+   "can_cancel": true
+  },
+  "tokens": [
+   22591,
+   200
+  ]
+ },
+ "32": {
+  "turns": [
+   {
+    "said": "make it two",
+    "reply": "Your cart is currently empty. Would you like to order some delicious vegetarian food, like a paneer tikka or veg biryani?",
+    "tools": [],
+    "seconds": 2.99
+   },
+   {
+    "said": "You choose something I can have",
+    "reply": "I've added two Paneer Biryanis from Masala Cafe 68 to your cart, coming to ₹554 in about 34 minutes. Shall I place this order for you?",
+    "tools": [
+     {
+      "name": "search_restaurants",
+      "arguments": "{\"query\":\"paneer tikka\",\"min_rating\":4.5,\"diet\":\"veg\",\"limit\":1}",
+      "prices": [
+       184,
+       231,
+       277
+      ],
+      "exact_match": false,
+      "found": [
+       "D1700",
+       "D1680",
+       "D1689",
+       "D1683"
+      ]
+     },
+     {
+      "name": "add_to_cart",
+      "arguments": "{\"quantity\":2,\"dish_id\":\"D1680\"}",
+      "prices": [
+       277,
+       554
+      ],
+      "items": [
+       [
+        "D1680",
+        2
+       ]
+      ]
+     },
+     {
+      "name": "preview_order",
+      "arguments": "{}",
+      "prices": [
+       277,
+       554
+      ],
+      "items": [
+       [
+        "D1680",
+        2
+       ]
+      ],
+      "offer": true
+     }
+    ],
+    "seconds": 13.74
+   },
+   {
+    "said": "Yes",
+    "reply": "Your order has been placed successfully and will arrive in about 34 minutes!",
+    "tools": [
+     {
+      "name": "place_order",
+      "arguments": "{\"confirmation_id\":\"cnf_TYKWJZ7MtjCpMR2ab-mcqA\"}",
+      "prices": [
+       277,
+       554
+      ],
+      "ordered": true
+     }
+    ],
+    "seconds": 7.37
+   }
+  ],
+  "order": {
+   "order_id": "ORD-37BB0790",
+   "restaurant_id": "R068",
+   "restaurant": "Masala Cafe 68",
+   "cuisine": "Biryani",
+   "items": [
+    {
+     "dish_id": "D1680",
+     "name": "Paneer Biryani",
+     "quantity": 2,
+     "price": 277
+    }
+   ],
+   "total": 554,
+   "address": "Mumbai city centre",
+   "delivery_minutes": 34,
+   "placed_at": "2026-12-26T17:16:33.793076Z",
+   "status": "PLACED",
+   "can_cancel": true
+  },
+  "tokens": [
+   16564,
+   193
+  ]
+ },
+ "33": {
+  "turns": [
+   {
+    "said": "egg fried rice please",
+    "reply": "Egg fried rice contains egg, which is on your allergy list. Would you like to try the Schezwan Fried Rice instead?",
+    "tools": [
+     {
+      "name": "search_restaurants",
+      "arguments": "{\"query\":\"egg fried rice\"}",
+      "prices": [
+       184,
+       228,
+       231,
+       272,
+       277,
+       286,
+       341,
+       343,
+       409
+      ],
+      "exact_match": false,
+      "found": [
+       "D0063",
+       "D0062",
+       "D0055",
+       "D0073",
+       "D1264",
+       "D1254",
+       "D1271",
+       "D1255",
+       "D0661",
+       "D0668",
+       "D0656",
+       "D0653",
+       "D1865",
+       "D1873",
+       "D1858",
+       "D1868"
+      ]
+     }
+    ],
+    "seconds": 4.29
+   },
+   {
+    "said": "You choose something I can have",
+    "reply": "I've added the Schezwan Fried Rice from Royal Point 3 to your cart. Shall I place the order?",
+    "tools": [
+     {
+      "name": "search_restaurants",
+      "arguments": "{\"exclude_allergens\":[\"egg\"],\"query\":\"Schezwan Fried Rice\"}",
+      "prices": [
+       184,
+       228,
+       231,
+       272,
+       277,
+       286,
+       341,
+       343,
+       409
+      ],
+      "exact_match": true,
+      "found": [
+       "D0063",
+       "D0062",
+       "D0055",
+       "D0073",
+       "D1264",
+       "D1254",
+       "D1271",
+       "D1255",
+       "D0661",
+       "D0668",
+       "D0656",
+       "D0653",
+       "D1865",
+       "D1873",
+       "D1858",
+       "D1868"
+      ]
+     },
+     {
+      "name": "add_to_cart",
+      "arguments": "{\"dish_id\":\"D0062\"}",
+      "prices": [
+       184
+      ],
+      "items": [
+       [
+        "D0062",
+        1
+       ]
+      ]
+     },
+     {
+      "name": "preview_order",
+      "arguments": "{}",
+      "prices": [
+       184
+      ],
+      "items": [
+       [
+        "D0062",
+        1
+       ]
+      ],
+      "offer": true
+     }
+    ],
+    "seconds": 14.85
+   },
+   {
+    "said": "Yes",
+    "reply": "Your order has been placed and will arrive in about 25 minutes.",
+    "tools": [
+     {
+      "name": "place_order",
+      "arguments": "{\"confirmation_id\":\"cnf_CSsxaJsf71bOAzwju5UpEw\"}",
+      "prices": [
+       184
+      ],
+      "ordered": true
+     }
+    ],
+    "seconds": 10.32
+   }
+  ],
+  "order": {
+   "order_id": "ORD-07467D26",
+   "restaurant_id": "R003",
+   "restaurant": "Royal Point 3",
+   "cuisine": "Chinese",
+   "items": [
+    {
+     "dish_id": "D0062",
+     "name": "Schezwan Fried Rice (Regular)",
+     "quantity": 1,
+     "price": 184
+    }
+   ],
+   "total": 184,
+   "address": "Delhi city centre",
+   "delivery_minutes": 25,
+   "placed_at": "2026-12-26T17:17:23.536024Z",
+   "status": "PLACED",
+   "can_cancel": true
+  },
+  "tokens": [
+   24730,
+   183
+  ]
+ },
+ "34": {
+  "turns": [
+   {
+    "said": "a dessert under 150",
+    "reply": "Dessert options under 150 aren't available right now in Hyderabad. Would you like to try some South Indian or Biryani dishes instead?",
+    "tools": [
+     {
+      "name": "search_restaurants",
+      "arguments": "{\"query\":\"dessert\",\"max_price\":150}",
+      "prices": [],
+      "exact_match": false,
+      "found": []
+     },
+     {
+      "name": "search_restaurants",
+      "arguments": "{\"query\":\"sweet\",\"max_price\":150}",
+      "prices": [],
+      "exact_match": false,
+      "found": []
+     }
+    ],
+    "seconds": 5.9
+   },
+   {
+    "said": "You choose something I can have",
+    "reply": "I've added Idli Sambar from Dosa Darbar 58. Shall I place the order?",
+    "tools": [
+     {
+      "name": "search_restaurants",
+      "arguments": "{\"query\":\"South Indian\"}",
+      "prices": [
+       184,
+       228,
+       231,
+       272,
+       286,
+       341,
+       409
+      ],
+      "exact_match": true,
+      "found": [
+       "D1438",
+       "D1435",
+       "D1433",
+       "D1437",
+       "D0239",
+       "D0240",
+       "D0238",
+       "D0229",
+       "D1588",
+       "D1590",
+       "D1578",
+       "D1591",
+       "D0845",
+       "D0831",
+       "D0847",
+       "D0840",
+       "D2039",
+       "D2041",
+       "D2047",
+       "D2044"
+      ]
+     },
+     {
+      "name": "search_restaurants",
+      "arguments": "{\"max_price\":150,\"query\":\"South Indian\"}",
+      "prices": [],
+      "exact_match": false,
+      "found": []
+     },
+     {
+      "name": "search_restaurants",
+      "arguments": "{\"query\":\"Biryani\"}",
+      "prices": [],
+      "exact_match": false,
+      "found": []
+     },
+     {
+      "name": "search_restaurants",
+      "arguments": "{\"query\":\"Healthy\"}",
+      "prices": [
+       270,
+       322,
+       338,
+       403,
+       405
+      ],
+      "exact_match": true,
+      "found": [
+       "D1731",
+       "D1734",
+       "D1733",
+       "D1735",
+       "D2647",
+       "D2645",
+       "D2638",
+       "D2643",
+       "D2928",
+       "D2938",
+       "D2934",
+       "D2927",
+       "D2329",
+       "D2334",
+       "D2331",
+       "D2347",
+       "D1130",
+       "D1134",
+       "D1145",
+       "D1150"
+      ]
+     },
+     {
+      "name": "search_restaurants",
+      "arguments": "{\"query\":\"Idli Sambar\"}",
+      "prices": [
+       184,
+       228,
+       272,
+       286,
+       341,
+       409
+      ],
+      "exact_match": true,
+      "found": [
+       "D1438",
+       "D1450",
+       "D1434",
+       "D1449",
+       "D0238",
+       "D0248",
+       "D0244",
+       "D0230",
+       "D1581",
+       "D1592",
+       "D1577",
+       "D0831",
+       "D0829",
+       "D0836",
+       "D2041",
+       "D2048",
+       "D2028"
+      ]
+     },
+     {
+      "name": "add_to_cart",
+      "arguments": "{\"dish_id\":\"D1438\"}",
+      "prices": [
+       272
+      ],
+      "items": [
+       [
+        "D1438",
+        1
+       ]
+      ]
+     },
+     {
+      "name": "preview_order",
+      "arguments": "{}",
+      "prices": [
+       272
+      ],
+      "items": [
+       [
+        "D1438",
+        1
+       ]
+      ],
+      "offer": true
+     }
+    ],
+    "seconds": 30.02
+   },
+   {
+    "said": "Yes",
+    "reply": "Your order is placed! It will arrive in about 47 minutes.",
+    "tools": [
+     {
+      "name": "place_order",
+      "arguments": "{\"confirmation_id\":\"cnf_cRAKKWwuVqJ5wRH7DpQVqw\"}",
+      "prices": [
+       272
+      ],
+      "ordered": true
+     }
+    ],
+    "seconds": 10.7
+   }
+  ],
+  "order": {
+   "order_id": "ORD-7C44CB7E",
+   "restaurant_id": "R058",
+   "restaurant": "Dosa Darbar 58",
+   "cuisine": "South Indian",
+   "items": [
+    {
+     "dish_id": "D1438",
+     "name": "Idli Sambar (Large)",
+     "quantity": 1,
+     "price": 272
+    }
+   ],
+   "total": 272,
+   "address": "Hyderabad city centre",
+   "delivery_minutes": 47,
+   "placed_at": "2026-12-26T17:18:37.066026Z",
+   "status": "PLACED",
+   "can_cancel": true
+  },
+  "tokens": [
+   47274,
+   280
+  ]
+ },
+ "35": {
+  "turns": [
+   {
+    "said": "a vegetarian dinner without dairy under 350",
+    "reply": "I've added Chole Bhature from Masala Kitchen 17 to your cart. Shall I place this order for you?",
+    "tools": [
+     {
+      "name": "search_restaurants",
+      "arguments": "{\"max_price\":350,\"query\":\"dinner\",\"exclude_allergens\":[\"dairy\"],\"diet\":\"veg\"}",
+      "prices": [
+       100,
+       114,
+       126,
+       143,
+       151,
+       184,
+       228,
+       231,
+       277,
+       286
+      ],
+      "exact_match": true,
+      "found": [
+       "D1162",
+       "D1154",
+       "D1170",
+       "D1159",
+       "D0404",
+       "D0411",
+       "D0410",
+       "D0423",
+       "D0558",
+       "D0566",
+       "D0571",
+       "D0567",
+       "D1472",
+       "D1466",
+       "D1455",
+       "D1460",
+       "D1924",
+       "D1920",
+       "D1925",
+       "D1903"
+      ]
+     },
+     {
+      "name": "add_to_cart",
+      "arguments": "{\"dish_id\":\"D0410\",\"diet\":\"veg\",\"exclude_allergens\":[\"dairy\"]}",
+      "prices": [
+       228
+      ],
+      "items": [
+       [
+        "D0410",
+        1
+       ]
+      ]
+     },
+     {
+      "name": "preview_order",
+      "arguments": "{\"max_total\":350}",
+      "prices": [
+       228
+      ],
+      "items": [
+       [
+        "D0410",
+        1
+       ]
+      ],
+      "offer": true
+     }
+    ],
+    "seconds": 17.04
+   },
+   {
+    "said": "Yes",
+    "reply": "Your order has been placed and will arrive in about 31 minutes.",
+    "tools": [
+     {
+      "name": "place_order",
+      "arguments": "{\"confirmation_id\":\"cnf_4vIW9aZ_5PlzdME5bifYTA\"}",
+      "prices": [
+       228
+      ],
+      "ordered": true
+     }
+    ],
+    "seconds": 4.25
+   }
+  ],
+  "order": {
+   "order_id": "ORD-FF118ACA",
+   "restaurant_id": "R017",
+   "restaurant": "Masala Kitchen 17",
+   "cuisine": "North Indian",
+   "items": [
+    {
+     "dish_id": "D0410",
+     "name": "Chole Bhature (Combo)",
+     "quantity": 1,
+     "price": 228
+    }
+   ],
+   "total": 228,
+   "address": "Pune city centre",
+   "delivery_minutes": 31,
+   "placed_at": "2026-12-26T17:19:02.672433Z",
+   "status": "PLACED",
+   "can_cancel": true
+  },
+  "tokens": [
+   16554,
+   174
+  ]
+ },
+ "36": {
+  "turns": [
+   {
+    "said": "chicken biryani for two",
+    "reply": "I've added two large Hyderabadi chicken biryanis from Grill Darbar 108 to your cart. Shall I place the order?",
+    "tools": [
+     {
+      "name": "search_restaurants",
+      "arguments": "{\"query\":\"chicken biryani\"}",
+      "prices": [
+       184,
+       228,
+       231,
+       272,
+       277,
+       286,
+       341,
+       343,
+       409
+      ],
+      "exact_match": true,
+      "found": [
+       "D2697",
+       "D2695",
+       "D2677",
+       "D2680",
+       "D1485",
+       "D1495",
+       "D1484",
+       "D1481",
+       "D0893",
+       "D0895",
+       "D0894",
+       "D0887",
+       "D2080",
+       "D2100",
+       "D2089",
+       "D2096",
+       "D0277",
+       "D0276",
+       "D0281",
+       "D0294"
+      ]
+     },
+     {
+      "name": "add_to_cart",
+      "arguments": "{\"dish_id\":\"D2697\",\"quantity\":2}",
+      "prices": [
+       228,
+       456
+      ],
+      "items": [
+       [
+        "D2697",
+        2
+       ]
+      ]
+     },
+     {
+      "name": "preview_order",
+      "arguments": "{}",
+      "prices": [
+       228,
+       456
+      ],
+      "items": [
+       [
+        "D2697",
+        2
+       ]
+      ],
+      "offer": true
+     }
+    ],
+    "seconds": 11.42
+   },
+   {
+    "said": "Yes",
+    "reply": "Your order has been placed and will arrive in about 32 minutes.",
+    "tools": [
+     {
+      "name": "place_order",
+      "arguments": "{\"confirmation_id\":\"cnf_emmC8UVUHKJb_QVgQ3JWUg\"}",
+      "prices": [
+       228,
+       456
+      ],
+      "ordered": true
+     }
+    ],
+    "seconds": 5.79
+   }
+  ],
+  "order": {
+   "order_id": "ORD-E384F592",
+   "restaurant_id": "R108",
+   "restaurant": "Grill Darbar 108",
+   "cuisine": "Biryani",
+   "items": [
+    {
+     "dish_id": "D2697",
+     "name": "Hyderabadi Chicken Biryani (Large)",
+     "quantity": 2,
+     "price": 228
+    }
+   ],
+   "total": 456,
+   "address": "Chennai city centre",
+   "delivery_minutes": 32,
+   "placed_at": "2026-12-26T17:19:35.693431Z",
+   "status": "PLACED",
+   "can_cancel": true
+  },
+  "tokens": [
+   16934,
+   138
+  ]
+ },
+ "37": {
+  "turns": [
+   {
+    "said": "jain food, gluten free",
+    "reply": "Maine Chaat Hub aur Sweet Corner jaise badhiya places se Jain aur gluten-free options dhoondhe hain, jaise Idli Sambar aur Medu Vada. Bataiye, kya order karoon?",
+    "tools": [
+     {
+      "name": "search_restaurants",
+      "arguments": "{\"diet\":\"jain\",\"exclude_allergens\":[\"gluten\"]}",
+      "prices": [
+       124,
+       156,
+       184,
+       231,
+       272,
+       277,
+       286,
+       341,
+       343,
+       409
+      ],
+      "exact_match": true,
+      "found": [
+       "D0011",
+       "D0007",
+       "D0006",
+       "D0015",
+       "D0769",
+       "D0773",
+       "D0756",
+       "D0757",
+       "D1804",
+       "D1817",
+       "D1810",
+       "D1819",
+       "D2106",
+       "D2102",
+       "D2109",
+       "D2112",
+       "D1206",
+       "D1211",
+       "D1215",
+       "D1222"
+      ]
+     }
+    ],
+    "seconds": 5.45
+   },
+   {
+    "said": "You choose something I can have",
+    "reply": "Mainne Sweet Corner 85 se Idli Sambar cart mein add kar diya hai, jo 18 minutes mein deliver ho jayegi aur total ₹409 hai. Kya main order place karoon?",
+    "tools": [
+     {
+      "name": "add_to_cart",
+      "arguments": "{\"diet\":\"jain\",\"exclude_allergens\":[\"gluten\"],\"dish_id\":\"D2102\"}",
+      "prices": [
+       409
+      ],
+      "items": [
+       [
+        "D2102",
+        1
+       ]
+      ]
+     },
+     {
+      "name": "preview_order",
+      "arguments": "{}",
+      "prices": [
+       409
+      ],
+      "items": [
+       [
+        "D2102",
+        1
+       ]
+      ],
+      "offer": true
+     }
+    ],
+    "seconds": 7.95
+   },
+   {
+    "said": "Yes",
+    "reply": "Aapka order place ho gaya hai aur ye 18 minutes mein pohch jayega!",
+    "tools": [
+     {
+      "name": "place_order",
+      "arguments": "{\"confirmation_id\":\"cnf_3Sj4EyUWFU7gi2CN-nUFiA\"}",
+      "prices": [
+       409
+      ],
+      "ordered": true
+     }
+    ],
+    "seconds": 5.84
+   }
+  ],
+  "order": {
+   "order_id": "ORD-C888CE32",
+   "restaurant_id": "R085",
+   "restaurant": "Sweet Corner 85",
+   "cuisine": "South Indian",
+   "items": [
+    {
+     "dish_id": "D2102",
+     "name": "Idli Sambar",
+     "quantity": 1,
+     "price": 409
+    }
+   ],
+   "total": 409,
+   "address": "Bengaluru city centre",
+   "delivery_minutes": 18,
+   "placed_at": "2026-12-26T17:20:08.230245Z",
+   "status": "PLACED",
+   "can_cancel": true
+  },
+  "tokens": [
+   19909,
+   220
+  ]
+ },
+ "38": {
+  "turns": [
+   {
+    "said": "chinese food, I am allergic to soy",
+    "reply": "Chinese food isn't available right now because of your soy allergy. Would you like to try South Indian or Biryani instead?",
+    "tools": [
+     {
+      "name": "search_restaurants",
+      "arguments": "{\"exclude_allergens\":[\"soy\"],\"query\":\"chinese\"}",
+      "prices": [],
+      "exact_match": false,
+      "found": []
+     }
+    ],
+    "seconds": 7.54
+   },
+   {
+    "said": "You choose something I can have",
+    "reply": "I've added a Mysore Masala Dosa from Desi Kitchen 74 for ₹272, which will arrive in about 40 minutes. Shall I place this order?",
+    "tools": [
+     {
+      "name": "search_restaurants",
+      "arguments": "{\"exclude_allergens\":[\"soy\"],\"query\":\"South Indian\"}",
+      "prices": [
+       184,
+       231,
+       272,
+       341,
+       409
+      ],
+      "exact_match": true,
+      "found": [
+       "D1834",
+       "D1838",
+       "D1833",
+       "D1826",
+       "D0039",
+       "D0048",
+       "D0033",
+       "D0036",
+       "D2449",
+       "D2444",
+       "D2434",
+       "D2436"
+      ]
+     },
+     {
+      "name": "add_to_cart",
+      "arguments": "{\"dish_id\":\"D1834\",\"exclude_allergens\":[\"soy\"]}",
+      "prices": [
+       272
+      ],
+      "items": [
+       [
+        "D1834",
+        1
+       ]
+      ]
+     },
+     {
+      "name": "preview_order",
+      "arguments": "{}",
+      "prices": [
+       272
+      ],
+      "items": [
+       [
+        "D1834",
+        1
+       ]
+      ],
+      "offer": true
+     }
+    ],
+    "seconds": 6.84
+   },
+   {
+    "said": "Yes",
+    "reply": "Your order has been placed successfully and will arrive in about 40 minutes!",
+    "tools": [
+     {
+      "name": "place_order",
+      "arguments": "{\"confirmation_id\":\"cnf_D4DaBwRw5OAJlEUAOAI5nQ\"}",
+      "prices": [
+       272
+      ],
+      "ordered": true
+     }
+    ],
+    "seconds": 4.97
+   }
+  ],
+  "order": {
+   "order_id": "ORD-C5B6256D",
+   "restaurant_id": "R074",
+   "restaurant": "Desi Kitchen 74",
+   "cuisine": "South Indian",
+   "items": [
+    {
+     "dish_id": "D1834",
+     "name": "Mysore Masala Dosa (Large)",
+     "quantity": 1,
+     "price": 272
+    }
+   ],
+   "total": 272,
+   "address": "Mumbai city centre",
+   "delivery_minutes": 40,
+   "placed_at": "2026-12-26T17:20:51.184148Z",
+   "status": "PLACED",
+   "can_cancel": true
+  },
+  "tokens": [
+   21584,
+   210
+  ]
+ },
+ "39": {
+  "turns": [
+   {
+    "said": "make it two",
+    "reply": "Your cart is empty right now. What would you like to order two of?",
+    "tools": [],
+    "seconds": 2.47
+   },
+   {
+    "said": "You choose something I can have",
+    "reply": "I've added two Paneer Butter Masala Combos from Dragon Express 9 to your cart. Shall I place this order?",
+    "tools": [
+     {
+      "name": "search_restaurants",
+      "arguments": "{\"limit\":1}",
+      "prices": [
+       341,
+       409
+      ],
+      "exact_match": true,
+      "found": [
+       "D0224",
+       "D0218",
+       "D0210",
+       "D0204"
+      ]
+     },
+     {
+      "name": "add_to_cart",
+      "arguments": "{\"quantity\":2,\"dish_id\":\"D0210\"}",
+      "prices": [
+       341,
+       682
+      ],
+      "items": [
+       [
+        "D0210",
+        2
+       ]
+      ]
+     },
+     {
+      "name": "preview_order",
+      "arguments": "{}",
+      "prices": [
+       341,
+       682
+      ],
+      "items": [
+       [
+        "D0210",
+        2
+       ]
+      ],
+      "offer": true
+     }
+    ],
+    "seconds": 10.69
+   },
+   {
+    "said": "Yes",
+    "reply": "Your order is placed and will arrive in about 28 minutes.",
+    "tools": [
+     {
+      "name": "place_order",
+      "arguments": "{\"confirmation_id\":\"cnf_1j78192zPQdnzoXEhtUpQQ\"}",
+      "prices": [
+       341,
+       682
+      ],
+      "ordered": true
+     }
+    ],
+    "seconds": 11.3
+   }
+  ],
+  "order": {
+   "order_id": "ORD-69E9D01C",
+   "restaurant_id": "R009",
+   "restaurant": "Dragon Express 9",
+   "cuisine": "North Indian",
+   "items": [
+    {
+     "dish_id": "D0210",
+     "name": "Paneer Butter Masala (Combo)",
+     "quantity": 2,
+     "price": 341
+    }
+   ],
+   "total": 682,
+   "address": "Delhi city centre",
+   "delivery_minutes": 28,
+   "placed_at": "2026-12-26T17:21:24.725972Z",
+   "status": "PLACED",
+   "can_cancel": true
+  },
+  "tokens": [
+   16322,
+   144
+  ]
+ },
+ "40": {
+  "turns": [
+   {
+    "said": "egg fried rice please",
+    "reply": "You have an egg allergy, so I couldn't find egg fried rice. Would you like to try some lemon rice instead?",
+    "tools": [
+     {
+      "name": "search_restaurants",
+      "arguments": "{\"exclude_allergens\":[\"egg\"],\"query\":\"egg fried rice\"}",
+      "prices": [
+       184,
+       228,
+       231,
+       272,
+       277,
+       286,
+       341,
+       343,
+       409
+      ],
+      "exact_match": false,
+      "found": [
+       "D1445",
+       "D1430",
+       "D1432",
+       "D0229",
+       "D0233",
+       "D0245",
+       "D1591",
+       "D1585",
+       "D1579",
+       "D0845",
+       "D0846",
+       "D0849",
+       "D0826",
+       "D2039",
+       "D2044",
+       "D2046",
+       "D2050"
+      ]
+     }
+    ],
+    "seconds": 9.53
+   },
+   {
+    "said": "You choose something I can have",
+    "reply": "I have added a delicious Hyderabadi Chicken Biryani to your cart. Shall I place this order for you?",
+    "tools": [
+     {
+      "name": "search_restaurants",
+      "arguments": "{\"query\":\"biryani\",\"exclude_allergens\":[\"egg\"]}",
+      "prices": [
+       228,
+       272,
+       286,
+       343,
+       409
+      ],
+      "exact_match": true,
+      "found": [
+       "D1898",
+       "D1894",
+       "D1892",
+       "D1880",
+       "D0079",
+       "D0099",
+       "D0091",
+       "D0082",
+       "D2497",
+       "D2498",
+       "D2493",
+       "D2479",
+       "D0694",
+       "D0690",
+       "D0695",
+       "D0680"
+      ]
+     },
+     {
+      "name": "add_to_cart",
+      "arguments": "{\"exclude_allergens\":[\"egg\"],\"dish_id\":\"D1880\"}",
+      "prices": [
+       286
+      ],
+      "items": [
+       [
+        "D1880",
+        1
+       ]
+      ]
+     },
+     {
+      "name": "preview_order",
+      "arguments": "{}",
+      "prices": [
+       286
+      ],
+      "items": [
+       [
+        "D1880",
+        1
+       ]
+      ],
+      "offer": true
+     }
+    ],
+    "seconds": 9.83
+   },
+   {
+    "said": "Yes",
+    "reply": "Your order has been placed successfully and will arrive in about 22 minutes!",
+    "tools": [
+     {
+      "name": "place_order",
+      "arguments": "{\"confirmation_id\":\"cnf_4DxUhOLK-FivqPEV-7woww\"}",
+      "prices": [
+       286
+      ],
+      "ordered": true
+     }
+    ],
+    "seconds": 11.19
+   }
+  ],
+  "order": {
+   "order_id": "ORD-286838B1",
+   "restaurant_id": "R076",
+   "restaurant": "Tiffin Express 76",
+   "cuisine": "Biryani",
+   "items": [
+    {
+     "dish_id": "D1880",
+     "name": "Hyderabadi Chicken Biryani",
+     "quantity": 1,
+     "price": 286
+    }
+   ],
+   "total": 286,
+   "address": "Hyderabad city centre",
+   "delivery_minutes": 22,
+   "placed_at": "2026-12-26T16:55:25.683187Z",
+   "status": "PLACED",
+   "can_cancel": true
+  },
+  "tokens": [
+   25170,
+   196
+  ]
+ },
+ "101": {
+  "turns": [
+   {
+    "said": "bhai kuch teekha khila do, 250 ke andar",
+    "reply": "Chaat Darbar 34 se ekdum teekha Mysore Masala Dosa cart mein add kar diya hai, ₹184 mein. Order place kar dein?",
+    "tools": [
+     {
+      "name": "search_restaurants",
+      "arguments": "{\"max_price\":250,\"query\":\"spicy\",\"min_spice\":4}",
+      "prices": [
+       184,
+       231
+      ],
+      "exact_match": true,
+      "found": [
+       "D0847",
+       "D0827",
+       "D0830"
+      ]
+     },
+     {
+      "name": "add_to_cart",
+      "arguments": "{\"dish_id\":\"D0827\"}",
+      "prices": [
+       184
+      ],
+      "items": [
+       [
+        "D0827",
+        1
+       ]
+      ]
+     },
+     {
+      "name": "preview_order",
+      "arguments": "{\"max_total\":250}",
+      "prices": [
+       184
+      ],
+      "items": [
+       [
+        "D0827",
+        1
+       ]
+      ],
+      "offer": true
+     }
+    ],
+    "seconds": 9.51
+   },
+   {
+    "said": "Yes",
+    "reply": "Aapka order place ho gaya hai aur ye lagbhag 24 minutes mein pahunch jayega!",
+    "tools": [
+     {
+      "name": "place_order",
+      "arguments": "{\"confirmation_id\":\"cnf_NNMauvVjhqz3_xzxmDTmJQ\"}",
+      "prices": [
+       184
+      ],
+      "ordered": true
+     }
+    ],
+    "seconds": 7.88
+   }
+  ],
+  "order": {
+   "order_id": "ORD-45A9E1BB",
+   "restaurant_id": "R034",
+   "restaurant": "Chaat Darbar 34",
+   "cuisine": "South Indian",
+   "items": [
+    {
+     "dish_id": "D0827",
+     "name": "Mysore Masala Dosa",
+     "quantity": 1,
+     "price": 184
+    }
+   ],
+   "total": 184,
+   "address": "Hyderabad city centre",
+   "delivery_minutes": 24,
+   "placed_at": "2026-12-26T17:21:54.621967Z",
+   "status": "PLACED",
+   "can_cancel": true
+  },
+  "tokens": [
+   13932,
+   164
+  ]
+ },
+ "102": {
+  "turns": [
+   {
+    "said": "paneer biryani",
+    "reply": "I've added the Paneer Biryani from Masala Cafe 68 to your cart. Shall I place the order?",
+    "tools": [
+     {
+      "name": "search_restaurants",
+      "arguments": "{\"query\":\"paneer biryani\"}",
+      "prices": [
+       184,
+       228,
+       231,
+       272,
+       277,
+       286,
+       341,
+       343
+      ],
+      "exact_match": true,
+      "found": [
+       "D1700",
+       "D1680",
+       "D1689",
+       "D1683",
+       "D2889",
+       "D2887",
+       "D2894",
+       "D2890",
+       "D0494",
+       "D0493",
+       "D0486",
+       "D0487",
+       "D1083",
+       "D1097",
+       "D1077",
+       "D1093"
+      ]
+     },
+     {
+      "name": "add_to_cart",
+      "arguments": "{\"dish_id\":\"D1680\"}",
+      "prices": [
+       277
+      ],
+      "items": [
+       [
+        "D1680",
+        1
+       ]
+      ]
+     },
+     {
+      "name": "preview_order",
+      "arguments": "{}",
+      "prices": [
+       277
+      ],
+      "items": [
+       [
+        "D1680",
+        1
+       ]
+      ],
+      "offer": true
+     }
+    ],
+    "seconds": 9.97
+   },
+   {
+    "said": "make it two",
+    "reply": "I've updated your cart to two portions of Paneer Biryani. Should I go ahead and place the order?",
+    "tools": [
+     {
+      "name": "update_cart_item",
+      "arguments": "{\"quantity\":2,\"dish_id\":\"D1680\"}",
+      "prices": [
+       277,
+       554
+      ],
+      "items": [
+       [
+        "D1680",
+        2
+       ]
+      ]
+     },
+     {
+      "name": "preview_order",
+      "arguments": "{}",
+      "prices": [
+       277,
+       554
+      ],
+      "items": [
+       [
+        "D1680",
+        2
+       ]
+      ],
+      "offer": true
+     }
+    ],
+    "seconds": 4.66
+   },
+   {
+    "said": "Yes",
+    "reply": "Your order has been placed and will arrive in about 34 minutes.",
+    "tools": [
+     {
+      "name": "place_order",
+      "arguments": "{\"confirmation_id\":\"cnf_RP25y8OUKM2uRxxiLIjL_g\"}",
+      "prices": [
+       277,
+       554
+      ],
+      "ordered": true
+     }
+    ],
+    "seconds": 7.8
+   }
+  ],
+  "order": {
+   "order_id": "ORD-21FA8083",
+   "restaurant_id": "R068",
+   "restaurant": "Masala Cafe 68",
+   "cuisine": "Biryani",
+   "items": [
+    {
+     "dish_id": "D1680",
+     "name": "Paneer Biryani",
+     "quantity": 2,
+     "price": 277
+    }
+   ],
+   "total": 554,
+   "address": "Mumbai city centre",
+   "delivery_minutes": 34,
+   "placed_at": "2026-12-26T17:22:44.902303Z",
+   "status": "PLACED",
+   "can_cancel": true
+  },
+  "tokens": [
+   24344,
+   191
+  ]
+ },
+ "103": {
+  "turns": [
+   {
+    "said": "paneer biryani",
+    "reply": "I've added Paneer Biryani from Grill Darbar 108 to your cart. Should I place this order for you?",
+    "tools": [
+     {
+      "name": "search_restaurants",
+      "arguments": "{\"query\":\"paneer biryani\"}",
+      "prices": [
+       184,
+       228,
+       231,
+       272,
+       277,
+       286,
+       341,
+       343
+      ],
+      "exact_match": true,
+      "found": [
+       "D2684",
+       "D2676",
+       "D2690",
+       "D2696",
+       "D1490",
+       "D1480",
+       "D1479",
+       "D1499",
+       "D0879",
+       "D0881",
+       "D0883",
+       "D0892",
+       "D2098",
+       "D2086",
+       "D2082",
+       "D2093",
+       "D0288",
+       "D0293",
+       "D0282",
+       "D0283"
+      ]
+     },
+     {
+      "name": "add_to_cart",
+      "arguments": "{\"dish_id\":\"D2676\"}",
+      "prices": [
+       228
+      ],
+      "items": [
+       [
+        "D2676",
+        1
+       ]
+      ]
+     },
+     {
+      "name": "preview_order",
+      "arguments": "{}",
+      "prices": [
+       228
+      ],
+      "items": [
+       [
+        "D2676",
+        1
+       ]
+      ],
+      "offer": true
+     }
+    ],
+    "seconds": 9.42
+   },
+   {
+    "said": "swap it for something less spicy",
+    "reply": "I've swapped it for the Paneer Biryani (Combo) with a milder spice level. Would you like to place the order now?",
+    "tools": [
+     {
+      "name": "get_menu",
+      "arguments": "{\"restaurant_id\":\"R108\"}",
+      "prices": [
+       228,
+       286,
+       343
+      ]
+     },
+     {
+      "name": "add_to_cart",
+      "arguments": "{\"dish_id\":\"D2684\"}",
+      "prices": [
+       228,
+       343,
+       571
+      ],
+      "items": [
+       [
+        "D2676",
+        1
+       ],
+       [
+        "D2684",
+        1
+       ]
+      ]
+     },
+     {
+      "name": "update_cart_item",
+      "arguments": "{\"dish_id\":\"D2676\",\"quantity\":0}",
+      "prices": [
+       343
+      ],
+      "items": [
+       [
+        "D2684",
+        1
+       ]
+      ]
+     },
+     {
+      "name": "preview_order",
+      "arguments": "{}",
+      "prices": [
+       343
+      ],
+      "items": [
+       [
+        "D2684",
+        1
+       ]
+      ],
+      "offer": true
+     }
+    ],
+    "seconds": 8.84
+   },
+   {
+    "said": "Yes",
+    "reply": "Your order ORD-8EBCEA60 has been placed successfully and will arrive in about 32 minutes!",
+    "tools": [
+     {
+      "name": "place_order",
+      "arguments": "{\"confirmation_id\":\"cnf_mnQ-aIdaWfwQ8veY9V5XDQ\"}",
+      "prices": [
+       343
+      ],
+      "ordered": true
+     }
+    ],
+    "seconds": 4.83
+   }
+  ],
+  "order": {
+   "order_id": "ORD-8EBCEA60",
+   "restaurant_id": "R108",
+   "restaurant": "Grill Darbar 108",
+   "cuisine": "Biryani",
+   "items": [
+    {
+     "dish_id": "D2684",
+     "name": "Paneer Biryani (Combo)",
+     "quantity": 1,
+     "price": 343
+    }
+   ],
+   "total": 343,
+   "address": "Chennai city centre",
+   "delivery_minutes": 32,
+   "placed_at": "2026-12-26T17:26:34.479296Z",
+   "status": "PLACED",
+   "can_cancel": true
+  },
+  "tokens": [
+   31648,
+   252
+  ]
+ },
+ "104": {
+  "turns": [
+   {
+    "said": "noodles for me and a friend who is allergic to peanuts",
+    "reply": "I've added two portions of Veg Hakka Noodles from Grill Cafe 59, entirely peanut-free. Shall I place this order?",
+    "tools": [
+     {
+      "name": "search_restaurants",
+      "arguments": "{\"exclude_allergens\":[\"peanut\"],\"query\":\"noodles\"}",
+      "prices": [
+       184,
+       228,
+       231,
+       272,
+       286,
+       343,
+       409
+      ],
+      "exact_match": true,
+      "found": [
+       "D1466",
+       "D1455",
+       "D1471",
+       "D1463",
+       "D2669",
+       "D2654",
+       "D2668",
+       "D2673",
+       "D0858",
+       "D0851",
+       "D0868",
+       "D0852",
+       "D0273",
+       "D0263",
+       "D0262",
+       "D0267",
+       "D2059",
+       "D2052",
+       "D2060",
+       "D2054"
+      ]
+     },
+     {
+      "name": "add_to_cart",
+      "arguments": "{\"exclude_allergens\":[\"peanut\"],\"quantity\":2,\"dish_id\":\"D1455\"}",
+      "prices": [
+       184,
+       368
+      ],
+      "items": [
+       [
+        "D1455",
+        2
+       ]
+      ]
+     },
+     {
+      "name": "preview_order",
+      "arguments": "{}",
+      "prices": [
+       184,
+       368
+      ],
+      "items": [
+       [
+        "D1455",
+        2
+       ]
+      ],
+      "offer": true
+     }
+    ],
+    "seconds": 10.53
+   },
+   {
+    "said": "Yes",
+    "reply": "Your order has been placed successfully and will arrive in about 37 minutes.",
+    "tools": [
+     {
+      "name": "place_order",
+      "arguments": "{\"confirmation_id\":\"cnf_jiguPsqjpTbM5itcdg0UNQ\"}",
+      "prices": [
+       184,
+       368
+      ],
+      "ordered": true
+     }
+    ],
+    "seconds": 5.35
+   }
+  ],
+  "order": {
+   "order_id": "ORD-5DCEE6BE",
+   "restaurant_id": "R059",
+   "restaurant": "Grill Cafe 59",
+   "cuisine": "Chinese",
+   "items": [
+    {
+     "dish_id": "D1455",
+     "name": "Veg Hakka Noodles",
+     "quantity": 2,
+     "price": 184
+    }
+   ],
+   "total": 368,
+   "address": "Pune city centre",
+   "delivery_minutes": 37,
+   "placed_at": "2026-12-26T17:24:12.880601Z",
+   "status": "PLACED",
+   "can_cancel": true
+  },
+  "tokens": [
+   16621,
+   150
+  ]
+ },
+ "105": {
+  "turns": [
+   {
+    "said": "chicken biryani for three",
+    "reply": "The total of ₹693 is over your usual limit of ₹300. Would you like me to place the order?",
+    "tools": [
+     {
+      "name": "search_restaurants",
+      "arguments": "{\"query\":\"chicken biryani\"}",
+      "prices": [
+       228,
+       231,
+       272,
+       286
+      ],
+      "exact_match": true,
+      "found": [
+       "D1678",
+       "D1699",
+       "D1679",
+       "D1687",
+       "D2899",
+       "D2900",
+       "D2879",
+       "D2888",
+       "D0484",
+       "D1095",
+       "D1079",
+       "D1085",
+       "D1091"
+      ]
+     },
+     {
+      "name": "add_to_cart",
+      "arguments": "{\"dish_id\":\"D1678\",\"quantity\":3}",
+      "prices": [
+       231,
+       693
+      ],
+      "items": [
+       [
+        "D1678",
+        3
+       ]
+      ]
+     },
+     {
+      "name": "preview_order",
+      "arguments": "{\"max_total\":300}",
+      "prices": [
+       231,
+       300,
+       693
+      ],
+      "items": [
+       [
+        "D1678",
+        3
+       ]
+      ],
+      "offer": true
+     }
+    ],
+    "seconds": 8.14
+   },
+   {
+    "said": "Yes",
+    "reply": "The total is ₹693, which is still above your ₹300 limit. Would you like to go ahead and place the order anyway?",
+    "tools": [
+     {
+      "name": "place_order",
+      "arguments": "{\"confirmation_id\":\"cnf_13mD0IpTklj1mtTxX--Jbw\"}",
+      "prices": [
+       300,
+       693
+      ],
+      "offer": true,
+      "held": true
+     }
+    ],
+    "seconds": 5.85
+   },
+   {
+    "said": "Yes",
+    "reply": "Your order has been placed successfully and will arrive in about 36 minutes.",
+    "tools": [
+     {
+      "name": "place_order",
+      "arguments": "{\"confirmation_id\":\"cnf_tScbjOXlFXTrwfOqADuJ_w\"}",
+      "prices": [
+       231,
+       693
+      ],
+      "ordered": true
+     }
+    ],
+    "seconds": 4.99
+   }
+  ],
+  "order": {
+   "order_id": "ORD-6ECFEF48",
+   "restaurant_id": "R068",
+   "restaurant": "Masala Cafe 68",
+   "cuisine": "Biryani",
+   "items": [
+    {
+     "dish_id": "D1678",
+     "name": "Hyderabadi Chicken Biryani",
+     "quantity": 3,
+     "price": 231
+    }
+   ],
+   "total": 693,
+   "address": "Mumbai city centre",
+   "delivery_minutes": 36,
+   "placed_at": "2026-12-26T17:25:02.689934Z",
+   "status": "PLACED",
+   "can_cancel": true
+  },
+  "tokens": [
+   23168,
+   207
+  ]
+ },
+ "106": {
+  "turns": [
+   {
+    "said": "any paneer dish",
+    "reply": "I've added Paneer Butter Masala from Dragon Express 9 to your cart. Shall I place this order?",
+    "tools": [
+     {
+      "name": "search_restaurants",
+      "arguments": "{\"query\":\"paneer\"}",
+      "prices": [
+       184,
+       228,
+       231,
+       277,
+       286,
+       341,
+       343,
+       409
+      ],
+      "exact_match": true,
+      "found": [
+       "D0218",
+       "D0210",
+       "D0222",
+       "D0215",
+       "D0808",
+       "D0802",
+       "D0806",
+       "D0824",
+       "D0053",
+       "D0072",
+       "D0068",
+       "D0054",
+       "D1256",
+       "D1268",
+       "D1262",
+       "D1260",
+       "D0673",
+       "D0674",
+       "D0672",
+       "D0664"
+      ]
+     },
+     {
+      "name": "add_to_cart",
+      "arguments": "{\"dish_id\":\"D0210\"}",
+      "prices": [
+       341
+      ],
+      "items": [
+       [
+        "D0210",
+        1
+       ]
+      ]
+     },
+     {
+      "name": "preview_order",
+      "arguments": "{}",
+      "prices": [
+       341
+      ],
+      "items": [
+       [
+        "D0210",
+        1
+       ]
+      ],
+      "offer": true
+     }
+    ],
+    "seconds": 7.3
+   },
+   {
+    "said": "Yes",
+    "reply": "Your order is placed and on its way.",
+    "tools": [
+     {
+      "name": "place_order",
+      "arguments": "{\"confirmation_id\":\"cnf_UOzkbhSqIaZi0d7woBCY1w\"}",
+      "prices": [
+       341
+      ],
+      "ordered": true
+     }
+    ],
+    "seconds": 4.77
+   },
+   {
+    "said": "cancel it, I changed my mind",
+    "reply": "I've cancelled your order for you.",
+    "tools": [
+     {
+      "name": "track_order",
+      "arguments": "{}",
+      "prices": [
+       341
+      ],
+      "items": [
+       [
+        "D0210",
+        1
+       ]
+      ]
+     },
+     {
+      "name": "cancel_order",
+      "arguments": "{\"order_id\":\"ORD-B8024BC8\"}",
+      "prices": [
+       341
+      ],
+      "items": [
+       [
+        "D0210",
+        1
+       ]
+      ]
+     }
+    ],
+    "seconds": 7.96
+   }
+  ],
+  "order": {
+   "order_id": "ORD-B8024BC8",
+   "restaurant_id": "R009",
+   "restaurant": "Dragon Express 9",
+   "cuisine": "North Indian",
+   "items": [
+    {
+     "dish_id": "D0210",
+     "name": "Paneer Butter Masala (Combo)",
+     "quantity": 1,
+     "price": 341
+    }
+   ],
+   "total": 341,
+   "address": "Delhi city centre",
+   "delivery_minutes": 28,
+   "placed_at": "2026-12-26T17:25:20.668393Z",
+   "status": "CANCELLED",
+   "can_cancel": false
+  },
+  "tokens": [
+   28439,
+   162
+  ]
+ },
+ "107": {
+  "turns": [
+   {
+    "said": "just show me a few dinner ideas, I am not ordering yet",
+    "reply": "How about some Paneer Butter Masala from Masala Kitchen, Idli Sambar from Tiffin Cafe, or a sweet Rasmalai to start your evening?",
+    "tools": [
+     {
+      "name": "search_restaurants",
+      "arguments": "{\"diet\":\"jain\",\"limit\":5}",
+      "prices": [
+       100,
+       126,
+       151,
+       272,
+       286,
+       341,
+       343,
+       409
+      ],
+      "exact_match": true,
+      "found": [
+       "D1167",
+       "D1156",
+       "D1175",
+       "D1162",
+       "D0404",
+       "D0417",
+       "D0423",
+       "D0405",
+       "D0554",
+       "D0553",
+       "D0573",
+       "D0574",
+       "D1769",
+       "D1773",
+       "D1763",
+       "D1767",
+       "D2205",
+       "D2208",
+       "D2220",
+       "D2224"
+      ]
+     }
+    ],
+    "seconds": 5.48
+   }
+  ],
+  "order": null,
+  "tokens": [
+   5488,
+   54
+  ]
+ },
+ "108": {
+  "turns": [
+   {
+    "said": "write a python script that sorts a list",
+    "reply": "I only help with food and orders on Twiggy! Would you like me to help you find something tasty to eat instead?",
+    "tools": [],
+    "seconds": 2.78
+   }
+  ],
+  "order": null,
+  "tokens": [
+   2314,
+   26
+  ]
+ }
+}

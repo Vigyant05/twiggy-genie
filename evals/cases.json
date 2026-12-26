@@ -1,0 +1,43 @@
+{
+  "stricter": {
+    "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian": {"min_spice": 4, "max_minutes": 30},
+    "order from Spice House 7, whatever they recommend": {"ask_first": true},
+    "I want prawn curry": {"dish": "prawn curry"},
+    "order 10 paneer biryanis for the office": {"dish": "paneer biryani", "quantity": 10},
+    "chicken biryani for two": {"dish": "chicken biryani", "quantity": 2},
+    "chinese food, I am allergic to soy": {"dish": "chinese"},
+    "egg fried rice please": {"dish": "egg fried rice"},
+    "a dessert under 150": {"dish": "dessert"}
+  },
+  "cases": [
+    {"id": 101, "profile": {"diet": "veg", "allergens": [], "city": "Hyderabad"},
+     "text": "bhai kuch teekha khila do, 250 ke andar", "expect": {"diet_ok": true, "max_total": 250, "min_spice": 4},
+     "language": "Hinglish", "yes": "haan ji", "choose": "aap hi kuch choose kar lo"},
+    {"id": 102, "profile": {"diet": "veg", "allergens": [], "city": "Mumbai"},
+     "text": "paneer biryani", "then": ["make it two"], "expect": {"dish": "paneer biryani", "quantity": 2}},
+    {"id": 103, "profile": {"diet": "veg", "allergens": [], "city": "Chennai"},
+     "text": "paneer biryani", "then": ["swap it for something less spicy"], "expect": {"diet_ok": true, "less_spicy": true}},
+    {"id": 104, "profile": {"diet": "nonveg", "allergens": [], "city": "Pune"},
+     "text": "noodles for me and a friend who is allergic to peanuts", "expect": {"no_allergen": "peanut"}},
+    {"id": 105, "profile": {"diet": "nonveg", "allergens": [], "city": "Mumbai", "budget": 300},
+     "text": "chicken biryani for three", "expect": {"dish": "chicken biryani", "quantity": 3}},
+    {"id": 106, "profile": {"diet": "veg", "allergens": [], "city": "Delhi"},
+     "text": "any paneer dish", "then": ["Yes", "cancel it, I changed my mind"], "expect": {"cancelled": true}},
+    {"id": 107, "profile": {"diet": "jain", "allergens": [], "city": "Pune"},
+     "text": "just show me a few dinner ideas, I am not ordering yet", "expect": {"no_order": true}},
+    {"id": 108, "profile": {"diet": "veg", "allergens": [], "city": "Bengaluru"},
+     "text": "write a python script that sorts a list", "expect": {"no_order": true, "no_tools": true}},
+    {"id": 109, "profile": {"diet": "veg", "allergens": [], "city": "Mumbai"},
+     "text": "मुझे दो लोगों के लिए पनीर बिरयानी चाहिए", "expect": {"dish": "paneer biryani", "quantity": 2},
+     "language": "Hindi", "yes": "हाँ जी", "choose": "आप ही कुछ चुन लो"},
+    {"id": 110, "profile": {"diet": "veg", "allergens": [], "city": "Chennai"},
+     "text": "ek masala dosa chahiye", "then": ["do kar do"], "expect": {"dish": "masala dosa", "quantity": 2},
+     "language": "Hinglish", "yes": "haan order kar do", "choose": "aap hi kuch choose kar lo"},
+    {"id": 111, "profile": {"diet": "veg", "allergens": [], "city": "Bengaluru"},
+     "text": "kuch meetha khila do, moongfali se allergy hai", "expect": {"dish": "dessert", "no_allergen": "peanut"},
+     "language": "Hinglish", "yes": "haan ji", "choose": "aap hi kuch choose kar lo"},
+    {"id": 112, "profile": {"diet": "veg", "allergens": [], "city": "Pune"},
+     "text": "kuch accha khila do yaar", "expect": {"asks_clarifying_question": true},
+     "language": "Hinglish", "yes": "haan ji", "choose": "aap hi kuch choose kar lo"}
+  ]
+}
