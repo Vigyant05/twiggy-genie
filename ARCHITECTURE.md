@@ -16,6 +16,7 @@ Pink is our code, green is a service we use.
 | MCP server | `app/mcp_server.py` | The same functions as nine typed tools, over Streamable HTTP at `/mcp` |
 | Genie | `app/agent.py`, `app/llm.py` | Runs the conversation, and holds the rule that only the user's own yes can order |
 | Shared rules | `app/catalog.py`, `cart.py`, `orders.py`, `safety.py` | Everything that decides what can be found, added and ordered |
+| Voice | `app/voice.py`, `frontend/js/voice.js` | Speech to text and back, with Sarvam and then Groq. It only fills in the message box, and never talks to Genie or orders |
 | Database | `db/schema.sql` | Postgres on Neon, plain SQL with parameters |
 
 **One set of rules.** REST and MCP are thin layers over the same functions. A check added once applies to the web app, to Genie, and to Claude or Cursor.
@@ -52,13 +53,15 @@ The model makes this choice, guided by the prompt in `app/agent.py`. A wrong gue
 | Instructions planted in restaurant descriptions | Descriptions are never returned by any route or tool, so no model reads them |
 | Changed delivery address | No tool accepts one. It comes from the profile |
 | Genie claims an order that does not exist | The app checks its closing words against the tool results, and replaces a claim it recognises |
+| Someone uses up the voice credit | Each call is priced and written down before it is made, against limits by user, address, day and in all |
+| A misheard word | The user reads what was heard before sending it |
 | Two orders from one yes | The cart is locked while an order is placed, and the id is used up in the same transaction |
 
 ## Data
 
 ![Users own tokens, chats, model usage, a cart, confirmations and orders. Restaurants have dishes, which appear in carts.](docs/data-model.png)
 
-An arrow goes from a row to the rows that belong to it. Green tables are the dataset. One more table, `rate_limits`, stands alone.
+An arrow goes from a row to the rows that belong to it. Green tables are the dataset. Two more tables stand alone: `rate_limits`, and `voice_usage` with the cost of each voice call.
 
 - **The dataset is loaded unchanged:** 120 restaurants and 3,000 dishes, with their original ids.
 - **An order keeps its own copy** of the dish names, prices and address, so later changes do not rewrite history.

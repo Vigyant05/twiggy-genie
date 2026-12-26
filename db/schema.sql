@@ -114,3 +114,13 @@ create table if not exists llm_usage (
     created_at    timestamptz not null default now()
 );
 create index if not exists llm_usage_time on llm_usage (created_at);
+
+create table if not exists voice_usage (
+    id         bigint generated always as identity primary key,
+    user_id    bigint references users on delete set null, -- the cost stays counted when a user goes
+    address    text not null, -- sha256 of the network address, so new guests do not mean new limits
+    provider   text not null,
+    paise      real not null, -- written before the call, so a failed call counts too
+    message_id bigint unique, -- the reply that was read out. Once each
+    created_at timestamptz not null default now()
+);

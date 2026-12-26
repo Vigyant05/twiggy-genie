@@ -6,7 +6,7 @@ from fastapi import FastAPI
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from app import agent, api, auth, mcp_server
+from app import agent, api, auth, mcp_server, voice
 from app.db import pool
 from app.safety import Refusal
 from app.security import Shield
@@ -25,6 +25,7 @@ app.add_middleware(Shield)
 app.include_router(auth.router)
 app.include_router(api.router)
 app.include_router(agent.router)
+app.include_router(voice.router)
 
 
 @app.exception_handler(Refusal)

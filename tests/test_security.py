@@ -87,7 +87,7 @@ def test_guessing_one_password_from_many_addresses(client):
 def test_floods_are_stopped():
     from starlette.datastructures import Headers
 
-    shield, scope = Shield(None), {"method": "GET", "client": ("1.2.3.4", 1)}
+    shield, scope = Shield(None), {"method": "GET", "path": "/", "client": ("1.2.3.4", 1)}
     shield.refuse(scope, Headers())  # starts the minute
     shield.counts["1.2.3.4"] = REQUESTS_PER_MINUTE
     assert shield.refuse(scope, Headers())[0] == 429

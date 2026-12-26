@@ -10,7 +10,7 @@ export class ApiError extends Error {
   }
 }
 
-function explain(body, status) {
+export function explain(body, status) {
   if (body?.message) return body.message;
   if (typeof body?.detail === "string") return body.detail;
   if (Array.isArray(body?.detail)) {

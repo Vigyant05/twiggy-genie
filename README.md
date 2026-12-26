@@ -79,6 +79,20 @@ Genie is at [/genie](https://twiggy-genie-lac-alpha.vercel.app/genie). It is a r
 - **Free models only.** Gemini 3.5 Flash-Lite, then Gemini 3.1 Flash-Lite, then Groq's gpt-oss-120b and 20b. If one is busy or down, the next takes over in the same reply.
 - **Limits.** 8 model calls a message, 40 messages a user a day, 2,000 model calls a day in total. Tokens are recorded in `llm_usage`.
 
+## Voice
+
+Tap the microphone in [Genie](https://twiggy-genie-lac-alpha.vercel.app/genie) and speak in English, Hindi or Hinglish. [Sarvam AI](https://www.sarvam.ai) writes it down, and Groq's Whisper takes over when Sarvam cannot. You read the words before you send them, because one misheard word can change an allergy or a price. When you speak, Genie's reply is spoken too, and the speaker button turns that off. A spoken yes goes through the same check as a typed one.
+
+Sarvam runs on ₹100 of free credit, so every call is limited before it is paid for:
+
+- Signed-in users only, 10 calls a minute each. A clip is at most 15 seconds of plain WAV, so its price is known in advance.
+- Each call is written to `voice_usage` first, under a lock, so many requests at once cannot slip past a limit. The most Sarvam can cost is ₹4 a day for one user, ₹8 for one address, ₹15 for everyone, and ₹80 in all.
+- Groq listens at most 80 times a day, and 30 for one address.
+- Only Genie's own newest reply can be spoken, and only once. The route takes no text, so it is no use as a free voice generator.
+- When Sarvam has reached a limit, Groq listens and the browser's own voice speaks. Typing always works.
+
+Twiggy does not keep the sound. `tests/test_voice.py` tries to get past each of these limits.
+
 ## Security
 
 - Passwords are hashed with scrypt. Session tokens are random, stored only as hashes, and kept in an httpOnly cookie. Every query on user data filters by the signed-in user.

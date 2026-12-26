@@ -6,6 +6,7 @@ import { h, icon, plural, rupees, toast } from "./dom.js";
 import { dishRow } from "./find.js";
 import { followOrder, STEPS } from "./orders.js";
 import { allergenNames, DIETS } from "./profile.js";
+import { canRecord, hush, record, sayReply, wake, writeDown } from "./voice.js";
 
 const YES = "Yes, place this order";
 const SURE = "Yes, I’m sure, place it";
@@ -152,12 +153,15 @@ export async function geniePage({ signal }) {
   document.title = "Genie – Twiggy";
   const [past, ideas] = await Promise.all([api("/chat", { signal }), api("/chat/ideas", { signal })]);
   const log = h("div", { class: "log", role: "log", "aria-label": "Chat with Genie" });
-  const box = h("textarea", { rows: 1, maxlength: 500, "aria-label": "Message to Genie", placeholder: "What do you feel like?", enterkeyhint: "send" });
+  const box = h("textarea", { rows: 1, maxlength: 500, "aria-label": "Message to Genie", placeholder: canRecord() ? "Type or speak" : "What do you feel like?", enterkeyhint: "send" });
   const sendButton = h("button", { class: "btn", type: "submit" }, "Send");
   const fresh = h("button", { class: "text", type: "button", onclick: startOver }, "New chat");
   let hello = welcome(ideas);
   let busy = false;
   let steps, bubble, words, found; // of the reply being written
+  let clip; // being recorded
+  let byVoice = false; // the words in the box were spoken, so the reply is too
+  let aloud = localStorage.getItem("aloud") !== "no";
 
   function welcome({ meal, ideas }) {
     return h("div", { class: "hello" }, h("h1", {}, HELLO[meal]),
@@ -253,6 +257,11 @@ export async function geniePage({ signal }) {
     text = text.trim();
     if (!text || busy) return;
     busy = true;
+    const answerAloud = byVoice && aloud;
+    byVoice = false;
+    hint.textContent = "";
+    hush();
+    clip?.cancel();
     box.value = "";
     sendButton.disabled = true;
     log.setAttribute("aria-busy", "true");
@@ -276,6 +285,7 @@ export async function geniePage({ signal }) {
     thinking.remove();
     close();
     busy = sendButton.disabled = false;
+    if (answerAloud && done && bubble) sayReply(words, () => aloud && !clip && !busy && !signal.aborted);
     log.removeAttribute("aria-busy");
     toEnd();
     if (matchMedia("(hover: hover)").matches) box.focus({ preventScroll: true });
@@ -301,10 +311,69 @@ export async function geniePage({ signal }) {
     button.replaceChildren(h("p", { class: "soft" }, "You changed the cart, so check it once more."), h("button", { class: "btn quiet", type: "button", onclick: () => send("Preview my order again") }, "Check again"));
   }, { signal });
 
+  // ---- Voice
+
+  const hint = h("p", { class: "hint", role: "status" });
+  const mic = h("button", { class: "round mic", type: "button", onclick: talk });
+  const loud = h("button", { class: "round loud", type: "button", onclick: () => {
+    aloud = !aloud;
+    localStorage.setItem("aloud", aloud ? "yes" : "no");
+    if (!aloud) hush();
+    drawVoice();
+  } });
+
+  function drawVoice(writing = false) {
+    mic.replaceChildren(icon(clip ? "stop" : "mic"));
+    mic.setAttribute("aria-label", clip ? "Stop and write it down" : "Speak to Genie");
+    mic.classList.toggle("on", Boolean(clip));
+    mic.disabled = writing;
+    loud.replaceChildren(icon(aloud ? "sound" : "muted"));
+    loud.setAttribute("aria-label", "Read replies aloud when I speak");
+    loud.setAttribute("aria-pressed", aloud);
+  }
+
+  async function talk() {
+    if (busy) return;
+    if (clip) return clip.stop();
+    hush();
+    wake();
+    mic.disabled = true;
+    try {
+      const recording = await record(() => {
+        clip = null;
+        drawVoice(true);
+        hint.textContent = "Writing it down…";
+      });
+      if (signal.aborted) return recording.cancel();
+      clip = recording;
+      drawVoice();
+      hint.textContent = "Listening. Tap again when you are done. Your voice goes to Sarvam AI or Groq to be written down, and Twiggy does not keep it.";
+      const sound = await recording.sound();
+      const text = await writeDown(sound);
+      if (signal.aborted || busy) return;
+      // Read before it is sent, because one wrong word can change an allergy or a price.
+      box.value = [box.value.trim(), text].filter(Boolean).join(" ").slice(0, 500);
+      byVoice = true;
+      hint.textContent = "Check what I heard, then press Send.";
+      box.focus({ preventScroll: true });
+    } catch (error) {
+      if (!signal.aborted) hint.textContent = error instanceof DOMException ? "That could not be recorded. Try again, or type." : error.message;
+    } finally {
+      drawVoice();
+    }
+  }
+
+  signal.addEventListener("abort", () => {
+    clip?.cancel();
+    hush();
+  });
+  drawVoice();
+  const speaks = canRecord();
+
   const form = h("form", { class: "say glass", onsubmit: (e) => {
     e.preventDefault();
     send(box.value);
-  } }, box, sendButton);
+  } }, box, speaks && mic, sendButton);
   box.addEventListener("keydown", (e) => {
     if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
       e.preventDefault();
@@ -324,6 +393,6 @@ export async function geniePage({ signal }) {
   if (past.length) setTimeout(toEnd, 60);
 
   return h("div", { class: "wrap genie-page" },
-    h("div", { class: "talk" }, h("div", { class: "name" }, sprig(), h("b", {}, "Genie"), fresh), log, form),
+    h("div", { class: "talk" }, h("div", { class: "name" }, sprig(), h("b", {}, "Genie"), h("span", { class: "right" }, fresh, speaks && loud)), log, h("div", { class: "dock" }, hint, form)),
     cartPanel(signal));
 }

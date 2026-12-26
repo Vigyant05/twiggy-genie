@@ -84,10 +84,14 @@ async def count_try(key: str, per_minute: int) -> None:
         raise HTTPException(429, "Too many requests, try again in a minute")
 
 
+def address(request: Request) -> str:
+    # Vercel sets x-real-ip itself, so callers cannot fake it there.
+    return request.headers.get("x-real-ip") or request.client.host
+
+
 def rate_limit(name: str, per_minute: int):
     async def check(request: Request):
-        # Vercel sets x-real-ip itself, so callers cannot fake it there.
-        await count_try(f"{name}:{request.headers.get('x-real-ip') or request.client.host}", per_minute)
+        await count_try(f"{name}:{address(request)}", per_minute)
 
     return Depends(check)
 

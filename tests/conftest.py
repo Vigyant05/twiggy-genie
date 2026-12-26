@@ -14,7 +14,7 @@ URL = os.environ["TEST_DATABASE_URL"]
 if URL == os.environ.get("DATABASE_URL") and "PYTEST_XDIST_WORKER" not in os.environ:
     pytest.exit("Tests wipe their database: point TEST_DATABASE_URL somewhere else", 1)
 os.environ["DATABASE_URL"] = URL  # before any app module is imported
-for name in ("GEMINI_API_KEY", "GROQ_API_KEY"):
+for name in ("GEMINI_API_KEY", "GROQ_API_KEY", "SARVAM_API_KEY"):
     os.environ.pop(name, None)  # no test can reach a real model
 
 from fastapi.testclient import TestClient  # noqa: E402

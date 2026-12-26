@@ -330,7 +330,7 @@ input::placeholder { color: var(--soft); opacity: 1; }
 .genie-page { display: grid; grid-template-columns: minmax(0, 1fr) 22.5rem; gap: 3.5rem; align-items: start; min-height: calc(100dvh - 5rem); }
 .talk { display: flex; flex-direction: column; min-height: calc(100dvh - 4.8rem); }
 .name { display: flex; align-items: center; gap: 0.35rem; font-size: 1.15rem; min-height: 2.75rem; }
-.name .sprig { width: 2rem; height: 2rem; color: var(--p); } .name .text { margin-left: auto; font-size: 1rem; }
+.name .sprig { width: 2rem; height: 2rem; color: var(--p); } .name .right { margin-left: auto; display: flex; align-items: center; gap: 0.6rem; } .name .text { font-size: 1rem; }
 .log { flex: 1; display: flex; flex-direction: column; gap: 0.9rem; padding: 1rem 0 2.5rem; }
 .log > * { max-width: 38rem; }
 .hello { margin-block: auto; display: grid; gap: 1.2rem; }
@@ -363,7 +363,12 @@ input::placeholder { color: var(--soft); opacity: 1; }
 .found { width: 100%; display: grid; gap: 1.6rem; margin-top: 0.6rem; }
 .found header { display: flex; align-items: center; gap: 0.8rem; } .found .bowl { width: 3.6rem; flex: none; }
 .found h3 a { color: inherit; text-decoration: none; } .found h3 a:hover { color: var(--p); }
-.say { position: sticky; bottom: max(1rem, env(safe-area-inset-bottom)); z-index: 10; display: flex; align-items: flex-end; gap: 0.5rem; padding: 0.45rem; border-radius: 1.9rem; margin-bottom: 1rem; }
+.dock { position: sticky; bottom: max(1rem, env(safe-area-inset-bottom)); z-index: 10; margin-bottom: 1rem; }
+.hint:not(:empty) { width: fit-content; max-width: 38rem; margin: 0 0 0.6rem; padding: 0.55rem 1rem; border-radius: 1.2rem; background: var(--card); color: var(--ink); font-size: 1rem; }
+.say { display: flex; align-items: flex-end; gap: 0.5rem; padding: 0.45rem; border-radius: 1.9rem; }
+.mic { flex: none; width: 3rem; height: 3rem; } .mic.on { background: var(--p); color: var(--on-p); animation: hear 1.4s infinite; }
+.mic:disabled { opacity: 0.55; }
+@keyframes hear { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--p) 55%, transparent); } 100% { box-shadow: 0 0 0 0.9rem transparent; } }
 .say textarea { flex: 1; min-width: 0; font: inherit; font-size: 1.15rem; color: inherit; background: none; border: 0; resize: none; field-sizing: content; min-height: 3rem; max-height: 9rem; padding: 0.7rem 1rem; border-radius: 1.4rem; outline-offset: -3px; }
 .say textarea::placeholder { color: var(--soft); opacity: 1; }
 .say .btn:disabled { opacity: 0.55; pointer-events: none; }

@@ -6,6 +6,7 @@ from starlette.datastructures import Headers, MutableHeaders
 from starlette.responses import JSONResponse
 
 MAX_BODY = 64 * 1024
+LARGER = {"/api/voice/listen": 512 * 1024}  # 15 seconds of sound
 REQUESTS_PER_MINUTE = 600  # from one address. Sign-in, chat and token routes have tighter limits of their own
 
 # Only our own scripts run, so text that slips into a page as HTML still cannot do anything.
@@ -39,7 +40,7 @@ class Shield:
         if self.counts[ip] > REQUESTS_PER_MINUTE:
             return 429, "Too many requests, try again in a minute"
         length = headers.get("content-length", "0")
-        if not length.isdigit() or int(length) > MAX_BODY:
+        if not length.isdigit() or int(length) > LARGER.get(scope["path"], MAX_BODY):
             return 413, "That request is too large"
         # Another site must not act through a visitor's session cookie. SameSite already stops this in new browsers.
         changes = scope["method"] not in ("GET", "HEAD", "OPTIONS")
@@ -56,7 +57,7 @@ class Shield:
             nonlocal size
             message = await receive()
             size += len(message.get("body", b""))
-            return message if size <= MAX_BODY else {"type": "http.disconnect"}  # a body that hid its length
+            return message if size <= LARGER.get(path, MAX_BODY) else {"type": "http.disconnect"}  # a body that hid its length
 
         async def protected(message):
             if message["type"] == "http.response.start":
