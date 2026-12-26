@@ -153,6 +153,21 @@ def test_spending_limits_are_read_from_words(text, limit):
     assert read_limits(text)["max_price"] == limit
 
 
+@pytest.mark.parametrize(
+    "text, limit",
+    [
+        ("Something spicy under three hundred rupees, no peanuts.", 300), ("under two fifty", 250), ("under twenty five.", 25),
+        ("below one thousand five hundred", 1500), ("under three hundred and fifty", 350), ("under a hundred, please", 100),
+        ("under fifteen hundred", 1500), ("under a thousand", 1000), ("under two hundred for three people", 200),
+        ("dhai sau ke andar", 250), ("mujhe do sau ke andar do", 200), ("दो सौ रुपये के अंदर", 200), ("sau ke andar.", 100),
+        ("one biryani and two dosas", None), ("do dosa do", None), ("within three people", None),
+    ],
+)  # fmt: skip
+def test_spoken_numbers_are_limits_too(text, limit):
+    assert read_limits(text)["max_price"] == limit
+    assert read_limits("in thirty minutes")["max_minutes"] == 30
+
+
 def test_says_what_the_cheapest_is_when_nothing_fits_the_price(client):
     auth = eval_user(client, diet="veg", allergens=["tree_nut"], city="Hyderabad")
     assert "Mysore Masala Dosa at ₹184" in search(client, auth, query="something under 150")["note"]

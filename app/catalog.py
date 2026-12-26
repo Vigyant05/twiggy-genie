@@ -98,11 +98,51 @@ PRICE_LIMIT = re.compile(
 )
 
 
+NUMBERS = {w: n for n, w in enumerate("zero one two three four five six seven eight nine ten eleven twelve thirteen "
+           "fourteen fifteen sixteen seventeen eighteen nineteen".split())}  # fmt: skip
+NUMBERS |= {w: n * 10 for n, w in enumerate("twenty thirty forty fifty sixty seventy eighty ninety".split(), 2)}
+# Only before "sau", because "do" is also "give" and "das" is a name.
+HUNDREDS = {
+    "": 100, "ek": 100, "एक": 100, "dedh": 150, "डेढ़": 150, "do": 200, "दो": 200, "dhai": 250, "ढाई": 250, "teen": 300, "तीन": 300,
+    "char": 400, "chaar": 400, "चार": 400, "paanch": 500, "panch": 500, "पांच": 500, "पाँच": 500, "chhe": 600, "छह": 600,
+    "saat": 700, "सात": 700, "aath": 800, "आठ": 800, "nau": 900, "नौ": 900,
+}  # fmt: skip
+SAU = re.compile(rf"(?<!\S)(?:({'|'.join(filter(None, HUNDREDS))}) )?(?:sau|सौ)(?!\S)")
+
+
+def digits(text: str) -> str:
+    """Spoken numbers as digits: "three hundred and fifty" and "three fifty" are 350, "dhai sau" is 250."""
+    text = re.sub(r"-|[,.!?।]+(?=\s|$)", " ", text)
+    text = SAU.sub(lambda m: str(HUNDREDS[m[1] or ""]), text)
+    out, thousands, total, last = [], 0, None, 0  # last: the size of the word before, for "twenty five" and "two fifty"
+    for word in [*text.split(), ""]:
+        n = NUMBERS.get(word)
+        if word in ("hundred", "thousand") and total is None and out and out[-1] == "a":
+            out.pop()
+            total = 1
+        if word == "hundred" and total:
+            total, last = total * 100, 100
+        elif word == "thousand" and total:
+            thousands, total, last = total * 1000, 0, 100
+        elif n is not None and total is not None and (last == 100 or (20 <= last < 100 and n < 10)):
+            total, last = total + n, n
+        elif n is not None and total and last < 10 <= n:
+            total, last = total * 100 + n, n
+        elif word != "and" or last != 100:
+            if total is not None:
+                out.append(str(thousands + total))
+            thousands, total, last = 0, n, n or 0
+            if n is None:
+                out.append(word)
+    return " ".join(out).strip()
+
+
 def read_limits(text: str) -> dict:
     """The limits in a sentence like 'no peanuts, under 300, in 30 minutes'. They only ever narrow a search."""
     text = re.sub(r"(?<=\d),(?=\d)", "", text.lower()).replace(",", " ")  # 1,500 is one number
-    minutes = re.search(r"(\d+) ?min", text)
-    price = PRICE_LIMIT.search(text)
+    counted = digits(text)
+    minutes = re.search(r"(\d+) ?min", counted)
+    price = PRICE_LIMIT.search(counted)
     asked = words(text)
     allergens, avoid, said = set(), set(), set()
     for i, word in enumerate(asked):
