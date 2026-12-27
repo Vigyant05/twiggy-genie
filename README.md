@@ -315,23 +315,37 @@ uv run --env-file .env pytest
 
 ## AI usage log
 
-AI was used in two ways: to build Twiggy, and inside it.
+AI was used in two ways: as a partner in building Twiggy, and inside it.
 
-### Building it
+### Building it together
 
-The code, tests, diagrams and documents were written with **Claude Code, running Claude Opus 5.6**, from 25 to 27 December 2026. Vigyant Nayak set the direction, made the choices below and tried the site by hand. Every commit made with Claude says so in its message.
+Twiggy was built by Vigyant Nayak working with **Claude Code (Claude Opus 5.6)** as a pair programmer, from 25 to 27 December 2026. Vigyant led the product: what to build, how it should look and behave, which services to use, and when a stage was good enough to move on. Claude wrote the code and tests to that direction, and explained the options and their trade-offs.
 
-| Stage | What Claude did | What Vigyant decided |
+Each stage went the same way: discuss the idea, agree on a plan, build it, try it on the site, and correct it.
+
+| Stage | Vigyant | Claude |
 |---|---|---|
-| Plan | Studied the brief and the dataset, and found the traps in it | FastAPI, free models only, Neon, Vercel, small commits |
-| API and MCP server | Wrote the schema, rules, tools and tests | To keep the dataset exactly as given |
-| Website | Drew several palettes, then built the pages | The "Rose falooda" palette, glass elements, themes, faster orders |
-| Genie | Wrote the agent loop, the yes check and the attack tests | Security tests as a requirement, and suggestions that are easy to order |
-| Evals | Wrote the runner, ran it, fixed what failed | Charts, and staying inside the free limits |
-| Bonuses | Built voice, group orders and weather | Sarvam with Groq as backup, and "for someone else" with a warning |
-| Security | Attacked the site and closed the holes | Limits for every user, and fewer messages for guests |
+| Plan | Chose FastAPI, Neon, Vercel and free models only. Asked for a full plan before any code, and small commits throughout | Studied the brief and dataset, found the traps in them, and drafted the plan |
+| API and MCP server | Set the order of work, and kept the dataset exactly as given | Wrote the schema, rules, tools and tests |
+| Website | Set the direction: glass elements, scrolling, two themes, a profile menu. Compared palettes and chose "Rose falooda" | Proposed the palettes and built the pages |
+| Genie | Asked for suggestions that are easy to order, and for faster order updates | Wrote the agent and the yes check |
+| Evals | Asked for clear charts, and for runs that stay inside the free limits | Wrote the runner, and fixed what failed |
+| Voice and weather | Compared Sarvam and Groq, then chose Sarvam with Groq as backup and strict limits. Suggested adding weather | Explained the options and built both |
+| Security | Asked for proper attack tests and a check of the live site | Wrote the attacks and closed the holes |
 
-**What the AI got wrong, and how we caught it.** This is why the rules live in code and the tests use a real database.
+**Ideas that came from Vigyant**
+
+- Ordering a dish you are allergic to for someone else, with a warning on the page.
+- Limits for every user, fewer messages for guests, and no way for a guest to get more by reloading.
+- Charts with proper titles, axes and grids for the evals.
+
+**Problems Vigyant found by using the site**
+
+- Group orders were live but hard to find. Every restaurant card now has the button.
+- The theme switch did not show a sun in light mode.
+- Orders took too long to reach "Delivered" in a demo.
+
+**Mistakes in the AI's work, and how testing caught them.** This is why the rules live in code and the tests use a real database.
 
 - Genie sometimes said an order was placed when it was not. Caught while testing it, now checked in code.
 - A limit made up by the model replaced the user's budget. Caught by the evals.
