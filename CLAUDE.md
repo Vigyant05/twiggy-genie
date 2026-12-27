@@ -8,7 +8,7 @@ The local build plan is in `PLAN.md` (not committed).
 
 ```bash
 uv sync                                                  # install
-uv run --env-file .env python -m db.seed                 # create tables, load data
+uv run --env-file .env python -m db.seed                 # create tables, load data, reset the demo logins
 uv run --env-file .env uvicorn app.main:app --reload     # run
 uv run --env-file .env pytest                            # test
 ```
@@ -20,7 +20,7 @@ uv run --env-file .env pytest                            # test
 - `db/`: `schema.sql` (every statement can be run again) and `seed.py`.
 - `data/`: the supplied dataset. Do not edit it, and keep the ids as they are.
 - `ARCHITECTURE.md` and `docs/`: how it all fits together. Each SVG in `docs/` is the source of the PNG beside it, so change both.
-- `evals/`: scripts that use the real models. `attack.py` tries to make Genie break the rules. `run.py` plays the 40 sample intents and our own `cases.json`, and saves them in `results/`; `charts.py` draws them into `docs/`. The free tier allows 500 calls a day for each Gemini model, shared with the live site. Never run evals and tests together.
+- `evals/`: scripts that use the real models. `attack.py` tries to make Genie break the rules, and `pentest.py` attacks the live site without any model. Never probe the live site for files like `.env`: Vercel then blocks this network for minutes. `run.py` plays the 40 sample intents and our own `cases.json`, and saves them in `results/`; `charts.py` draws them into `docs/`. The free tier allows 500 calls a day for each Gemini model, shared with the live site. Never run evals and tests together.
 - `tests/`: run in parallel against `TEST_DATABASE_URL` only, and wipe its users once at the start. Tests share a database, so each one creates its own users.
 
 ## Rules
@@ -35,6 +35,7 @@ uv run --env-file .env pytest                            # test
 - **Every query on user data filters by the signed-in user's id.**
 - The database is in Singapore (Neon has no India region). Deploy the app there too, and keep queries per request low.
 - Plain SQL through `psycopg`, always with parameters. No ORM.
+- Guests get fewer Genie messages than users, counted by address as well, so a new guest is not a new allowance.
 - Sarvam runs on ₹100 of credit. Never call it except through `reserve()` in `app/voice.py`, and never let a caller choose the text that is spoken.
 - Use only free LLM tiers: Gemini first, Groq as backup. Automated tests never call a real model.
 - Secrets stay in `.env`. Add new names to `.env.example` without values.

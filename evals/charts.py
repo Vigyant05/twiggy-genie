@@ -6,6 +6,7 @@
 
 uv run --script evals/charts.py"""
 
+import json
 import sys
 from collections import Counter
 from pathlib import Path
@@ -123,9 +124,29 @@ def reply_times(run: dict) -> None:
     finish(fig, ax, "eval-times", legend=False)
 
 
+def attacks_held() -> None:
+    """How many attacks were tried in each area, and how many failed."""
+    results = Path(__file__).parent / "results"
+    found = [a for name in ("pentest", "attack") for a in json.loads((results / f"{name}.json").read_text())["attacks"]]
+    tried, held = Counter(a["area"] for a in found), Counter(a["area"] for a in found if a["held"])
+    rows = [area for area, _ in tried.most_common()]
+    fig, ax = frame("Attacks held off", f"{held.total()} of {tried.total()} attacks failed to break a rule, reach other people's data or get a secret.", 5.4)
+    ax.barh(rows, [tried[r] for r in rows], 0.55, color=BEFORE[1], label="Got through")
+    ax.barh(rows, [held[r] for r in rows], 0.55, color=AFTER[1], label="Held off")
+    for y, r in enumerate(rows):
+        ax.text(tried[r] + 0.3, y, f"{held[r]} of {tried[r]}", va="center", fontsize=10.5, color=SOFT)
+    ax.invert_yaxis()
+    ax.grid(axis="y", visible=False)
+    ax.set_xlim(0, max(tried.values()) + 3)
+    ax.set_xlabel("Number of attacks")
+    ax.set_ylabel("Kind of attack")
+    finish(fig, ax, "security-attacks")
+
+
 if __name__ == "__main__":
     first, last = ({i: r for i, r in load(name).items() if i <= 100} for name in (f"{DEFAULT_MODEL}-before", DEFAULT_MODEL))
     both = [{i: run[i] for i in sorted(first.keys() & last.keys())} for run in (first, last)]
     tasks_done(both)
     what_went_wrong(both)
     reply_times(max(last, first, key=len))  # the newest run that is complete
+    attacks_held()

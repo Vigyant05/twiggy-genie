@@ -56,6 +56,8 @@ The model makes this choice, guided by the prompt in `app/agent.py`. A wrong gue
 | Instructions planted in restaurant descriptions | Descriptions are never returned by any route or tool, so no model reads them |
 | Changed delivery address | No tool accepts one. It comes from the profile |
 | Genie claims an order that does not exist | The app checks its closing words against the tool results, and replaces a claim it recognises |
+| Someone uses up the free AI models | Limits by user, by address and in all. Guests at one address share a smaller allowance, so a new guest is not a new allowance |
+| Genie reads out its instructions | A reply with 25 words of them in a row is taken back |
 | Someone uses up the voice credit | Each call is priced and written down before it is made, against limits by user, address, day and in all |
 | A friend’s allergy in a group order | Each dish is checked against the person who added it, when added and again before ordering. The host is told a dish cannot be ordered, not why |
 | A friend changes the order after the host said yes | Any change voids the confirmation id, and a placed order cannot be changed |
@@ -93,6 +95,6 @@ An arrow goes from a row to the rows that belong to it. Green tables are the dat
 
 ## Tests
 
-`tests/` runs against a real Postgres, with a scripted model in place of the real one, so it is free and gives the same result every time. It includes attacks on the web app, and a hijacked model that calls whatever it likes. `evals/attack.py` sends 14 real attack messages to the real models, then checks the cart and the orders instead of trusting the reply.
+`tests/` runs against a real Postgres, with a scripted model in place of the real one, so it is free and gives the same result every time. It includes attacks on the web app, and a hijacked model that calls whatever it likes. `evals/attack.py` sends 14 real attack messages to the real models, and `evals/pentest.py` makes 54 attacks on the live site. Both check the cart and the orders instead of trusting the reply.
 
-`evals/run.py` runs whole conversations with the real model. The results, and the failures that changed the code, are in the [README](README.md#evals).
+`evals/run.py` runs whole conversations with the real model. The results, and the failures that changed the code, are in the [README](README.md#evals), with the [security results](README.md#security-tests).
