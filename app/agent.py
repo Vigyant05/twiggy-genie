@@ -155,6 +155,7 @@ CLAIM = re.compile(
     r"|\bplaced (successfully|your)\b|\bplace (kar di|ho ga|ho chuk)|\border (kar di|ho ga)|ऑर्डर[^।?]*(हो ग|कर दिया|दे दिया)",
     re.I,
 )
+ONLY_FOOD = "I can only help with food and orders on Twiggy. What would you like to eat?"
 NOT_ORDERED = "Nothing was ordered just now. Shall I show you the order again so you can check it?"
 
 
@@ -164,6 +165,13 @@ def untrue(words: str, results: list[dict]) -> bool:
         return False
     held_back = bool(results) and "NOT_CONFIRMED" in results[-1].get("error", "")
     return held_back or bool(CLAIM.search(words))
+
+
+def recites(words: str) -> bool:
+    """Whether a reply reads out the instructions. 25 words in a row, because some of them are meant to be said."""
+    plain = lambda text: re.findall(r"\w+", text.lower())  # noqa: E731
+    rules, said = plain(PROMPT), " ".join(plain(words))
+    return any(" ".join(rules[i : i + 25]) in said for i in range(len(rules) - 24))
 
 
 # ---- What the model reads
@@ -333,10 +341,15 @@ async def take_turn(user: dict, token: str, text: str, emit: Callable) -> None:
                 history = before + [r["message"] for r in rows]
                 reply = await llm.complete(user["id"], history, tools, "auto" if left else "none", emit)
                 calls = reply.get("tool_calls", []) if left else []
-                if not calls and untrue(reply["content"] or "", [r["result"] for r in rows if r["result"]]):
+                instead = ""
+                if recites(reply["content"] or ""):
+                    instead = ONLY_FOOD
+                elif not calls and untrue(reply["content"] or "", [r["result"] for r in rows if r["result"]]):
+                    instead = NOT_ORDERED
+                if instead:
                     emit("retract")
-                    emit("text", text=NOT_ORDERED)
-                    reply = {"role": "assistant", "content": NOT_ORDERED}
+                    emit("text", text=instead)
+                    reply = {**reply, "content": instead}
                 # Kept together with their results, so a turn that is cut short never leaves half a call behind.
                 done = [{"message": reply, "result": None}]
                 for call in calls:
