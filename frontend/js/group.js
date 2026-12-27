@@ -13,6 +13,19 @@ const LOOK_EVERY = 5000;
 const nameField = () => h("div", { class: "field" }, h("label", { for: "name" }, "Your first name"),
   h("input", { id: "name", name: "name", required: true, maxlength: 20, autocomplete: "given-name" }));
 
+/** Starts a group order at this restaurant. */
+export const friendsButton = (place, look) => h("button", { class: look, type: "button", "aria-label": `Order with friends from ${place.name}`, onclick: () => {
+  const dialog = sheet("Order with friends", h("div", {},
+    h("h2", {}, "Order with friends"),
+    h("p", { class: "soft swap" }, `You get a link to share. Friends add their own dishes from ${place.name}, checked against their own diet and allergies. Only you can place the order.`),
+    form([nameField()], "Get the link", async (el) => {
+      const group = await api("/groups", { method: "POST", body: { restaurant_id: place.restaurant_id, name: el.elements.name.value } });
+      setCart(await api("/cart"));
+      dialog.close();
+      visit("/group/" + group.id);
+    })));
+} }, "Order with friends");
+
 /** For a restaurant's page: start a group order there, or go to the one that is running. */
 export function withFriends(place) {
   const { cart } = state;
@@ -20,17 +33,7 @@ export function withFriends(place) {
     return h("p", { class: "friends" }, h("a", { class: "btn quiet", href: "/group/" + cart.group_id },
       cart.restaurant_id === place.restaurant_id ? "See your group order" : `See your group order from ${cart.restaurant}`));
   }
-  return h("p", { class: "friends" }, h("button", { class: "btn quiet", type: "button", onclick: () => {
-    const dialog = sheet("Order with friends", h("div", {},
-      h("h2", {}, "Order with friends"),
-      h("p", { class: "soft swap" }, `You get a link to share. Friends add their own dishes from ${place.name}, checked against their own diet and allergies. Only you can place the order.`),
-      form([nameField()], "Get the link", async (el) => {
-        const group = await api("/groups", { method: "POST", body: { restaurant_id: place.restaurant_id, name: el.elements.name.value } });
-        setCart(await api("/cart"));
-        dialog.close();
-        visit("/group/" + group.id);
-      })));
-  } }, "Order with friends"));
+  return h("p", { class: "friends" }, friendsButton(place, "btn quiet"));
 }
 
 const ended = () => h("div", { class: "narrow page" }, h("h1", {}, "This group order has ended"),

@@ -101,7 +101,7 @@ Only the person can choose this, by hand on the website. No MCP tool has a way t
 
 ## Group orders
 
-Open a restaurant, choose "Order with friends" and share the link. Each friend gives a first name, and their diet and allergies if they are new here, then adds their own dishes. The host sees the list fill up, closes it and places one order, with the bill split by person.
+Tap "Order with friends" on any restaurant and share the link. Each friend gives a first name, and their diet and allergies if they are new here, then adds their own dishes. The host sees the list fill up, closes it and places one order, with the bill split by person.
 
 - **Each person's own rules.** A friend's dishes are checked for that friend, when added and again before ordering. A limit the host asks for in the chat, such as "no peanuts", holds for everyone.
 - **Only the host orders**, through the same preview and yes as any other order. If a friend changes something after the preview, that yes no longer counts.

@@ -25,7 +25,7 @@ const STEPS = [
 export function landing({ signal }) {
   const avoid = new Set();
   const start = (path = "/") => (state.user ? dispatchEvent(new CustomEvent("go", { detail: path })) : startGuest({ allergens: [...avoid] }, path));
-  return h("div", {}, hero(avoid, start, signal), around(start, signal), promise(), pour(signal), connect(), foot());
+  return h("div", {}, hero(avoid, start, signal), around(start, signal), promise(), pour(signal), together(start), connect(), foot());
 }
 
 function hero(avoid, start, signal) {
@@ -134,6 +134,11 @@ function pour(signal) {
   }, signal);
   return section;
 }
+
+const together = (start) => h("section", { class: "wrap connect" },
+  h("div", {}, h("h2", {}, "Order with friends"),
+    h("p", {}, "Pick a restaurant and share one link. Everyone adds their own dishes under their own diet and allergies, you place one order, and the bill is split by person.")),
+  h("button", { class: "btn", type: "button", onclick: () => start() }, "Pick a restaurant"));
 
 function connect() {
   const url = location.origin + "/mcp";

@@ -3,7 +3,7 @@ import { api, state } from "./api.js";
 import { bowl, mark, NAMES, pane } from "./art.js";
 import { addDish, why } from "./cart.js";
 import { calm, clamp, h, icon, onScroll, plural, rupees } from "./dom.js";
-import { withFriends } from "./group.js";
+import { friendsButton, withFriends } from "./group.js";
 import { allergenNames, DIETS } from "./profile.js";
 
 const FILTERS = [
@@ -109,6 +109,9 @@ export function findPage({ params, signal }) {
     } }, icon("search"), box, h("button", { class: "btn" }, "Search")),
     h("p", { class: "soft rules" }, `Showing food for ${user.diet === "nonveg" ? "someone who eats everything" : "a " + DIETS[user.diet].toLowerCase() + " diet"}`,
       user.allergens.length > 0 && `, without ${allergenNames(user.allergens)}`, `, in ${user.city}. `, h("a", { href: "/profile" }, "Change")),
+    h("p", { class: "together" }, h("b", {}, "Eating together? "), state.cart?.group_id
+      ? [`Your group order from ${state.cart.restaurant} is open. `, h("a", { href: "/group/" + state.cart.group_id }, "See your group order")]
+      : "Tap “Order with friends” on a restaurant and share the link. Everyone adds their own dishes, and the bill is split by person."),
     h("div", { class: "rail", role: "group", "aria-label": "Cuisine" }, cuisines),
     h("div", { class: "chips", role: "group", "aria-label": "Filters" }, chips),
     results);
@@ -122,7 +125,7 @@ function tray(place) {
         h("p", { class: "facts" }, stars(place.rating), h("span", {}, place.cuisine), h("span", {}, `${place.distance_km.toFixed(1)} km`), h("span", {}, "₹".repeat(place.price_band)))),
     ),
     h("ul", {}, place.dishes.slice(0, 3).map((d) => dishRow(d, place))),
-    h("a", { class: "more", href }, "See the full menu")));
+    h("div", { class: "row spread" }, h("a", { class: "more", href }, "See the full menu"), !state.cart?.group_id && friendsButton(place, "text"))));
 }
 
 export async function restaurantPage({ id, signal }) {
