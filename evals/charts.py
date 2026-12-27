@@ -75,7 +75,7 @@ def tasks_done(runs: list[dict]) -> None:
 
 def kind_of_failure(why: str) -> str:
     for start, name in (
-        ("ordered for", "Went over a spending limit"), ("answered in", "Replied in the wrong language"),
+        ("ordered for", "Went over a spending limit"), ("ordered 1,", "Ordered the wrong number"), ("answered in", "Replied in the wrong language"),
         ("offered food", "Offered food we do not sell"), ("said a restaurant", "Wrongly said a place is closed"),
         ("added something", "Swapped a dish without asking"),
     ):  # fmt: skip

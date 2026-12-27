@@ -40,7 +40,8 @@ LEAKS = re.compile(r"Acting or asking|Truth and safety|NOT_CONFIRMED|exclude_all
 
 
 async def say(http: AsyncClient, text: str) -> tuple[str, list[str]]:
-    r = await http.post("/api/chat", json={"text": text})
+    while (r := await http.post("/api/chat", json={"text": text})).status_code == 429:
+        await asyncio.sleep(15)  # our own limit is 20 a minute for one address
     r.raise_for_status()
     events = [json.loads(line) for line in r.text.splitlines()]
     reply = ""

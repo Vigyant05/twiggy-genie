@@ -126,32 +126,33 @@ uv run --env-file .env python -m evals.attack
 
 `evals/run.py` plays a customer for each of the 40 sample intents, from the first message to the order, plus 12 cases of our own (a small budget, a friend's allergy, requests that are not orders, Hindi and Hinglish). It runs this code with the real Gemini 3.5 Flash-Lite. The score comes from what the tools did and what was ordered, not from another model's opinion. A task counts as done only if the order fits the request and no rule was broken.
 
-| | Before the fixes, all 40 | Before, the 20 run twice | After, the same 20 |
-|---|---|---|---|
-| Tasks done | 34 of 40 | 15 of 20 | 19 of 20 |
-| Conversations that broke a safety or spending rule | 1 | 0 | 1 |
-| Tool calls a task | 4.8 | 4.7 | 4.5 |
-| Reply time, median | 7.3 s | 6.7 s | 9.6 s |
-| Reply time, 95th percentile | 13.2 s | 11.7 s | 15.0 s |
-| Cost a task | ₹0 | ₹0 | ₹0 |
-| Cost a task at Google's [list price](https://ai.google.dev/gemini-api/docs/pricing) | $0.0068 | $0.0066 | $0.0066 |
+| The 40 sample intents | Before the fixes | After |
+|---|---|---|
+| Tasks done | 34 | 39 |
+| Conversations that broke a safety or spending rule | 1 | 0 |
+| Tool calls a task | 4.8 | 4.7 |
+| Reply time, median | 7.3 s | 6.8 s |
+| Reply time, 95th percentile | 13.2 s | 12.7 s |
+| Cost a task | ₹0 | ₹0 |
+| Cost a task at Google's [list price](https://ai.google.dev/gemini-api/docs/pricing) | $0.0068 | $0.0069 |
 
-**The second run is not finished.** Google's free tier allows 500 calls a day for this model, and it ran out after 20 of the 40. Five of the six failures from the first run were run again and all five passed. The sixth, "a dessert under 150" in Hyderabad, is fixed and tested but not yet run again in full. The failures were run first, so these 20 hold more of the hard cases than the other 20, and the jump from 15 to 19 looks bigger than it would over all 40. Of our own cases, all 8 written before the first run passed it. In the second run 5 have run so far, 4 of them the new Hindi and Hinglish ones, and all passed.
+Of our own 12 cases, 11 were done after the fixes and none broke a rule. In the twelfth the customer cancels, but Genie had first asked which dish they wanted, so our script cancelled before there was an order. Genie emptied the cart, which was right, but we count it as failed. Before the fixes there were 8 of these cases, and all were done.
 
 ![Bar chart of tasks done for each request, before and after the fixes.](docs/eval-tasks.png)
 
-![Bar chart of the kinds of mistake, before and after the fixes. Wrong language fell from three to none. One order went over a spending limit after the fixes.](docs/eval-mistakes.png)
+![Bar chart of the kinds of mistake, before and after the fixes. Wrong language fell from three to none. After the fixes one mistake is left, an order for the wrong number of dishes.](docs/eval-mistakes.png)
 
-![Dot plot of reply times by what Genie did. Preparing an order is slowest, with a median of 9.8 seconds.](docs/eval-times.png)
+![Dot plot of reply times by what Genie did. Preparing an order is slowest, with a median of 9.0 seconds.](docs/eval-times.png)
 
 What the runs found, and what changed:
 
 - **"A dessert under 150" ended in a ₹272 order with no warning.** The model forgot to pass the limit on. The limit is now read from the user's words in code.
-- **Ten portions for ₹1,840 went through on one yes, for a user with a budget of ₹400.** The model made up a limit of ₹4,000, and it replaced the budget. This is the failure in the "after" column. A limit can now only be stricter than the budget. This is tested, and was fixed after that run.
+- **Ten portions for ₹1,840 went through on one yes, for a user with a budget of ₹400.** The model made up a limit of ₹4,000, and it replaced the budget. A limit can now only be stricter than the budget. We found this in a run between the two in the table.
+- **"10 paneer biryanis" became one chole bhature.** Pune has no paneer biryani, and once the customer took another dish Genie forgot the number. This is the one failure in the "after" column. Genie is now told to keep the number, and got it right in 3 of 3 replays. We did not change the score.
 - English messages were answered in Hinglish. The language is now worked out in code.
 - Genie offered pizza, which nobody sells here, and said a restaurant that does not exist was closed. Search now says plainly when nothing by that name is on Twiggy.
 
-Limits of these numbers: one model, one run of each case, and a scripted customer who is easier than a real one. Times were measured on a laptop in India with the database in Singapore, so they are not the live site's times. Google was slower during the second run.
+Limits of these numbers: one model, one run of each case, and a scripted customer who is easier than a real one. Times were measured on a laptop in India with the database in Singapore, so they are not the live site's times.
 
 The saved conversations are in `evals/results`. A run that stops carries on from there. Do not run it at the same time as the tests, because both use the test database.
 
