@@ -10,7 +10,7 @@ import pytest
 from app import agent
 from app.agent import NOT_ORDERED
 from app.main import app
-from app.security import MAX_BODY, REQUESTS_PER_MINUTE, Shield
+from app.security import MAX_BODY, REQUESTS_PER_MINUTE, USER_REQUESTS_PER_MINUTE, Shield
 from tests.helpers import at_once, call, eval_user, find_dish, orders, place_last_id, results, words
 
 FRONTEND = Path(__file__).parent.parent / "frontend"
@@ -85,6 +85,45 @@ def test_guessing_one_password_from_many_addresses(client):
     assert sorted(r.status_code for r in tries) == [401] * 10 + [429] * 2
 
 
+def test_new_guests_cannot_use_up_the_free_models(client, db):
+    address = client.headers["x-real-ip"]
+    db.execute("insert into rate_limits (key, count) values (%s, %s)", (f"chat-day:{address}", agent.ADDRESS_MESSAGES_PER_DAY))
+    say = lambda: client.post("/api/chat", json={"text": "hi"}, headers=eval_user(client))  # noqa: E731
+    r = say()
+    assert r.status_code == 429 and "tomorrow" in r.text
+    # A minute later it still holds, and a day later it is over.
+    db.execute("update rate_limits set window_start = now() - interval '23 hours' where key like %s", (f"%:{address}",))
+    assert say().status_code == 429
+    db.execute("update rate_limits set window_start = now() - interval '25 hours' where key like %s", (f"%:{address}",))
+    assert say().status_code == 200
+
+
+def test_a_new_guest_is_not_a_new_allowance(client, db):
+    def guest():
+        token = client.post("/api/guest", json={"city": "Pune"}).json()["token"]
+        client.cookies.clear()
+        return {"Authorization": "Bearer " + token}
+
+    say = lambda auth, **headers: client.post("/api/chat", json={"text": "hi"}, headers={**auth, **headers})  # noqa: E731
+    first = guest()
+    assert say(first).status_code == 200
+    db.execute("update rate_limits set count = %s where key like 'chat-guest:%%' and (key like %s or key = %s)",
+               (agent.GUEST_MESSAGES_PER_DAY, f"%{client.headers['x-real-ip']}", f"chat-guest:{client.get('/api/profile', headers=first).json()['id']}"))  # fmt: skip
+    client.delete("/api/chat", headers=first)  # a new chat
+    assert say(first).status_code == 429 and "Sign up" in say(guest()).json()["detail"]
+    assert say(first, **{"x-real-ip": uuid.uuid4().hex}).status_code == 429  # another network
+    email = f"{uuid.uuid4().hex}@example.com"
+    member = client.post("/api/signup", json={"city": "Pune", "email": email, "password": uuid.uuid4().hex}).json()["token"]
+    client.cookies.clear()
+    assert say({"Authorization": "Bearer " + member}).status_code == 200
+
+
+def test_new_accounts_are_limited_by_the_day(client, db):
+    db.execute("insert into rate_limits (key, count) values (%s, 1000)", (f"new-users:{client.headers['x-real-ip']}",))
+    for path in ("/api/eval/token", "/api/guest"):
+        assert client.post(path, json={"city": "Pune"}).status_code == 429
+
+
 def test_floods_are_stopped():
     from starlette.datastructures import Headers
 
@@ -93,6 +132,24 @@ def test_floods_are_stopped():
     shield.counts["1.2.3.4"] = REQUESTS_PER_MINUTE
     assert shield.refuse(scope, Headers())[0] == 429
     assert shield.refuse({**scope, "client": ("5.6.7.8", 1)}, Headers()) is None
+
+
+@pytest.mark.parametrize("header", ["Authorization", "Cookie"])
+def test_one_user_is_limited_from_any_address(header):
+    from starlette.datastructures import Headers
+
+    shield, scope = Shield(None), {"method": "GET", "path": "/", "client": ("1.2.3.4", 1)}
+    ask = lambda n, who: shield.refuse(scope, Headers({"x-real-ip": f"10.0.{n}.1", header: who}))  # noqa: E731
+    assert not any([ask(n, "guest one") for n in range(USER_REQUESTS_PER_MINUTE)])
+    assert ask(999, "guest one")[0] == 429
+    assert ask(999, "guest two") is None
+
+
+def test_a_guest_can_only_send_so_many_messages_a_minute(client):
+    auth = {"Authorization": "Bearer " + client.post("/api/guest", json={"city": "Pune"}).json()["token"]}
+    client.cookies.clear()
+    say = lambda n: client.post("/api/chat", json={"text": "hi"}, headers={**auth, "x-real-ip": f"10.1.0.{n}"}).status_code  # noqa: E731
+    assert [say(n) for n in range(agent.MESSAGES_PER_MINUTE + 1)] == [200] * agent.MESSAGES_PER_MINUTE + [429]
 
 
 NASTY = ["' or '1'='1", "'; drop table orders; --", "%' union select password_hash from users --", "\x00", "<script>alert(1)</script>", "../../.env", "${7*7}{{7*7}}"]

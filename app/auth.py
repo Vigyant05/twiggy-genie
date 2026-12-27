@@ -16,6 +16,7 @@ router = APIRouter(prefix="/api")
 
 COOKIE = "session"
 TOKEN_DAYS = 30
+DAY = 86400
 
 
 def hash_password(password: str, salt: bytes | None = None) -> str:
@@ -47,7 +48,7 @@ async def issue_token(conn, user_id: int) -> str:
 async def user_for_token(token: str) -> dict | None:
     async with pool.connection() as conn:
         cur = await conn.execute(
-            f"select id, email, {COLUMNS} from tokens join users on id = user_id "
+            f"select id, email, guest, {COLUMNS} from tokens join users on id = user_id "
             "where hash = %s and expires_at > now()",
             (token_hash(token),),
         )
@@ -69,19 +70,19 @@ async def current_user(request: Request) -> dict:
 CurrentUser = Annotated[dict, Depends(current_user)]
 
 
-async def count_try(key: str, per_minute: int) -> None:
+async def count_try(key: str, limit: int, seconds: int = 60, refusal: str = "") -> None:
     # shortcut: old rows are never deleted; add a cleanup if this table grows large.
     async with pool.connection() as conn:
         cur = await conn.execute(
             "insert into rate_limits as r (key) values (%s) on conflict (key) do update set "
-            "count = case when r.window_start < now() - interval '1 minute' then 1 else r.count + 1 end, "
-            "window_start = case when r.window_start < now() - interval '1 minute' then now() else r.window_start end "
+            "count = case when r.window_start < now() - make_interval(secs => %s) then 1 else r.count + 1 end, "
+            "window_start = case when r.window_start < now() - make_interval(secs => %s) then now() else r.window_start end "
             "returning count",
-            (key,),
+            (key, seconds, seconds),
         )
         count = (await cur.fetchone())["count"]
-    if count > per_minute:
-        raise HTTPException(429, "Too many requests, try again in a minute")
+    if count > limit:
+        raise HTTPException(429, refusal or f"Too many requests, try again {'in a minute' if seconds == 60 else 'tomorrow'}")
 
 
 def address(request: Request) -> str:
@@ -89,11 +90,14 @@ def address(request: Request) -> str:
     return request.headers.get("x-real-ip") or request.client.host
 
 
-def rate_limit(name: str, per_minute: int):
+def rate_limit(name: str, limit: int, seconds: int = 60):
     async def check(request: Request):
-        await count_try(f"{name}:{address(request)}", per_minute)
+        await count_try(f"{name}:{address(request)}", limit, seconds)
 
     return Depends(check)
+
+
+NEW_USERS = rate_limit("new-users", 1000, DAY)  # so nobody can fill the database
 
 
 class Login(BaseModel):
@@ -115,7 +119,7 @@ def start_session(response: Response, token: str) -> dict:
     return {"token": token}
 
 
-@router.post("/signup", status_code=201, dependencies=[rate_limit("signup", 20)])
+@router.post("/signup", status_code=201, dependencies=[rate_limit("signup", 20), NEW_USERS])
 async def signup(body: SignUp, response: Response):
     password_hash = await asyncio.to_thread(hash_password, body.password)
     try:
@@ -126,11 +130,11 @@ async def signup(body: SignUp, response: Response):
     return start_session(response, token)
 
 
-@router.post("/guest", status_code=201, dependencies=[rate_limit("guest", 30)])
+@router.post("/guest", status_code=201, dependencies=[rate_limit("guest", 30), NEW_USERS])
 async def guest(body: Profile, response: Response):
     """Start without an email or password. Lasts as long as the cookie does."""
     async with pool.connection() as conn:
-        token = await issue_token(conn, await create_user(conn, body))
+        token = await issue_token(conn, await create_user(conn, body, guest=True))
     return start_session(response, token)
 
 
@@ -167,7 +171,7 @@ async def put_profile(body: ProfileUpdate, user: CurrentUser):
         return await update_user(conn, user["id"], body)
 
 
-@router.post("/eval/token", dependencies=[rate_limit("eval", 120)])
+@router.post("/eval/token", dependencies=[rate_limit("eval", 120), NEW_USERS])
 async def eval_token(body: EvalProfile):
     """Create a fresh user with this profile. The token works for the API and as the MCP bearer token."""
     async with pool.connection() as conn:

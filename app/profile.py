@@ -41,11 +41,11 @@ class EvalProfile(Profile):
     city: City = "Bengaluru"
 
 
-async def create_user(conn, profile: Profile, email: str | None = None, password_hash: str | None = None) -> int:
+async def create_user(conn, profile: Profile, email: str | None = None, password_hash: str | None = None, guest: bool = False) -> int:
     cur = await conn.execute(
-        f"insert into users (email, password_hash, {COLUMNS}) values (%(email)s, %(password_hash)s, "
+        f"insert into users (email, password_hash, guest, {COLUMNS}) values (%(email)s, %(password_hash)s, %(guest)s, "
         "%(diet)s, %(allergens)s, %(city)s, %(address)s, %(lat)s, %(lng)s, %(budget)s) returning id",
-        {**profile.model_dump(include=set(Profile.model_fields)), "email": email, "password_hash": password_hash},
+        {**profile.model_dump(include=set(Profile.model_fields)), "email": email, "password_hash": password_hash, "guest": guest},
     )
     return (await cur.fetchone())["id"]
 
@@ -53,7 +53,7 @@ async def create_user(conn, profile: Profile, email: str | None = None, password
 async def update_user(conn, user_id: int, profile: Profile) -> dict:
     cur = await conn.execute(
         "update users set diet = %(diet)s, allergens = %(allergens)s, city = %(city)s, address = %(address)s, "
-        f"lat = %(lat)s, lng = %(lng)s, budget = %(budget)s where id = %(id)s returning id, email, {COLUMNS}",
+        f"lat = %(lat)s, lng = %(lng)s, budget = %(budget)s where id = %(id)s returning id, email, guest, {COLUMNS}",
         {**profile.model_dump(), "id": user_id},
     )
     return await cur.fetchone()

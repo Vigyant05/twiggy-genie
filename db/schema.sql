@@ -43,6 +43,7 @@ create table if not exists users (
     created_at    timestamptz not null default now(),
     check ((email is null) = (password_hash is null))
 );
+alter table users add column if not exists guest boolean not null default false; -- came in without an email, so has fewer messages a day
 
 create table if not exists tokens (
     hash       text primary key, -- sha256; the token itself is never stored

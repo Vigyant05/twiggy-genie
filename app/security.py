@@ -8,6 +8,7 @@ from starlette.responses import JSONResponse
 MAX_BODY = 64 * 1024
 LARGER = {"/api/voice/listen": 512 * 1024}  # 15 seconds of sound
 REQUESTS_PER_MINUTE = 600  # from one address. Sign-in, chat and token routes have tighter limits of their own
+USER_REQUESTS_PER_MINUTE = 240  # from one user, guest or not, on the site or over MCP, from any address
 
 # Only our own scripts run, so text that slips into a page as HTML still cannot do anything.
 PAGE_POLICY = (
@@ -36,9 +37,11 @@ class Shield:
         ip = headers.get("x-real-ip") or (scope.get("client") or ["?"])[0]
         if (minute := int(monotonic() // 60)) != self.minute:
             self.minute, self.counts = minute, {}
-        self.counts[ip] = self.counts.get(ip, 0) + 1
-        if self.counts[ip] > REQUESTS_PER_MINUTE:
-            return 429, "Too many requests, try again in a minute"
+        for who, most in ((ip, REQUESTS_PER_MINUTE), (headers.get("authorization") or headers.get("cookie"), USER_REQUESTS_PER_MINUTE)):
+            if who:
+                self.counts[who] = self.counts.get(who, 0) + 1
+                if self.counts[who] > most:
+                    return 429, "Too many requests, try again in a minute"
         length = headers.get("content-length", "0")
         if not length.isdigit() or int(length) > LARGER.get(scope["path"], MAX_BODY):
             return 413, "That request is too large"

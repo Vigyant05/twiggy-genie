@@ -17,7 +17,7 @@ from psycopg.types.json import Jsonb
 from pydantic import BaseModel, StringConstraints
 
 from app import cart, catalog, llm, orders, weather
-from app.auth import CurrentUser, rate_limit, request_token
+from app.auth import DAY, CurrentUser, address, count_try, rate_limit, request_token
 from app.db import pool
 from app.mcp_server import http_app
 from app.safety import check_dish
@@ -29,6 +29,9 @@ MAX_ROUNDS = 8  # model calls in one turn
 TURN_SECONDS = 50  # Vercel stops the request at 60
 TURNS_REMEMBERED = 6
 MESSAGES_PER_DAY = 40  # for one user
+GUEST_MESSAGES_PER_DAY = 20  # for all guests at one address together, so a new guest is not a new allowance
+MESSAGES_PER_MINUTE = 10
+ADDRESS_MESSAGES_PER_DAY = 120  # or one person could use up everyone's allowance with new guests
 MODEL_CALLS_PER_DAY = 2000  # for everyone, so nobody can run up a bill
 
 PROMPT = """You are Genie, the food ordering assistant inside the Twiggy app. You do things with tools and talk in
@@ -359,12 +362,18 @@ class Say(BaseModel):
     text: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=500, pattern=r"^[^\x00]+$")]
 
 
+GUEST_LIMIT = f"That is all {GUEST_MESSAGES_PER_DAY} Genie messages for guests today. Sign up for {MESSAGES_PER_DAY} a day, or order from Find food."
 _running: set[asyncio.Task] = set()
 
 
-@router.post("", dependencies=[rate_limit("chat", 20)])
+@router.post("", dependencies=[rate_limit("chat", 20), rate_limit("chat-day", ADDRESS_MESSAGES_PER_DAY, DAY)])
 async def chat(body: Say, request: Request, user: CurrentUser) -> StreamingResponse:
     """Say something to Genie. The answer is a stream of JSON lines: text, tool, result, waiting, retract, error, done."""
+    await count_try(f"chat-user:{user['id']}", MESSAGES_PER_MINUTE)
+    if user["guest"]:
+        # By user as well, so changing networks does not help either.
+        for who in (address(request), user["id"]):
+            await count_try(f"chat-guest:{who}", GUEST_MESSAGES_PER_DAY, DAY, GUEST_LIMIT)
     async with pool.connection() as conn:
         cur = await conn.execute(
             "select (select count(*) from messages where user_id = %s and message->>'role' = 'user' "
